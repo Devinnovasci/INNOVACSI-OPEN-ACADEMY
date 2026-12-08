@@ -218,7 +218,7 @@ WITH ins AS (
 -- ============================================================
 -- NF3: COMPONENTS ARE DATA AND EXCLUDE VIRTUAL LIBRARY / LABS
 -- ============================================================
-SELECT is((SELECT count(*) FROM notice.components WHERE status = 'active'), 12::bigint,
+SELECT is((SELECT count(*) FROM notice.components WHERE status = 'active'), 13::bigint,
   'the component list is seeded as data');
 SELECT ok(NOT EXISTS (SELECT 1 FROM notice.components
                       WHERE code IN ('virtual_library', 'virtual_labs')),

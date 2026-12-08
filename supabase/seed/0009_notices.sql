@@ -20,13 +20,14 @@ FROM (VALUES
   ('notice.feed_max', '20'::jsonb),
   ('notice.max_visible', '1'::jsonb),
   ('notice.history_days', '90'::jsonb),
+  ('notice.admin_list_max', '100'::jsonb),
   ('notice.retention_months', '24'::jsonb),
   ('notice.dismissal_days', '90'::jsonb),
   ('notice.approval_expiry_days', '7'::jsonb),
   ('notice.components.forbidden', '["virtual_library","virtual_labs"]'::jsonb),
   ('notice.labels', '{"planned_maintenance":"Planned maintenance","disruption":"Service disruption","service_change":"Update"}'::jsonb),
   ('notice.approvers', '["AcademicDirector","Registrar","FinanceOfficer","AdmissionOfficer"]'::jsonb),
-  ('notice.page_map', '{"www":{"/":"public_site","/programmes":"public_site"},"apply":{"/apply":"applicant_portal"},"learn":{"/learn":"student_portal","/learn/fees":"payments","/learn/tests":"tests_and_exams","/learn/live":"live_sessions","/learn/results":"results","/learn/documents":"documents_verification"},"staff":{"/staff":"student_portal"},"verify":{"/verify":"documents_verification"},"signin":{"/signin":"signin"}}'::jsonb)
+  ('notice.page_map', '{"www":{"/":"public_site","/programmes":"public_site"},"apply":{"/apply":"applicant_portal"},"learn":{"/learn":"student_portal","/learn/fees":"payments","/learn/tests":"tests_and_exams","/learn/live":"live_sessions","/learn/results":"results","/learn/documents":"documents_verification"},"staff":{"/":"staff_portal","/notices":"staff_portal","/signin":"signin"},"verify":{"/verify":"documents_verification"},"signin":{"/signin":"signin"}}'::jsonb)
 ) AS v(key, value)
 WHERE NOT EXISTS (
   SELECT 1 FROM platform.settings s
@@ -46,7 +47,8 @@ VALUES
   ('email_sms', 'Email and SMS', 'Notification delivery', 'AlumniCommsOfficer', false),
   ('payment_gateway', 'Paystack payment gateway', 'The external payment gateway', 'FinanceOfficer', true),
   ('video_stream', 'Cloudflare Stream', 'The external video streaming provider', 'CurriculumQualityLead', true),
-  ('conferencing', 'Conferencing provider', 'The external live-session provider', 'ProgrammeLead', true)
+  ('conferencing', 'Conferencing provider', 'The external live-session provider', 'ProgrammeLead', true),
+  ('staff_portal', 'Staff portal', 'The staff portal and notice administration', 'SystemAdmin', false)
 ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO notice.protected_period_rules

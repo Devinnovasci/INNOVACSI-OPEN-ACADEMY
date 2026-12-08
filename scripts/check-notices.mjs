@@ -3,16 +3,24 @@
 import { readFileSync, existsSync } from 'node:fs';
 
 const migrationPath = 'supabase/migrations/0012_notice_banner.sql';
+const adminMigrationPath = 'supabase/migrations/0014_staff_notice_admin.sql';
 const seedPath = 'supabase/seed/0009_notices.sql';
 const uiPath = 'packages/ui/src/components/notice/NoticeStrip.tsx';
 const utilsPath = 'packages/ui/src/components/notice/noticeUtils.ts';
 
-if (!existsSync(migrationPath) || !existsSync(seedPath) || !existsSync(uiPath) || !existsSync(utilsPath)) {
+if (
+  !existsSync(migrationPath) ||
+  !existsSync(adminMigrationPath) ||
+  !existsSync(seedPath) ||
+  !existsSync(uiPath) ||
+  !existsSync(utilsPath)
+) {
   console.error('Addendum 1 notice guard failed: migration, seed or UI component is missing.');
   process.exit(1);
 }
 
 const migration = readFileSync(migrationPath, 'utf8');
+const adminMigration = readFileSync(adminMigrationPath, 'utf8');
 const seed = readFileSync(seedPath, 'utf8');
 const ui = readFileSync(uiPath, 'utf8');
 const utils = readFileSync(utilsPath, 'utf8');
@@ -110,6 +118,7 @@ const components = [
   'course_content_video',
   'payments',
   'documents_verification',
+  'staff_portal',
   'email_sms',
   'payment_gateway',
   'video_stream',
@@ -167,7 +176,7 @@ for (const [app, component] of [
   ['www', 'public_site'],
   ['apply', 'applicant_portal'],
   ['learn', 'student_portal'],
-  ['staff', 'student_portal'],
+  ['staff', 'staff_portal'],
   ['verify', 'documents_verification'],
 ]) {
   const layout = readFileSync(`apps/${app}/src/app/layout.tsx`, 'utf8');
@@ -177,6 +186,55 @@ for (const [app, component] of [
 }
 if (!existsSync('apps/www/public/maintenance.html')) problems.push('the static maintenance page is missing');
 if (!existsSync('apps/www/src/app/signin/page.tsx')) problems.push('the sign-in page is missing');
+
+// The staff notice desk reads only api functions and never the tables.
+for (const path of [
+  'apps/staff/src/app/notices/page.tsx',
+  'apps/staff/src/app/notices/NoticeAdminClient.tsx',
+  'apps/staff/src/app/signin/page.tsx',
+  'apps/staff/src/lib/noticeAdmin.ts',
+]) {
+  if (!existsSync(path)) problems.push(`the staff notice desk file is missing: ${path}`);
+}
+const staffDesk = existsSync('apps/staff/src/app/notices/NoticeAdminClient.tsx')
+  ? readFileSync('apps/staff/src/app/notices/NoticeAdminClient.tsx', 'utf8')
+  : '';
+for (const fn of [
+  'notice_admin_context',
+  'notice_admin_list',
+  'notice_create_window',
+  'notice_create_notice',
+  'notice_submit',
+  'notice_approve',
+  'notice_reject',
+  'notice_publish',
+  'notice_add_update',
+  'notice_resolve',
+  'notice_cancel',
+  'notice_mark_emergency',
+  'notice_admin_audience_preview',
+  'notice_clear_breach_wording',
+  'notice_approve_breach_wording',
+]) {
+  if (!staffDesk.includes(`'${fn}'`)) problems.push(`the staff notice desk does not call ${fn}`);
+}
+if (/from\('notice\./.test(staffDesk) || /service_role/i.test(staffDesk)) {
+  problems.push('the staff notice desk reads notice tables or holds a service key');
+}
+for (const fn of [
+  'notice.require_admin_reader',
+  'api.notice_admin_context',
+  'api.notice_admin_list',
+  'api.notice_admin_audience_preview',
+  'api.notice_clear_breach_wording',
+  'api.notice_approve_breach_wording',
+]) {
+  if (!adminMigration.includes(`FUNCTION ${fn}`)) {
+    problems.push(`the staff admin migration is missing ${fn}`);
+  }
+}
+if (!adminMigration.includes("'staff_portal'")) problems.push('the staff portal component is not seeded');
+if (!seed.includes('notice.admin_list_max')) problems.push('the notice admin list cap is not in settings');
 
 // The browser must never read the notice tables directly.
 if (/rest\/v1\/notice\./.test(ui) || /from\('notice\./.test(ui)) problems.push('the browser reads notice tables directly');

@@ -8,11 +8,11 @@
 
 ## Database
 
-- Migrations: `supabase/migrations/0001_core_foundation.sql` through `0013_finance_completion.sql`. SM-D lives in `0007_learning_delivery.sql`; SM-E lives in `0008_assessment.sql`; SM-G lives in `0009_credentials_documents.sql`; SM-H lives in `0010_communications_alumni.sql`; SM-F lives in `0011_finance.sql` and `0013_finance_completion.sql`; Addendum 1 (notice banner) lives in `0012_notice_banner.sql`.
+- Migrations: `supabase/migrations/0001_core_foundation.sql` through `0014_staff_notice_admin.sql`. SM-D lives in `0007_learning_delivery.sql`; SM-E lives in `0008_assessment.sql`; SM-G lives in `0009_credentials_documents.sql`; SM-H lives in `0010_communications_alumni.sql`; SM-F lives in `0011_finance.sql` and `0013_finance_completion.sql`; Addendum 1 (notice banner) lives in `0012_notice_banner.sql`; the staff notice desk read model lives in `0014_staff_notice_admin.sql`.
 - Seed: `supabase/seed/seed.sql` (synthetic founder and settings), then `supabase/seed/0002_catalogue.sql` (3 domains, 33 families, 99 levels, intakes, 13-week calendar, nearest-family map), `supabase/seed/0003_admissions.sql` (admissions thresholds and public webinars), `supabase/seed/0004_delivery.sql` (delivery settings and the load-test record), `supabase/seed/0005_assessment.sql` (assessment settings), `supabase/seed/0006_credentials.sql` (signatories, stamps, templates), `supabase/seed/0007_comms.sql` (notification templates, comms settings, KPI targets, data keys, wellbeing resources), `supabase/seed/0008_finance.sql` (fee schedule, FX, rate card, gateway and scholarship catalogue), and `supabase/seed/0009_notices.sql` (notice components, protected periods, wording templates, page map and feature flags).
-- `supabase/config.toml` sets `[db.seed].sql_paths`; `npx supabase db reset` applies all eight seed files.
+- `supabase/config.toml` sets `[db.seed].sql_paths`; `npx supabase db reset` applies all nine seed files.
 - Audit triggers call `core.audit()` with `auth.uid()`. Seed scripts that insert audited rows must set `request.jwt.claim.sub` and `request.jwt.claim.role` transaction-locally.
-- pgTAP suites live in `supabase/tests/pgtap/`; run with `npx supabase db test` or `psql -f` against a seeded database. `06_delivery_test.sql` covers SM-D, `07_assessment_test.sql` covers SM-E, `08_credentials_test.sql` covers SM-G, `09_communications_test.sql` covers SM-H, and `10_finance_test.sql` covers SM-F, and `11_notice_banner_test.sql` covers Addendum 1.
+- pgTAP suites live in `supabase/tests/pgtap/`; run with `npx supabase db test` or `psql -f` against a seeded database. `06_delivery_test.sql` covers SM-D, `07_assessment_test.sql` covers SM-E, `08_credentials_test.sql` covers SM-G, `09_communications_test.sql` covers SM-H, and `10_finance_test.sql` covers SM-F, `11_notice_banner_test.sql` covers Addendum 1, and `12_staff_notice_admin_test.sql` covers the staff notice desk.
 
 ## Guards
 
@@ -24,7 +24,7 @@
 - `node scripts/check-admissions.mjs` — SM-C tables are row-gated, the browser surface is `api` only, and admissions thresholds are seeded.
 - `node scripts/check-credentials.mjs` — SM-G documents verify by reference only, never by name, and no private key is stored.
 - `node scripts/check-comms.mjs` — every email and SMS goes through `platform.outbox`; no group sends directly.
-- `node scripts/check-notices.mjs` — Addendum 1 notices are data-driven, row-gated, audited, capped, text-only and read only through `api`.
+- `node scripts/check-notices.mjs` — Addendum 1 notices are data-driven, row-gated, audited, capped, text-only and read only through `api`; the staff notice desk calls only `api.notice_admin_*` and never reads notice tables.
 - `node scripts/check-finance.mjs` — SM-F fees are data, payments are Finance-only, card data is never stored, sponsor links and transfer proofs are capability-checked, refunds and payouts are gated, repeat fees and build fees are present, and the SM-H finance reports exist.
 - `node scripts/check-finance-concurrency.mjs` — 16 concurrent database sessions get unique, gap-free finance numbers.
 - After changing migrations: `node scripts/check-drift.mjs --update`.
@@ -49,6 +49,7 @@
 - Notices are data: components, lead times, protected periods, wording, the page map and the poll interval are rows. The public feed is capped, text-only, checksummed and served through `api`; the strip is a labelled non-modal region and never blocks a page.
 - A notice goes through two-person approval, writes `core.audit()` in the same transaction, and queues `service_notice` in `platform.outbox`; it never sends on its own.
 - An app with a `basePath` redirects `/` to that basePath, so standalone deployments do not 404 at the domain root.
+- The staff notice desk signs in with Supabase Auth, requires AAL2 and an active staff account, and shows creation only to a System Admin. Approval needs a different person; publishing and every state change are rechecked by the database.
 - A repeat of a failed level pays `finance.repeat.fee_pct` of the level fee; a `provisional_prepay` credit is applied to the repeat invoice.
 - The course build fee is paid once, to the course owner, on the first completed run of a course.
 - Paystack sends `charge.success` with a nested `data` object; the adapter must read it, reject amount or currency mismatches, and store only sanitised fields.
