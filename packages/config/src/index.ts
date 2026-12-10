@@ -172,7 +172,7 @@ export const config = {
     const c = getConfig();
     return {
       apiKey: c.POSTMARK_API_KEY,
-      fromEmail: c.POSTMARK_FROM_EMAIL || 'noreply@innovasciopenacademy.com.ng',
+      fromEmail: c.POSTMARK_FROM_EMAIL,
       fromName: c.POSTMARK_FROM_NAME || 'InnovaSci Open Academy',
     };
   },
@@ -252,6 +252,24 @@ export const config = {
     };
   },
 } as const;
+
+// ============================================================
+// SITE URL
+// ============================================================
+
+/**
+ * The public origin for this deployment. Vercel supplies the deployment URL,
+ * so a project without a custom domain never needs a hard-coded host.
+ */
+export function getSiteUrl(): string {
+  const explicit = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (explicit) return explicit.replace(/\/$/, '');
+
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  if (vercel) return `https://${vercel.replace(/^https?:\/\//, '').replace(/\/$/, '')}`;
+
+  return 'http://localhost:3000';
+}
 
 // ============================================================
 // SUBDOMAIN CONFIG

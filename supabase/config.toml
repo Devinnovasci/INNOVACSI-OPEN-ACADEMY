@@ -13,18 +13,14 @@ major_version = 17
 
 [db.seed]
 enabled = true
-sql_paths = ["./seed/seed.sql", "./seed/0002_catalogue.sql", "./seed/0003_admissions.sql", "./seed/0004_delivery.sql", "./seed/0005_assessment.sql", "./seed/0006_credentials.sql", "./seed/0007_comms.sql", "./seed/0008_finance.sql", "./seed/0009_notices.sql"]
+sql_paths = ["./seed/seed.sql", "./seed/0002_catalogue.sql", "./seed/0003_admissions.sql", "./seed/0004_delivery.sql", "./seed/0005_assessment.sql", "./seed/0006_credentials.sql", "./seed/0007_comms.sql", "./seed/0008_finance.sql", "./seed/0009_notices.sql", "./seed/0010_public_pages.sql"]
 
 [auth]
 enabled = true
 port = 54323
-site_url = "https://www.innovasciopenacademy.com.ng"
+site_url = "http://localhost:3000"
 redirect_urls = [
-  "https://www.innovasciopenacademy.com.ng/**",
-  "https://apply.innovasciopenacademy.com.ng/**",
-  "https://learn.innovasciopenacademy.com.ng/**",
-  "https://staff.innovasciopenacademy.com.ng/**",
-  "https://verify.innovasciopenacademy.com.ng/**",
+  "https://*.vercel.app/**",
   "http://localhost:3000/**",
   "http://localhost:3001/**",
   "http://localhost:3002/**",
@@ -65,7 +61,7 @@ secure_password_change = true
 [auth.mfa]
 enabled = true
 factors = ["totp", "webauthn"]
-webauthn_rp_id = "innovasciopenacademy.com.ng"
+webauthn_rp_id = "localhost"
 webauthn_rp_name = "InnovaSci Open Academy"
 
 [functions]

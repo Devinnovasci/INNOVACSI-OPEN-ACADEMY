@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import './styles/globals.css';
 import { NoticeStrip } from '@innovasci/ui';
+import { getSiteUrl } from '@innovasci/config';
+import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 
 const basePath = '';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.innovasciopenacademy.com.ng'),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: 'InnovaSci Open Academy',
     template: '%s | InnovaSci Open Academy',
@@ -68,13 +70,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="manifest" href={`${basePath}/manifest.json`} />
       </head>
       <body className="antialiased min-h-screen bg-white text-dark-navy">
-        <header>
-          <a href="#main-content" className="skip-link">
-            Skip to main content
-          </a>
-        </header>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <NoticeStrip portal="www" component="public_site" />
+        <SiteHeader />
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

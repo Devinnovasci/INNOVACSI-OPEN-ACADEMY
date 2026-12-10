@@ -21,10 +21,11 @@ const nextConfig = {
     ];
   },
   images: {
-    domains: ['localhost', 'innovasciopenacademy.com.ng'],
+    domains: ['localhost'],
     remotePatterns: [
       { protocol: 'https', hostname: '**.supabase.co' },
       { protocol: 'https', hostname: '**.cloudflarestream.com' },
+      { protocol: 'https', hostname: '**.vercel.app' },
     ],
   },
   async headers() {

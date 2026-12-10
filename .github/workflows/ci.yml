@@ -42,6 +42,12 @@ jobs:
       - name: Check app public assets
         run: pnpm check:app-assets
 
+      - name: Check public pages
+        run: pnpm check:public-pages
+
+      - name: Check retired custom domain
+        run: pnpm check:domains
+
       - name: Check finance guard
         run: pnpm check:finance
 

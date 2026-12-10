@@ -48,4 +48,4 @@ Needs Python 3, Playwright with Chromium, reportlab (QR codes) and the fonts Int
 ## Samples
 
 Every sample uses fictional SAMPLE data. The base samples use the real profile, so address, RC number, TIN and bank lines are absent, as they will be until filled. invoice-with-sample-RC-and-address.pdf and admission_letter-with-sample-profile.pdf show a filled profile.
-The QR codes in samples point to verify.example.org and are placeholders. The real verification address (verify.innovasciopenacademy.com.ng) is supplied by the platform at issue.
+The QR codes in samples point to verify.example.org and are placeholders. The real verification address is supplied by the platform at issue; until the Academy zone is delegated, it is a `*.vercel.app` host.
