@@ -73,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Skip to main content
           </a>
         </header>
-        <NoticeStrip portal="staff" component="student_portal" />
+        <NoticeStrip portal="staff" component="staff_portal" />
         <main id="main-content">{children}</main>
       </body>
     </html>
