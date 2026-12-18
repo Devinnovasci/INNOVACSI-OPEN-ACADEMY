@@ -40,7 +40,7 @@ export function SiteHeader() {
   return (
     <header
       style={{
-        backgroundColor: 'var(--colour-white, #fff)',
+        backgroundColor: 'var(--colour-white, #FFFFFF)',
         borderBottom: '1px solid rgba(16, 42, 114, 0.1)',
       }}
     >
@@ -96,7 +96,7 @@ export function SiteHeader() {
               href="/apply"
               style={{
                 backgroundColor: 'var(--colour-deep-blue, #035DF7)',
-                color: '#fff',
+                color: '#FFFFFF',
                 borderRadius: '0.75rem',
                 padding: '0.5rem 1rem',
                 fontSize: '0.9375rem',
@@ -118,7 +118,7 @@ export function SiteFooter() {
     <footer
       style={{
         backgroundColor: 'var(--colour-dark-navy, #102A72)',
-        color: '#fff',
+        color: '#FFFFFF',
         padding: '3rem 0',
       }}
     >
@@ -146,7 +146,7 @@ export function SiteFooter() {
             paddingTop: '2rem',
             borderTop: '1px solid rgba(255,255,255,0.1)',
             textAlign: 'center',
-            color: 'rgba(255,255,255,0.5)',
+            color: 'rgba(255,255,255,0.8)',
             fontSize: '0.875rem',
           }}
         >
@@ -169,7 +169,7 @@ export function ButtonLink({
   const styles: Record<string, CSSProperties> = {
     primary: {
       backgroundColor: 'var(--colour-deep-blue, #035DF7)',
-      color: '#fff',
+      color: '#FFFFFF',
       border: '2px solid var(--colour-deep-blue, #035DF7)',
     },
     outline: {
@@ -178,9 +178,9 @@ export function ButtonLink({
       border: '2px solid var(--colour-deep-blue, #035DF7)',
     },
     light: {
-      backgroundColor: '#fff',
+      backgroundColor: '#FFFFFF',
       color: 'var(--colour-dark-navy, #102A72)',
-      border: '2px solid #fff',
+      border: '2px solid #FFFFFF',
     },
   };
 
