@@ -163,12 +163,17 @@ INSERT INTO comms.segments (code, definition, created_by) VALUES
   ('subscribers','{"kind":"subscribers"}','00000000-0000-0000-0000-000000000001')
 ON CONFLICT (code) DO NOTHING;
 
-INSERT INTO support.wellbeing_resources (name, description, url, country, kind, reviewed_at, review_due, active) VALUES
-  ('Student counselling service','Free confidential counselling for enrolled students','https://innovasciopenacademy.com.ng/wellbeing/counselling','NG','service','2026-09-01','2027-09-01',true),
-  ('Emergency contacts','Local emergency numbers and academy security','https://innovasciopenacademy.com.ng/wellbeing/emergency','NG','emergency','2026-09-01','2027-09-01',true),
-  ('Mental health guide','Self-help guide and referral pathways','https://innovasciopenacademy.com.ng/wellbeing/guide',NULL,'guide','2026-09-01','2027-09-01',true),
-  ('Disability support','Adjustments and accessibility support','https://innovasciopenacademy.com.ng/wellbeing/accessibility',NULL,'service','2026-09-01','2027-09-01',true)
-ON CONFLICT DO NOTHING;
+INSERT INTO support.wellbeing_resources (name, description, url, country, kind, reviewed_at, review_due, active)
+SELECT v.name, v.description, v.url, v.country, v.kind, v.reviewed_at, v.review_due, v.active
+FROM (VALUES
+  ('Student counselling service','Free confidential counselling for enrolled students','https://innovasciopenacademy.com.ng/wellbeing/counselling','NG'::char(2),'service',DATE '2026-09-01',DATE '2027-09-01',true),
+  ('Emergency contacts','Local emergency numbers and academy security','https://innovasciopenacademy.com.ng/wellbeing/emergency','NG'::char(2),'emergency',DATE '2026-09-01',DATE '2027-09-01',true),
+  ('Mental health guide','Self-help guide and referral pathways','https://innovasciopenacademy.com.ng/wellbeing/guide',NULL::char(2),'guide',DATE '2026-09-01',DATE '2027-09-01',true),
+  ('Disability support','Adjustments and accessibility support','https://innovasciopenacademy.com.ng/wellbeing/accessibility',NULL::char(2),'service',DATE '2026-09-01',DATE '2027-09-01',true)
+) AS v(name, description, url, country, kind, reviewed_at, review_due, active)
+WHERE NOT EXISTS (
+  SELECT 1 FROM support.wellbeing_resources w WHERE w.name = v.name
+);
 
 INSERT INTO governance.policy_cycle (policy, last_reviewed_on, next_review_on, owner) VALUES
   ('Safeguarding policy','2025-10-01',CURRENT_DATE + 10,'00000000-0000-0000-0000-000000000001'),

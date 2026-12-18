@@ -10,29 +10,181 @@ CREATE SCHEMA IF NOT EXISTS finance;
 -- ============================================================
 -- ENUMS
 -- ============================================================
-CREATE TYPE finance.fee_scope AS ENUM ('academy', 'domain', 'family', 'level', 'intake');
-CREATE TYPE finance.invoice_status AS ENUM ('draft', 'issued', 'part_paid', 'paid', 'void');
-CREATE TYPE finance.payment_status AS ENUM ('pending', 'awaiting_confirmation', 'confirmed', 'failed', 'refunded', 'disputed');
-CREATE TYPE finance.payment_method AS ENUM ('card', 'transfer', 'payment_link');
-CREATE TYPE finance.refund_basis AS ENUM ('band', 'postponement', 'consolidation', 'duplicate', 'dispute', 'legal_minimum');
-CREATE TYPE finance.credit_kind AS ENUM (
-  'leave_hold', 'deferral_hold', 'provisional_prepay', 'referral', 'scholarship', 'price_difference'
-);
-CREATE TYPE finance.credit_status AS ENUM ('issued', 'applied', 'expired', 'void');
-CREATE TYPE finance.promo_kind AS ENUM ('percent', 'fixed');
-CREATE TYPE finance.sponsor_invoice_status AS ENUM ('draft', 'issued', 'part_paid', 'paid', 'void');
-CREATE TYPE finance.payment_link_status AS ENUM ('active', 'used', 'expired', 'void');
-CREATE TYPE finance.scholarship_type AS ENUM ('need', 'merit', 'sponsor');
-CREATE TYPE finance.scholarship_status AS ENUM (
-  'draft', 'submitted', 'admission_review', 'finance_review', 'committee_review', 'decided', 'rejected', 'withdrawn'
-);
-CREATE TYPE finance.award_status AS ENUM ('pending_ratification', 'ratified', 'rejected', 'paid');
-CREATE TYPE finance.scholarship_batch_status AS ENUM ('draft', 'ratified', 'closed');
-CREATE TYPE finance.dispute_status AS ENUM ('open', 'evidence_sent', 'won', 'lost', 'closed');
-CREATE TYPE finance.reconciliation_status AS ENUM ('open', 'resolved', 'ignored');
-CREATE TYPE finance.payout_status AS ENUM ('draft', 'prepared', 'approved', 'paid', 'rejected');
-CREATE TYPE finance.contract_status AS ENUM ('recorded', 'accepted', 'terminated');
-CREATE TYPE finance.transfer_status AS ENUM ('pending', 'verified', 'rejected');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.fee_scope AS ENUM ('academy', 'domain', 'family', 'level', 'intake');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.invoice_status AS ENUM ('draft', 'issued', 'part_paid', 'paid', 'void');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.payment_status AS ENUM ('pending', 'awaiting_confirmation', 'confirmed', 'failed', 'refunded', 'disputed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.payment_method AS ENUM ('card', 'transfer', 'payment_link');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.refund_basis AS ENUM ('band', 'postponement', 'consolidation', 'duplicate', 'dispute', 'legal_minimum');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.credit_kind AS ENUM (
+        'leave_hold', 'deferral_hold', 'provisional_prepay', 'referral', 'scholarship', 'price_difference'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.credit_status AS ENUM ('issued', 'applied', 'expired', 'void');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.promo_kind AS ENUM ('percent', 'fixed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.sponsor_invoice_status AS ENUM ('draft', 'issued', 'part_paid', 'paid', 'void');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.payment_link_status AS ENUM ('active', 'used', 'expired', 'void');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.scholarship_type AS ENUM ('need', 'merit', 'sponsor');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.scholarship_status AS ENUM (
+        'draft', 'submitted', 'admission_review', 'finance_review', 'committee_review', 'decided', 'rejected', 'withdrawn'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.award_status AS ENUM ('pending_ratification', 'ratified', 'rejected', 'paid');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.scholarship_batch_status AS ENUM ('draft', 'ratified', 'closed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.dispute_status AS ENUM ('open', 'evidence_sent', 'won', 'lost', 'closed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.reconciliation_status AS ENUM ('open', 'resolved', 'ignored');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.payout_status AS ENUM ('draft', 'prepared', 'approved', 'paid', 'rejected');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.contract_status AS ENUM ('recorded', 'accepted', 'terminated');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE finance.transfer_status AS ENUM ('pending', 'verified', 'rejected');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
 -- ============================================================
 -- SETTING HELPERS
@@ -108,7 +260,7 @@ $$;
 -- ============================================================
 -- FEE SCHEDULE, FX, TAX AND CONSUMER RULES
 -- ============================================================
-CREATE TABLE finance.fee_lines (
+CREATE TABLE IF NOT EXISTS finance.fee_lines (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   scope_type finance.fee_scope NOT NULL DEFAULT 'academy',
   scope_id uuid,
@@ -127,11 +279,11 @@ CREATE TABLE finance.fee_lines (
   )
 );
 
-CREATE INDEX idx_fee_lines_lookup ON finance.fee_lines (level, currency, scope_type, effective_from DESC);
-CREATE UNIQUE INDEX uq_fee_line_version
+CREATE INDEX IF NOT EXISTS idx_fee_lines_lookup ON finance.fee_lines (level, currency, scope_type, effective_from DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_fee_line_version
   ON finance.fee_lines (scope_type, COALESCE(scope_id, '00000000-0000-0000-0000-000000000000'::uuid), level, currency, version);
 
-CREATE TABLE finance.fx_rates (
+CREATE TABLE IF NOT EXISTS finance.fx_rates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   pair text NOT NULL,
   rate numeric NOT NULL CHECK (rate > 0),
@@ -141,9 +293,9 @@ CREATE TABLE finance.fx_rates (
   UNIQUE (pair, effective_from)
 );
 
-CREATE INDEX idx_fx_rates_pair ON finance.fx_rates (pair, effective_from DESC);
+CREATE INDEX IF NOT EXISTS idx_fx_rates_pair ON finance.fx_rates (pair, effective_from DESC);
 
-CREATE TABLE finance.tax_rules (
+CREATE TABLE IF NOT EXISTS finance.tax_rules (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   fee_line_id uuid NOT NULL REFERENCES finance.fee_lines (id) ON DELETE CASCADE,
   category text NOT NULL,
@@ -154,9 +306,9 @@ CREATE TABLE finance.tax_rules (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_tax_rules_fee_line ON finance.tax_rules (fee_line_id, effective_from DESC);
+CREATE INDEX IF NOT EXISTS idx_tax_rules_fee_line ON finance.tax_rules (fee_line_id, effective_from DESC);
 
-CREATE TABLE finance.consumer_rules (
+CREATE TABLE IF NOT EXISTS finance.consumer_rules (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   country_code char(2) NOT NULL,
   cooling_off_days int NOT NULL DEFAULT 0 CHECK (cooling_off_days >= 0),
@@ -167,12 +319,12 @@ CREATE TABLE finance.consumer_rules (
   UNIQUE (country_code, effective_from)
 );
 
-CREATE INDEX idx_consumer_rules_country ON finance.consumer_rules (country_code, effective_from DESC);
+CREATE INDEX IF NOT EXISTS idx_consumer_rules_country ON finance.consumer_rules (country_code, effective_from DESC);
 
 -- ============================================================
 -- QUOTES AND PRICE LOCKS
 -- ============================================================
-CREATE TABLE finance.quotes (
+CREATE TABLE IF NOT EXISTS finance.quotes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   person_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   application_id uuid REFERENCES admissions.applications (id) ON DELETE SET NULL,
@@ -196,10 +348,10 @@ CREATE TABLE finance.quotes (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_quotes_person ON finance.quotes (person_id, created_at DESC);
-CREATE INDEX idx_quotes_application ON finance.quotes (application_id, level, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_quotes_person ON finance.quotes (person_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_quotes_application ON finance.quotes (application_id, level, created_at DESC);
 
-CREATE TABLE finance.price_locks (
+CREATE TABLE IF NOT EXISTS finance.price_locks (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   enrolment_id uuid NOT NULL REFERENCES admissions.enrolments (id) ON DELETE CASCADE,
   level academic.level NOT NULL,
@@ -210,12 +362,12 @@ CREATE TABLE finance.price_locks (
   UNIQUE (enrolment_id, level)
 );
 
-CREATE INDEX idx_price_locks_enrolment ON finance.price_locks (enrolment_id);
+CREATE INDEX IF NOT EXISTS idx_price_locks_enrolment ON finance.price_locks (enrolment_id);
 
 -- ============================================================
 -- INVOICES, PAYMENTS, RECEIPTS AND PROOFS
 -- ============================================================
-CREATE TABLE finance.invoices (
+CREATE TABLE IF NOT EXISTS finance.invoices (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   application_id uuid REFERENCES admissions.applications (id) ON DELETE SET NULL,
   enrolment_id uuid REFERENCES admissions.enrolments (id) ON DELETE SET NULL,
@@ -236,15 +388,15 @@ CREATE TABLE finance.invoices (
   CHECK (amount_paid_minor <= total_minor)
 );
 
-CREATE UNIQUE INDEX uq_invoice_enrolment_instalment
+CREATE UNIQUE INDEX IF NOT EXISTS uq_invoice_enrolment_instalment
   ON finance.invoices (enrolment_id, level, instalment_no)
   WHERE enrolment_id IS NOT NULL;
-CREATE UNIQUE INDEX uq_invoice_application_instalment
+CREATE UNIQUE INDEX IF NOT EXISTS uq_invoice_application_instalment
   ON finance.invoices (application_id, level, instalment_no)
   WHERE enrolment_id IS NULL AND application_id IS NOT NULL;
-CREATE INDEX idx_invoices_due ON finance.invoices (status, due_on);
+CREATE INDEX IF NOT EXISTS idx_invoices_due ON finance.invoices (status, due_on);
 
-CREATE TABLE finance.payments (
+CREATE TABLE IF NOT EXISTS finance.payments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   invoice_id uuid REFERENCES finance.invoices (id) ON DELETE SET NULL,
   quote_id uuid REFERENCES finance.quotes (id),
@@ -263,10 +415,10 @@ CREATE TABLE finance.payments (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_payments_invoice ON finance.payments (invoice_id, status);
-CREATE INDEX idx_payments_status ON finance.payments (status, created_at);
+CREATE INDEX IF NOT EXISTS idx_payments_invoice ON finance.payments (invoice_id, status);
+CREATE INDEX IF NOT EXISTS idx_payments_status ON finance.payments (status, created_at);
 
-CREATE TABLE finance.payment_events (
+CREATE TABLE IF NOT EXISTS finance.payment_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   gateway text NOT NULL,
   event_id text NOT NULL UNIQUE,
@@ -277,7 +429,7 @@ CREATE TABLE finance.payment_events (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE finance.receipts (
+CREATE TABLE IF NOT EXISTS finance.receipts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   payment_id uuid NOT NULL UNIQUE REFERENCES finance.payments (id) ON DELETE CASCADE,
   number text NOT NULL UNIQUE,
@@ -288,7 +440,7 @@ CREATE TABLE finance.receipts (
   pdf_path text
 );
 
-CREATE TABLE finance.credit_notes (
+CREATE TABLE IF NOT EXISTS finance.credit_notes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   refund_id uuid,
   invoice_id uuid REFERENCES finance.invoices (id) ON DELETE SET NULL,
@@ -300,7 +452,7 @@ CREATE TABLE finance.credit_notes (
   issued_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE finance.transfer_proofs (
+CREATE TABLE IF NOT EXISTS finance.transfer_proofs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   payment_id uuid NOT NULL REFERENCES finance.payments (id) ON DELETE CASCADE,
   file_path text NOT NULL,
@@ -312,12 +464,12 @@ CREATE TABLE finance.transfer_proofs (
   status finance.transfer_status NOT NULL DEFAULT 'pending'
 );
 
-CREATE INDEX idx_transfer_proofs_payment ON finance.transfer_proofs (payment_id, status);
+CREATE INDEX IF NOT EXISTS idx_transfer_proofs_payment ON finance.transfer_proofs (payment_id, status);
 
 -- ============================================================
 -- REFUNDS, CREDITS AND DISPUTES
 -- ============================================================
-CREATE TABLE finance.refunds (
+CREATE TABLE IF NOT EXISTS finance.refunds (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   payment_id uuid NOT NULL REFERENCES finance.payments (id) ON DELETE CASCADE,
   basis finance.refund_basis NOT NULL,
@@ -335,9 +487,9 @@ CREATE TABLE finance.refunds (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_refunds_payment ON finance.refunds (payment_id);
+CREATE INDEX IF NOT EXISTS idx_refunds_payment ON finance.refunds (payment_id);
 
-CREATE TABLE finance.credits (
+CREATE TABLE IF NOT EXISTS finance.credits (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   holder_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   kind finance.credit_kind NOT NULL,
@@ -353,9 +505,9 @@ CREATE TABLE finance.credits (
   CHECK (applied_minor <= amount_minor)
 );
 
-CREATE INDEX idx_credits_holder ON finance.credits (holder_id, status, expires_on);
+CREATE INDEX IF NOT EXISTS idx_credits_holder ON finance.credits (holder_id, status, expires_on);
 
-CREATE TABLE finance.disputes (
+CREATE TABLE IF NOT EXISTS finance.disputes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   payment_id uuid NOT NULL REFERENCES finance.payments (id) ON DELETE CASCADE,
   gateway_ref text NOT NULL,
@@ -368,12 +520,12 @@ CREATE TABLE finance.disputes (
   access_unchanged_until timestamptz NOT NULL
 );
 
-CREATE INDEX idx_disputes_payment ON finance.disputes (payment_id, status);
+CREATE INDEX IF NOT EXISTS idx_disputes_payment ON finance.disputes (payment_id, status);
 
 -- ============================================================
 -- SETTLEMENT AND RECONCILIATION
 -- ============================================================
-CREATE TABLE finance.settlements (
+CREATE TABLE IF NOT EXISTS finance.settlements (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   gateway text NOT NULL,
   settlement_date date NOT NULL,
@@ -385,7 +537,7 @@ CREATE TABLE finance.settlements (
   UNIQUE (gateway, settlement_date)
 );
 
-CREATE TABLE finance.reconciliation_items (
+CREATE TABLE IF NOT EXISTS finance.reconciliation_items (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   settlement_id uuid REFERENCES finance.settlements (id) ON DELETE CASCADE,
   payment_id uuid REFERENCES finance.payments (id) ON DELETE SET NULL,
@@ -398,12 +550,12 @@ CREATE TABLE finance.reconciliation_items (
   resolved_at timestamptz
 );
 
-CREATE INDEX idx_reconciliation_open ON finance.reconciliation_items (status, created_at);
+CREATE INDEX IF NOT EXISTS idx_reconciliation_open ON finance.reconciliation_items (status, created_at);
 
 -- ============================================================
 -- PROMOTIONS, SPONSOR INVOICES AND PAYMENT LINKS
 -- ============================================================
-CREATE TABLE finance.promo_codes (
+CREATE TABLE IF NOT EXISTS finance.promo_codes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   code text NOT NULL UNIQUE,
   kind finance.promo_kind NOT NULL,
@@ -424,7 +576,7 @@ CREATE TABLE finance.promo_codes (
   )
 );
 
-CREATE TABLE finance.promo_redemptions (
+CREATE TABLE IF NOT EXISTS finance.promo_redemptions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   promo_id uuid NOT NULL REFERENCES finance.promo_codes (id) ON DELETE CASCADE,
   quote_id uuid REFERENCES finance.quotes (id) ON DELETE SET NULL,
@@ -435,7 +587,7 @@ CREATE TABLE finance.promo_redemptions (
   UNIQUE (promo_id, quote_id)
 );
 
-CREATE TABLE finance.sponsor_invoices (
+CREATE TABLE IF NOT EXISTS finance.sponsor_invoices (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   sponsor_id uuid NOT NULL REFERENCES admissions.sponsors (id) ON DELETE CASCADE,
   sponsor_seat_id uuid REFERENCES admissions.sponsor_seats (id) ON DELETE SET NULL,
@@ -456,7 +608,7 @@ CREATE TABLE finance.sponsor_invoices (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE finance.payment_links (
+CREATE TABLE IF NOT EXISTS finance.payment_links (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   token text NOT NULL UNIQUE,
   sponsor_invoice_id uuid REFERENCES finance.sponsor_invoices (id) ON DELETE CASCADE,
@@ -471,16 +623,16 @@ CREATE TABLE finance.payment_links (
 );
 
 ALTER TABLE finance.payments
-  ADD COLUMN sponsor_invoice_id uuid REFERENCES finance.sponsor_invoices (id) ON DELETE SET NULL,
-  ADD COLUMN payment_link_id uuid REFERENCES finance.payment_links (id) ON DELETE SET NULL;
+  ADD COLUMN IF NOT EXISTS sponsor_invoice_id uuid REFERENCES finance.sponsor_invoices (id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS payment_link_id uuid REFERENCES finance.payment_links (id) ON DELETE SET NULL;
 
-CREATE INDEX idx_payments_sponsor_invoice ON finance.payments (sponsor_invoice_id, status);
-CREATE INDEX idx_payments_link ON finance.payments (payment_link_id, status);
+CREATE INDEX IF NOT EXISTS idx_payments_sponsor_invoice ON finance.payments (sponsor_invoice_id, status);
+CREATE INDEX IF NOT EXISTS idx_payments_link ON finance.payments (payment_link_id, status);
 
 -- ============================================================
 -- SCHOLARSHIPS
 -- ============================================================
-CREATE TABLE finance.scholarship_catalogue (
+CREATE TABLE IF NOT EXISTS finance.scholarship_catalogue (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   code text NOT NULL UNIQUE,
   name text NOT NULL,
@@ -494,7 +646,7 @@ CREATE TABLE finance.scholarship_catalogue (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE finance.scholarship_applications (
+CREATE TABLE IF NOT EXISTS finance.scholarship_applications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   catalogue_id uuid NOT NULL REFERENCES finance.scholarship_catalogue (id) ON DELETE CASCADE,
   person_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -507,10 +659,10 @@ CREATE TABLE finance.scholarship_applications (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE UNIQUE INDEX uq_scholarship_application_person
+CREATE UNIQUE INDEX IF NOT EXISTS uq_scholarship_application_person
   ON finance.scholarship_applications (catalogue_id, person_id, COALESCE(application_id, '00000000-0000-0000-0000-000000000000'::uuid));
 
-CREATE TABLE finance.scholarship_reviews (
+CREATE TABLE IF NOT EXISTS finance.scholarship_reviews (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   application_id uuid NOT NULL REFERENCES finance.scholarship_applications (id) ON DELETE CASCADE,
   reviewer_id uuid NOT NULL REFERENCES auth.users (id),
@@ -520,7 +672,7 @@ CREATE TABLE finance.scholarship_reviews (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE finance.scholarship_batches (
+CREATE TABLE IF NOT EXISTS finance.scholarship_batches (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   intake_id uuid NOT NULL UNIQUE REFERENCES academic.intakes (id) ON DELETE CASCADE,
   status finance.scholarship_batch_status NOT NULL DEFAULT 'draft',
@@ -530,7 +682,7 @@ CREATE TABLE finance.scholarship_batches (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE finance.awards (
+CREATE TABLE IF NOT EXISTS finance.awards (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   application_id uuid NOT NULL UNIQUE REFERENCES finance.scholarship_applications (id) ON DELETE CASCADE,
   person_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -546,9 +698,9 @@ CREATE TABLE finance.awards (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_awards_person ON finance.awards (person_id, status);
+CREATE INDEX IF NOT EXISTS idx_awards_person ON finance.awards (person_id, status);
 
-CREATE TABLE finance.sponsor_funds (
+CREATE TABLE IF NOT EXISTS finance.sponsor_funds (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   sponsor_id uuid NOT NULL REFERENCES admissions.sponsors (id) ON DELETE CASCADE,
   catalogue_id uuid REFERENCES finance.scholarship_catalogue (id) ON DELETE SET NULL,
@@ -561,7 +713,7 @@ CREATE TABLE finance.sponsor_funds (
 -- ============================================================
 -- COST REGISTER AND CONTRACTS
 -- ============================================================
-CREATE TABLE finance.rate_card (
+CREATE TABLE IF NOT EXISTS finance.rate_card (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   item text NOT NULL,
   role text NOT NULL,
@@ -574,9 +726,9 @@ CREATE TABLE finance.rate_card (
   UNIQUE (item, valid_from)
 );
 
-CREATE INDEX idx_rate_card_item ON finance.rate_card (item, valid_from DESC);
+CREATE INDEX IF NOT EXISTS idx_rate_card_item ON finance.rate_card (item, valid_from DESC);
 
-CREATE TABLE finance.retainers (
+CREATE TABLE IF NOT EXISTS finance.retainers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   role core.role_type NOT NULL,
@@ -588,7 +740,7 @@ CREATE TABLE finance.retainers (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE finance.contracts (
+CREATE TABLE IF NOT EXISTS finance.contracts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   role core.role_type NOT NULL,
@@ -600,7 +752,7 @@ CREATE TABLE finance.contracts (
   UNIQUE (user_id, role, terms_version)
 );
 
-CREATE TABLE finance.run_costs (
+CREATE TABLE IF NOT EXISTS finance.run_costs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   user_id uuid REFERENCES auth.users (id) ON DELETE SET NULL,
@@ -612,12 +764,12 @@ CREATE TABLE finance.run_costs (
   computed_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_run_costs_run ON finance.run_costs (level_run_id, role);
+CREATE INDEX IF NOT EXISTS idx_run_costs_run ON finance.run_costs (level_run_id, role);
 
 -- ============================================================
 -- PAYOUTS
 -- ============================================================
-CREATE TABLE finance.payout_batches (
+CREATE TABLE IF NOT EXISTS finance.payout_batches (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   level_run_id uuid NOT NULL UNIQUE REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   status finance.payout_status NOT NULL DEFAULT 'draft',
@@ -634,7 +786,7 @@ CREATE TABLE finance.payout_batches (
   )
 );
 
-CREATE TABLE finance.payout_lines (
+CREATE TABLE IF NOT EXISTS finance.payout_lines (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   batch_id uuid NOT NULL REFERENCES finance.payout_batches (id) ON DELETE CASCADE,
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -645,10 +797,10 @@ CREATE TABLE finance.payout_lines (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_payout_lines_batch ON finance.payout_lines (batch_id);
-CREATE INDEX idx_payout_lines_user ON finance.payout_lines (user_id);
+CREATE INDEX IF NOT EXISTS idx_payout_lines_batch ON finance.payout_lines (batch_id);
+CREATE INDEX IF NOT EXISTS idx_payout_lines_user ON finance.payout_lines (user_id);
 
-CREATE TABLE finance.payout_statements (
+CREATE TABLE IF NOT EXISTS finance.payout_statements (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   batch_id uuid NOT NULL REFERENCES finance.payout_batches (id) ON DELETE CASCADE,
   line_id uuid NOT NULL UNIQUE REFERENCES finance.payout_lines (id) ON DELETE CASCADE,
@@ -663,7 +815,7 @@ CREATE TABLE finance.payout_statements (
 -- ============================================================
 -- GATEWAY ADAPTER REGISTRY AND NUMBERING
 -- ============================================================
-CREATE TABLE finance.payment_gateways (
+CREATE TABLE IF NOT EXISTS finance.payment_gateways (
   name text PRIMARY KEY,
   adapter text NOT NULL,
   config jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -671,7 +823,7 @@ CREATE TABLE finance.payment_gateways (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE finance.number_sequences (
+CREATE TABLE IF NOT EXISTS finance.number_sequences (
   fiscal_year int NOT NULL,
   doc_type text NOT NULL,
   last_value bigint NOT NULL DEFAULT 0,
@@ -875,6 +1027,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_fee_line_change ON finance.fee_lines;
 CREATE TRIGGER trg_fee_line_change
   BEFORE INSERT ON finance.fee_lines
   FOR EACH ROW EXECUTE FUNCTION finance.enforce_fee_line_change();
@@ -3393,6 +3546,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_enrolment_price_lock ON admissions.enrolments;
 CREATE TRIGGER trg_enrolment_price_lock
   AFTER INSERT ON admissions.enrolments
   FOR EACH ROW EXECUTE FUNCTION finance.trg_lock_prices();
@@ -3448,6 +3602,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_student_move_price ON academic.student_moves;
 CREATE TRIGGER trg_student_move_price
   AFTER INSERT ON academic.student_moves
   FOR EACH ROW EXECUTE FUNCTION finance.trg_student_move_price();
@@ -3532,57 +3687,72 @@ ALTER TABLE finance.payment_gateways ENABLE ROW LEVEL SECURITY;
 ALTER TABLE finance.number_sequences ENABLE ROW LEVEL SECURITY;
 
 -- Fee schedule and reference data: Finance writes, everyone signed in reads.
+DROP POLICY IF EXISTS fee_lines_read ON finance.fee_lines;
 CREATE POLICY fee_lines_read ON finance.fee_lines
   FOR SELECT TO authenticated USING (true);
+DROP POLICY IF EXISTS fee_lines_public_read ON finance.fee_lines;
 CREATE POLICY fee_lines_public_read ON finance.fee_lines
   FOR SELECT TO anon USING (scope_type = 'academy' AND effective_from <= now());
+DROP POLICY IF EXISTS fee_lines_finance_write ON finance.fee_lines;
 CREATE POLICY fee_lines_finance_write ON finance.fee_lines
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS fx_rates_read ON finance.fx_rates;
 CREATE POLICY fx_rates_read ON finance.fx_rates
   FOR SELECT TO authenticated USING (true);
+DROP POLICY IF EXISTS fx_rates_finance_write ON finance.fx_rates;
 CREATE POLICY fx_rates_finance_write ON finance.fx_rates
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS tax_rules_read ON finance.tax_rules;
 CREATE POLICY tax_rules_read ON finance.tax_rules
   FOR SELECT TO authenticated USING (true);
+DROP POLICY IF EXISTS tax_rules_finance_write ON finance.tax_rules;
 CREATE POLICY tax_rules_finance_write ON finance.tax_rules
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS consumer_rules_read ON finance.consumer_rules;
 CREATE POLICY consumer_rules_read ON finance.consumer_rules
   FOR SELECT TO authenticated USING (true);
+DROP POLICY IF EXISTS consumer_rules_finance_write ON finance.consumer_rules;
 CREATE POLICY consumer_rules_finance_write ON finance.consumer_rules
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
 -- Quotes and invoices: the person sees their own; Finance sees the Academy.
+DROP POLICY IF EXISTS quotes_self_read ON finance.quotes;
 CREATE POLICY quotes_self_read ON finance.quotes
   FOR SELECT TO authenticated USING (person_id = auth.uid());
+DROP POLICY IF EXISTS quotes_finance_all ON finance.quotes;
 CREATE POLICY quotes_finance_all ON finance.quotes
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS price_locks_self_read ON finance.price_locks;
 CREATE POLICY price_locks_self_read ON finance.price_locks
   FOR SELECT TO authenticated
   USING (EXISTS (
     SELECT 1 FROM admissions.enrolments e
     WHERE e.id = enrolment_id AND e.student_id = auth.uid()
   ));
+DROP POLICY IF EXISTS price_locks_finance_all ON finance.price_locks;
 CREATE POLICY price_locks_finance_all ON finance.price_locks
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS invoices_self_read ON finance.invoices;
 CREATE POLICY invoices_self_read ON finance.invoices
   FOR SELECT TO authenticated USING (finance.owns_invoice(id));
+DROP POLICY IF EXISTS invoices_finance_all ON finance.invoices;
 CREATE POLICY invoices_finance_all ON finance.invoices
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
@@ -3590,160 +3760,199 @@ CREATE POLICY invoices_finance_all ON finance.invoices
 
 -- Payments: the payer sees their own; Finance sees the Academy. No other
 -- staff role has a policy. The DPO reads through finance.dpo_read_payment().
+DROP POLICY IF EXISTS payments_self_read ON finance.payments;
 CREATE POLICY payments_self_read ON finance.payments
   FOR SELECT TO authenticated USING (finance.owns_payment(id));
+DROP POLICY IF EXISTS payments_finance_all ON finance.payments;
 CREATE POLICY payments_finance_all ON finance.payments
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS payment_events_finance_all ON finance.payment_events;
 CREATE POLICY payment_events_finance_all ON finance.payment_events
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS receipts_self_read ON finance.receipts;
 CREATE POLICY receipts_self_read ON finance.receipts
   FOR SELECT TO authenticated USING (finance.owns_payment(payment_id));
+DROP POLICY IF EXISTS receipts_finance_all ON finance.receipts;
 CREATE POLICY receipts_finance_all ON finance.receipts
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS credit_notes_self_read ON finance.credit_notes;
 CREATE POLICY credit_notes_self_read ON finance.credit_notes
   FOR SELECT TO authenticated
   USING (invoice_id IS NOT NULL AND finance.owns_invoice(invoice_id));
+DROP POLICY IF EXISTS credit_notes_finance_all ON finance.credit_notes;
 CREATE POLICY credit_notes_finance_all ON finance.credit_notes
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS transfer_proofs_self_read ON finance.transfer_proofs;
 CREATE POLICY transfer_proofs_self_read ON finance.transfer_proofs
   FOR SELECT TO authenticated USING (finance.owns_payment(payment_id));
+DROP POLICY IF EXISTS transfer_proofs_finance_all ON finance.transfer_proofs;
 CREATE POLICY transfer_proofs_finance_all ON finance.transfer_proofs
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS refunds_self_read ON finance.refunds;
 CREATE POLICY refunds_self_read ON finance.refunds
   FOR SELECT TO authenticated USING (finance.owns_payment(payment_id));
+DROP POLICY IF EXISTS refunds_finance_all ON finance.refunds;
 CREATE POLICY refunds_finance_all ON finance.refunds
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS credits_self_read ON finance.credits;
 CREATE POLICY credits_self_read ON finance.credits
   FOR SELECT TO authenticated USING (holder_id = auth.uid());
+DROP POLICY IF EXISTS credits_finance_all ON finance.credits;
 CREATE POLICY credits_finance_all ON finance.credits
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS disputes_finance_all ON finance.disputes;
 CREATE POLICY disputes_finance_all ON finance.disputes
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS settlements_finance_all ON finance.settlements;
 CREATE POLICY settlements_finance_all ON finance.settlements
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS reconciliation_finance_all ON finance.reconciliation_items;
 CREATE POLICY reconciliation_finance_all ON finance.reconciliation_items
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
 -- Promotions: signed-in users may read active codes; Finance writes.
+DROP POLICY IF EXISTS promo_codes_read ON finance.promo_codes;
 CREATE POLICY promo_codes_read ON finance.promo_codes
   FOR SELECT TO authenticated USING (active OR finance.is_finance_officer());
+DROP POLICY IF EXISTS promo_codes_finance_all ON finance.promo_codes;
 CREATE POLICY promo_codes_finance_all ON finance.promo_codes
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS promo_redemptions_finance_all ON finance.promo_redemptions;
 CREATE POLICY promo_redemptions_finance_all ON finance.promo_redemptions
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS sponsor_invoices_sponsor_read ON finance.sponsor_invoices;
 CREATE POLICY sponsor_invoices_sponsor_read ON finance.sponsor_invoices
   FOR SELECT TO authenticated USING (finance.owns_sponsor_invoice(id));
+DROP POLICY IF EXISTS sponsor_invoices_finance_all ON finance.sponsor_invoices;
 CREATE POLICY sponsor_invoices_finance_all ON finance.sponsor_invoices
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS payment_links_sponsor_read ON finance.payment_links;
 CREATE POLICY payment_links_sponsor_read ON finance.payment_links
   FOR SELECT TO authenticated
   USING (sponsor_invoice_id IS NOT NULL AND finance.owns_sponsor_invoice(sponsor_invoice_id));
+DROP POLICY IF EXISTS payment_links_finance_all ON finance.payment_links;
 CREATE POLICY payment_links_finance_all ON finance.payment_links
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
 -- Scholarships: the applicant sees their own; the committee reads.
+DROP POLICY IF EXISTS scholarship_catalogue_read ON finance.scholarship_catalogue;
 CREATE POLICY scholarship_catalogue_read ON finance.scholarship_catalogue
   FOR SELECT TO authenticated USING (active OR finance.is_finance_officer());
+DROP POLICY IF EXISTS scholarship_catalogue_finance_all ON finance.scholarship_catalogue;
 CREATE POLICY scholarship_catalogue_finance_all ON finance.scholarship_catalogue
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS scholarship_applications_self_read ON finance.scholarship_applications;
 CREATE POLICY scholarship_applications_self_read ON finance.scholarship_applications
   FOR SELECT TO authenticated USING (person_id = auth.uid());
+DROP POLICY IF EXISTS scholarship_applications_committee_read ON finance.scholarship_applications;
 CREATE POLICY scholarship_applications_committee_read ON finance.scholarship_applications
   FOR SELECT TO authenticated
   USING (finance.is_finance_officer() OR core.has_role('AcademicDirector')
          OR core.has_role('AdmissionOfficer') OR core.has_role('ProgrammeLead'));
+DROP POLICY IF EXISTS scholarship_applications_self_write ON finance.scholarship_applications;
 CREATE POLICY scholarship_applications_self_write ON finance.scholarship_applications
   FOR INSERT TO authenticated
   WITH CHECK (person_id = auth.uid());
+DROP POLICY IF EXISTS scholarship_applications_finance_all ON finance.scholarship_applications;
 CREATE POLICY scholarship_applications_finance_all ON finance.scholarship_applications
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS scholarship_reviews_self_read ON finance.scholarship_reviews;
 CREATE POLICY scholarship_reviews_self_read ON finance.scholarship_reviews
   FOR SELECT TO authenticated
   USING (EXISTS (
     SELECT 1 FROM finance.scholarship_applications a
     WHERE a.id = application_id AND a.person_id = auth.uid()
   ));
+DROP POLICY IF EXISTS scholarship_reviews_committee_read ON finance.scholarship_reviews;
 CREATE POLICY scholarship_reviews_committee_read ON finance.scholarship_reviews
   FOR SELECT TO authenticated
   USING (finance.is_finance_officer() OR core.has_role('AcademicDirector')
          OR core.has_role('AdmissionOfficer') OR core.has_role('ProgrammeLead'));
+DROP POLICY IF EXISTS scholarship_reviews_committee_write ON finance.scholarship_reviews;
 CREATE POLICY scholarship_reviews_committee_write ON finance.scholarship_reviews
   FOR INSERT TO authenticated
   WITH CHECK (finance.is_finance_officer() OR core.has_role('AcademicDirector')
               OR core.has_role('AdmissionOfficer') OR core.has_role('ProgrammeLead'));
 
+DROP POLICY IF EXISTS scholarship_batches_read ON finance.scholarship_batches;
 CREATE POLICY scholarship_batches_read ON finance.scholarship_batches
   FOR SELECT TO authenticated
   USING (finance.is_finance_officer() OR core.has_role('AcademicDirector')
          OR core.has_role('AdmissionOfficer') OR core.has_role('ProgrammeLead'));
+DROP POLICY IF EXISTS scholarship_batches_finance_all ON finance.scholarship_batches;
 CREATE POLICY scholarship_batches_finance_all ON finance.scholarship_batches
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS awards_self_read ON finance.awards;
 CREATE POLICY awards_self_read ON finance.awards
   FOR SELECT TO authenticated USING (person_id = auth.uid());
+DROP POLICY IF EXISTS awards_committee_read ON finance.awards;
 CREATE POLICY awards_committee_read ON finance.awards
   FOR SELECT TO authenticated
   USING (finance.is_finance_officer() OR core.has_role('AcademicDirector')
          OR core.has_role('AdmissionOfficer') OR core.has_role('ProgrammeLead'));
+DROP POLICY IF EXISTS awards_finance_all ON finance.awards;
 CREATE POLICY awards_finance_all ON finance.awards
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS sponsor_funds_sponsor_read ON finance.sponsor_funds;
 CREATE POLICY sponsor_funds_sponsor_read ON finance.sponsor_funds
   FOR SELECT TO authenticated
   USING (EXISTS (
     SELECT 1 FROM admissions.sponsors s
     WHERE s.id = sponsor_id AND s.user_id = auth.uid()
   ));
+DROP POLICY IF EXISTS sponsor_funds_finance_all ON finance.sponsor_funds;
 CREATE POLICY sponsor_funds_finance_all ON finance.sponsor_funds
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
@@ -3751,33 +3960,41 @@ CREATE POLICY sponsor_funds_finance_all ON finance.sponsor_funds
 
 -- Cost register: rates are visible to signed-in staff; run costs are Finance,
 -- Academic Director and Programme Lead only.
+DROP POLICY IF EXISTS rate_card_read ON finance.rate_card;
 CREATE POLICY rate_card_read ON finance.rate_card
   FOR SELECT TO authenticated USING (core.current_is_staff());
+DROP POLICY IF EXISTS rate_card_finance_all ON finance.rate_card;
 CREATE POLICY rate_card_finance_all ON finance.rate_card
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS retainers_self_read ON finance.retainers;
 CREATE POLICY retainers_self_read ON finance.retainers
   FOR SELECT TO authenticated
   USING (user_id = auth.uid() OR finance.is_finance_officer() OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS retainers_finance_all ON finance.retainers;
 CREATE POLICY retainers_finance_all ON finance.retainers
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS contracts_self_read ON finance.contracts;
 CREATE POLICY contracts_self_read ON finance.contracts
   FOR SELECT TO authenticated
   USING (user_id = auth.uid() OR finance.is_finance_officer() OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS contracts_finance_all ON finance.contracts;
 CREATE POLICY contracts_finance_all ON finance.contracts
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS run_costs_read ON finance.run_costs;
 CREATE POLICY run_costs_read ON finance.run_costs
   FOR SELECT TO authenticated
   USING (finance.is_finance_officer() OR core.has_role('AcademicDirector')
          OR core.has_role('ProgrammeLead'));
+DROP POLICY IF EXISTS run_costs_finance_all ON finance.run_costs;
 CREATE POLICY run_costs_finance_all ON finance.run_costs
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
@@ -3785,35 +4002,43 @@ CREATE POLICY run_costs_finance_all ON finance.run_costs
 
 -- Payouts: Finance prepares, the Academic Director approves, staff see their
 -- own statement.
+DROP POLICY IF EXISTS payout_batches_read ON finance.payout_batches;
 CREATE POLICY payout_batches_read ON finance.payout_batches
   FOR SELECT TO authenticated
   USING (finance.is_finance_officer() OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS payout_batches_finance_all ON finance.payout_batches;
 CREATE POLICY payout_batches_finance_all ON finance.payout_batches
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS payout_lines_self_read ON finance.payout_lines;
 CREATE POLICY payout_lines_self_read ON finance.payout_lines
   FOR SELECT TO authenticated
   USING (user_id = auth.uid() OR finance.is_finance_officer() OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS payout_lines_finance_all ON finance.payout_lines;
 CREATE POLICY payout_lines_finance_all ON finance.payout_lines
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS payout_statements_self_read ON finance.payout_statements;
 CREATE POLICY payout_statements_self_read ON finance.payout_statements
   FOR SELECT TO authenticated
   USING (user_id = auth.uid() OR finance.is_finance_officer() OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS payout_statements_finance_all ON finance.payout_statements;
 CREATE POLICY payout_statements_finance_all ON finance.payout_statements
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS payment_gateways_finance_all ON finance.payment_gateways;
 CREATE POLICY payment_gateways_finance_all ON finance.payment_gateways
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
   WITH CHECK (finance.is_finance_officer());
 
+DROP POLICY IF EXISTS number_sequences_finance_all ON finance.number_sequences;
 CREATE POLICY number_sequences_finance_all ON finance.number_sequences
   FOR ALL TO authenticated
   USING (finance.is_finance_officer())
@@ -3822,33 +4047,43 @@ CREATE POLICY number_sequences_finance_all ON finance.number_sequences
 -- ============================================================
 -- AUDIT TRIGGERS
 -- ============================================================
+DROP TRIGGER IF EXISTS audit_finance_fee_lines ON finance.fee_lines;
 CREATE TRIGGER audit_finance_fee_lines
   AFTER INSERT OR UPDATE OR DELETE ON finance.fee_lines
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_finance_quotes ON finance.quotes;
 CREATE TRIGGER audit_finance_quotes
   AFTER INSERT OR UPDATE OR DELETE ON finance.quotes
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_finance_invoices ON finance.invoices;
 CREATE TRIGGER audit_finance_invoices
   AFTER INSERT OR UPDATE OR DELETE ON finance.invoices
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_finance_payments ON finance.payments;
 CREATE TRIGGER audit_finance_payments
   AFTER INSERT OR UPDATE OR DELETE ON finance.payments
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_finance_refunds ON finance.refunds;
 CREATE TRIGGER audit_finance_refunds
   AFTER INSERT OR UPDATE OR DELETE ON finance.refunds
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_finance_credits ON finance.credits;
 CREATE TRIGGER audit_finance_credits
   AFTER INSERT OR UPDATE OR DELETE ON finance.credits
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_finance_promo_codes ON finance.promo_codes;
 CREATE TRIGGER audit_finance_promo_codes
   AFTER INSERT OR UPDATE OR DELETE ON finance.promo_codes
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_finance_awards ON finance.awards;
 CREATE TRIGGER audit_finance_awards
   AFTER INSERT OR UPDATE OR DELETE ON finance.awards
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_finance_payout_batches ON finance.payout_batches;
 CREATE TRIGGER audit_finance_payout_batches
   AFTER INSERT OR UPDATE OR DELETE ON finance.payout_batches
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_finance_payout_lines ON finance.payout_lines;
 CREATE TRIGGER audit_finance_payout_lines
   AFTER INSERT OR UPDATE OR DELETE ON finance.payout_lines
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();

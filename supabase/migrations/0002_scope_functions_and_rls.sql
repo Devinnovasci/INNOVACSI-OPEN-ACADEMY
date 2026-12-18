@@ -417,34 +417,42 @@ END;
 $$;
 
 -- Apply audit triggers to core tables
+DROP TRIGGER IF EXISTS audit_role_assignments ON core.role_assignments;
 CREATE TRIGGER audit_role_assignments
   AFTER INSERT OR UPDATE OR DELETE ON core.role_assignments
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
 
+DROP TRIGGER IF EXISTS audit_staff_accounts ON core.staff_accounts;
 CREATE TRIGGER audit_staff_accounts
   AFTER INSERT OR UPDATE OR DELETE ON core.staff_accounts
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
 
+DROP TRIGGER IF EXISTS audit_panels ON core.panels;
 CREATE TRIGGER audit_panels
   AFTER INSERT OR UPDATE OR DELETE ON core.panels
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
 
+DROP TRIGGER IF EXISTS audit_panel_members ON core.panel_members;
 CREATE TRIGGER audit_panel_members
   AFTER INSERT OR UPDATE OR DELETE ON core.panel_members
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
 
+DROP TRIGGER IF EXISTS audit_recusal_facts ON core.recusal_facts;
 CREATE TRIGGER audit_recusal_facts
   AFTER INSERT OR UPDATE OR DELETE ON core.recusal_facts
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
 
+DROP TRIGGER IF EXISTS audit_delegations ON core.delegations;
 CREATE TRIGGER audit_delegations
   AFTER INSERT OR UPDATE OR DELETE ON core.delegations
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
 
+DROP TRIGGER IF EXISTS audit_factor_reset_requests ON core.factor_reset_requests;
 CREATE TRIGGER audit_factor_reset_requests
   AFTER INSERT OR UPDATE OR DELETE ON core.factor_reset_requests
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
 
+DROP TRIGGER IF EXISTS audit_settings ON platform.settings;
 CREATE TRIGGER audit_settings
   AFTER INSERT OR UPDATE OR DELETE ON platform.settings
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
@@ -461,6 +469,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS prevent_audit_update_delete ON core.audit_log;
 CREATE TRIGGER prevent_audit_update_delete
   BEFORE UPDATE OR DELETE ON core.audit_log
   FOR EACH ROW EXECUTE FUNCTION core.prevent_audit_mutation();
@@ -526,10 +535,12 @@ ALTER TABLE core.stepup_grants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE core.approvals ENABLE ROW LEVEL SECURITY;
 
 -- core.profiles: Users read own profile; staff with scope read others
+DROP POLICY IF EXISTS profiles_self_read ON core.profiles;
 CREATE POLICY profiles_self_read ON core.profiles
   FOR SELECT TO authenticated
   USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS profiles_staff_read ON core.profiles;
 CREATE POLICY profiles_staff_read ON core.profiles
   FOR SELECT TO authenticated
   USING (
@@ -542,6 +553,7 @@ CREATE POLICY profiles_staff_read ON core.profiles
   );
 
 -- core.role_assignments: Staff with appropriate roles can read
+DROP POLICY IF EXISTS role_assignments_read ON core.role_assignments;
 CREATE POLICY role_assignments_read ON core.role_assignments
   FOR SELECT TO authenticated
   USING (
@@ -555,22 +567,26 @@ CREATE POLICY role_assignments_read ON core.role_assignments
   );
 
 -- Only SuperAdmin can modify role assignments
+DROP POLICY IF EXISTS role_assignments_modify ON core.role_assignments;
 CREATE POLICY role_assignments_modify ON core.role_assignments
   FOR ALL TO authenticated
   USING (core.has_role('SuperAdmin'))
   WITH CHECK (core.has_role('SuperAdmin'));
 
 -- core.staff_accounts: Only SuperAdmin and SystemAdmin can read/modify
+DROP POLICY IF EXISTS staff_accounts_read ON core.staff_accounts;
 CREATE POLICY staff_accounts_read ON core.staff_accounts
   FOR SELECT TO authenticated
   USING (core.has_role('SuperAdmin') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS staff_accounts_modify ON core.staff_accounts;
 CREATE POLICY staff_accounts_modify ON core.staff_accounts
   FOR ALL TO authenticated
   USING (core.has_role('SuperAdmin'))
   WITH CHECK (core.has_role('SuperAdmin'));
 
 -- core.panels: Panel members and DPO/Academic Director can read
+DROP POLICY IF EXISTS panels_read ON core.panels;
 CREATE POLICY panels_read ON core.panels
   FOR SELECT TO authenticated
   USING (
@@ -581,12 +597,14 @@ CREATE POLICY panels_read ON core.panels
     OR core.has_role('SystemAdmin')
   );
 
+DROP POLICY IF EXISTS panels_modify ON core.panels;
 CREATE POLICY panels_modify ON core.panels
   FOR ALL TO authenticated
   USING (core.has_role('AcademicDirector') OR core.has_role('SuperAdmin'))
   WITH CHECK (core.has_role('AcademicDirector') OR core.has_role('SuperAdmin'));
 
 -- core.panel_members: Panel members and Academic Director can read
+DROP POLICY IF EXISTS panel_members_read ON core.panel_members;
 CREATE POLICY panel_members_read ON core.panel_members
   FOR SELECT TO authenticated
   USING (
@@ -596,12 +614,14 @@ CREATE POLICY panel_members_read ON core.panel_members
     OR core.has_role('SystemAdmin')
   );
 
+DROP POLICY IF EXISTS panel_members_modify ON core.panel_members;
 CREATE POLICY panel_members_modify ON core.panel_members
   FOR ALL TO authenticated
   USING (core.has_role('AcademicDirector') OR core.has_role('SuperAdmin'))
   WITH CHECK (core.has_role('AcademicDirector') OR core.has_role('SuperAdmin'));
 
 -- core.recusal_facts: Users see their own; panel chairs and DPO see all
+DROP POLICY IF EXISTS recusal_facts_read ON core.recusal_facts;
 CREATE POLICY recusal_facts_read ON core.recusal_facts
   FOR SELECT TO authenticated
   USING (
@@ -619,6 +639,7 @@ CREATE POLICY recusal_facts_read ON core.recusal_facts
     )
   );
 
+DROP POLICY IF EXISTS recusal_facts_insert ON core.recusal_facts;
 CREATE POLICY recusal_facts_insert ON core.recusal_facts
   FOR INSERT TO authenticated
   WITH CHECK (
@@ -632,6 +653,7 @@ CREATE POLICY recusal_facts_insert ON core.recusal_facts
   );
 
 -- core.delegations: From/to users and Academic Director can read
+DROP POLICY IF EXISTS delegations_read ON core.delegations;
 CREATE POLICY delegations_read ON core.delegations
   FOR SELECT TO authenticated
   USING (
@@ -642,12 +664,14 @@ CREATE POLICY delegations_read ON core.delegations
     OR core.has_role('SystemAdmin')
   );
 
+DROP POLICY IF EXISTS delegations_modify ON core.delegations;
 CREATE POLICY delegations_modify ON core.delegations
   FOR ALL TO authenticated
   USING (core.has_role('AcademicDirector') OR core.has_role('SuperAdmin'))
   WITH CHECK (core.has_role('AcademicDirector') OR core.has_role('SuperAdmin'));
 
 -- core.factor_reset_requests: Subject, requester, and approvers can read
+DROP POLICY IF EXISTS factor_reset_read ON core.factor_reset_requests;
 CREATE POLICY factor_reset_read ON core.factor_reset_requests
   FOR SELECT TO authenticated
   USING (
@@ -659,6 +683,7 @@ CREATE POLICY factor_reset_read ON core.factor_reset_requests
     OR core.has_role('SystemAdmin')
   );
 
+DROP POLICY IF EXISTS factor_reset_modify ON core.factor_reset_requests;
 CREATE POLICY factor_reset_modify ON core.factor_reset_requests
   FOR ALL TO authenticated
   USING (
@@ -675,6 +700,7 @@ CREATE POLICY factor_reset_modify ON core.factor_reset_requests
   );
 
 -- core.audit_log: Read access for DPO, Academic Director, Finance Officer (monthly review)
+DROP POLICY IF EXISTS audit_log_read ON core.audit_log;
 CREATE POLICY audit_log_read ON core.audit_log
   FOR SELECT TO authenticated
   USING (
@@ -688,10 +714,12 @@ CREATE POLICY audit_log_read ON core.audit_log
 -- No INSERT/UPDATE/DELETE policies for audit_log (append-only via core.audit())
 
 -- platform.settings: Read for all authenticated; write for specific roles
+DROP POLICY IF EXISTS settings_read ON platform.settings;
 CREATE POLICY settings_read ON platform.settings
   FOR SELECT TO authenticated
   USING (true);
 
+DROP POLICY IF EXISTS settings_write ON platform.settings;
 CREATE POLICY settings_write ON platform.settings
   FOR INSERT TO authenticated
   WITH CHECK (
@@ -706,40 +734,48 @@ CREATE POLICY settings_write ON platform.settings
   );
 
 -- core.student_devices: Users see their own devices
+DROP POLICY IF EXISTS student_devices_self ON core.student_devices;
 CREATE POLICY student_devices_self ON core.student_devices
   FOR ALL TO authenticated
   USING (user_id = auth.uid())
   WITH CHECK (user_id = auth.uid());
 
+DROP POLICY IF EXISTS student_devices_support ON core.student_devices;
 CREATE POLICY student_devices_support ON core.student_devices
   FOR SELECT TO authenticated
   USING (core.has_role('Support') OR core.has_role('SuperAdmin') OR core.has_role('SystemAdmin'));
 
 -- core.security_events: Users see their own; Support and DPO see all
+DROP POLICY IF EXISTS security_events_self ON core.security_events;
 CREATE POLICY security_events_self ON core.security_events
   FOR SELECT TO authenticated
   USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS security_events_staff ON core.security_events;
 CREATE POLICY security_events_staff ON core.security_events
   FOR ALL TO authenticated
   USING (core.has_role('Support') OR core.has_role('DataProtectionOfficer') OR core.has_role('SuperAdmin') OR core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('Support') OR core.has_role('SuperAdmin') OR core.has_role('SystemAdmin'));
 
 -- core.stepup_challenges: Users see their own unconsumed challenges
+DROP POLICY IF EXISTS stepup_challenges_self ON core.stepup_challenges;
 CREATE POLICY stepup_challenges_self ON core.stepup_challenges
   FOR SELECT TO authenticated
   USING (user_id = auth.uid() AND consumed_at IS NULL);
 
+DROP POLICY IF EXISTS stepup_challenges_insert ON core.stepup_challenges;
 CREATE POLICY stepup_challenges_insert ON core.stepup_challenges
   FOR INSERT TO authenticated
   WITH CHECK (user_id = auth.uid());
 
 -- core.stepup_grants: Users see their own active grants
+DROP POLICY IF EXISTS stepup_grants_self ON core.stepup_grants;
 CREATE POLICY stepup_grants_self ON core.stepup_grants
   FOR SELECT TO authenticated
   USING (user_id = auth.uid() AND consumed_at IS NULL AND expires_at > now());
 
 -- core.approvals: Requester and approvers can read
+DROP POLICY IF EXISTS approvals_read ON core.approvals;
 CREATE POLICY approvals_read ON core.approvals
   FOR SELECT TO authenticated
   USING (
@@ -750,6 +786,7 @@ CREATE POLICY approvals_read ON core.approvals
     OR core.has_role('SystemAdmin')
   );
 
+DROP POLICY IF EXISTS approvals_modify ON core.approvals;
 CREATE POLICY approvals_modify ON core.approvals
   FOR ALL TO authenticated
   USING (

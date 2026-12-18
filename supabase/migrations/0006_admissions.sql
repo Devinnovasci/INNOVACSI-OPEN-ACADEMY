@@ -2,29 +2,141 @@
 -- Private schema. Only api.* views/functions are exposed to browsers.
 CREATE SCHEMA IF NOT EXISTS admissions;
 
-CREATE TYPE admissions.lead_stage AS ENUM ('lead', 'applicant', 'admitted', 'enrolled');
-CREATE TYPE admissions.interest_reason AS ENUM ('country_not_allowed', 'family_consolidated', 'next_intake');
-CREATE TYPE admissions.application_status AS ENUM (
-  'draft', 'submitted', 'in_verification', 'admitted', 'waitlisted', 'rejected', 'withdrawn'
-);
-CREATE TYPE admissions.document_kind AS ENUM (
-  'enrolment_proof', 'degree_certificate', 'government_id', 'passport_photo', 'direct_entry_evidence'
-);
-CREATE TYPE admissions.document_status AS ENUM ('pending', 'verified', 'rejected', 'expired');
-CREATE TYPE admissions.decision_type AS ENUM ('admitted', 'waitlisted', 'rejected');
-CREATE TYPE admissions.enrolment_status AS ENUM ('active', 'completed', 'withdrawn', 'deferred', 'moved', 'ended');
-CREATE TYPE admissions.sponsor_kind AS ENUM ('employer', 'ngo', 'university', 'agency');
-CREATE TYPE admissions.nomination_status AS ENUM ('invited', 'accepted', 'declined', 'expired');
-CREATE TYPE admissions.family_change_kind AS ENUM ('before_start', 'between_levels');
-CREATE TYPE admissions.family_change_status AS ENUM ('requested', 'approved', 'refused', 'applied');
-CREATE TYPE admissions.leave_status AS ENUM ('requested', 'approved', 'refused', 'returned', 'withdrawn');
-CREATE TYPE admissions.readmission_basis AS ENUM ('withdrew', 'failed_twice', 'expelled');
-CREATE TYPE admissions.readmission_status AS ENUM ('requested', 'approved', 'rejected');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.lead_stage AS ENUM ('lead', 'applicant', 'admitted', 'enrolled');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.interest_reason AS ENUM ('country_not_allowed', 'family_consolidated', 'next_intake');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.application_status AS ENUM (
+        'draft', 'submitted', 'in_verification', 'admitted', 'waitlisted', 'rejected', 'withdrawn'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.document_kind AS ENUM (
+        'enrolment_proof', 'degree_certificate', 'government_id', 'passport_photo', 'direct_entry_evidence'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.document_status AS ENUM ('pending', 'verified', 'rejected', 'expired');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.decision_type AS ENUM ('admitted', 'waitlisted', 'rejected');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.enrolment_status AS ENUM ('active', 'completed', 'withdrawn', 'deferred', 'moved', 'ended');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.sponsor_kind AS ENUM ('employer', 'ngo', 'university', 'agency');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.nomination_status AS ENUM ('invited', 'accepted', 'declined', 'expired');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.family_change_kind AS ENUM ('before_start', 'between_levels');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.family_change_status AS ENUM ('requested', 'approved', 'refused', 'applied');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.leave_status AS ENUM ('requested', 'approved', 'refused', 'returned', 'withdrawn');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.readmission_basis AS ENUM ('withdrew', 'failed_twice', 'expelled');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE admissions.readmission_status AS ENUM ('requested', 'approved', 'rejected');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
 -- ============================================================
 -- LEADS AND FUNNEL (CF10)
 -- ============================================================
-CREATE TABLE admissions.leads (
+CREATE TABLE IF NOT EXISTS admissions.leads (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   email citext NOT NULL UNIQUE,
   name text,
@@ -39,10 +151,10 @@ CREATE TABLE admissions.leads (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_leads_stage ON admissions.leads (stage, created_at);
-CREATE INDEX idx_leads_user ON admissions.leads (auth_user_id);
+CREATE INDEX IF NOT EXISTS idx_leads_stage ON admissions.leads (stage, created_at);
+CREATE INDEX IF NOT EXISTS idx_leads_user ON admissions.leads (auth_user_id);
 
-CREATE TABLE admissions.lead_reminders (
+CREATE TABLE IF NOT EXISTS admissions.lead_reminders (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   lead_id uuid NOT NULL REFERENCES admissions.leads (id) ON DELETE CASCADE,
   kind text NOT NULL DEFAULT 'saved_draft' CHECK (kind = 'saved_draft'),
@@ -51,7 +163,7 @@ CREATE TABLE admissions.lead_reminders (
   UNIQUE (lead_id, kind, reminder_no)
 );
 
-CREATE TABLE admissions.webinars (
+CREATE TABLE IF NOT EXISTS admissions.webinars (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   domain_id uuid NOT NULL REFERENCES org.domains (id),
   title text NOT NULL,
@@ -64,7 +176,7 @@ CREATE TABLE admissions.webinars (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE admissions.webinar_registrations (
+CREATE TABLE IF NOT EXISTS admissions.webinar_registrations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   webinar_id uuid NOT NULL REFERENCES admissions.webinars (id) ON DELETE CASCADE,
   lead_id uuid REFERENCES admissions.leads (id) ON DELETE SET NULL,
@@ -74,7 +186,7 @@ CREATE TABLE admissions.webinar_registrations (
   UNIQUE (webinar_id, email)
 );
 
-CREATE TABLE admissions.interest_list (
+CREATE TABLE IF NOT EXISTS admissions.interest_list (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   lead_id uuid REFERENCES admissions.leads (id) ON DELETE SET NULL,
   user_id uuid REFERENCES auth.users (id) ON DELETE SET NULL,
@@ -86,12 +198,12 @@ CREATE TABLE admissions.interest_list (
   CHECK (lead_id IS NOT NULL OR user_id IS NOT NULL OR email IS NOT NULL)
 );
 
-CREATE INDEX idx_interest_family ON admissions.interest_list (family_id, reason);
+CREATE INDEX IF NOT EXISTS idx_interest_family ON admissions.interest_list (family_id, reason);
 
 -- ============================================================
 -- SPONSORS AND GROUP REGISTRATION (CF10)
 -- ============================================================
-CREATE TABLE admissions.sponsors (
+CREATE TABLE IF NOT EXISTS admissions.sponsors (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL,
   kind admissions.sponsor_kind NOT NULL,
@@ -103,7 +215,7 @@ CREATE TABLE admissions.sponsors (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE admissions.sponsor_seats (
+CREATE TABLE IF NOT EXISTS admissions.sponsor_seats (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   sponsor_id uuid NOT NULL REFERENCES admissions.sponsors (id) ON DELETE CASCADE,
   family_id uuid NOT NULL REFERENCES org.programme_families (id),
@@ -115,7 +227,7 @@ CREATE TABLE admissions.sponsor_seats (
   UNIQUE (sponsor_id, family_id, intake_id)
 );
 
-CREATE TABLE admissions.sponsor_nominations (
+CREATE TABLE IF NOT EXISTS admissions.sponsor_nominations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   sponsor_seat_id uuid NOT NULL REFERENCES admissions.sponsor_seats (id) ON DELETE CASCADE,
   email citext NOT NULL,
@@ -129,12 +241,12 @@ CREATE TABLE admissions.sponsor_nominations (
   UNIQUE (sponsor_seat_id, email)
 );
 
-CREATE INDEX idx_nominations_status ON admissions.sponsor_nominations (status, expires_on);
+CREATE INDEX IF NOT EXISTS idx_nominations_status ON admissions.sponsor_nominations (status, expires_on);
 
 -- ============================================================
 -- APPLICATIONS AND DOCUMENTS
 -- ============================================================
-CREATE TABLE admissions.applications (
+CREATE TABLE IF NOT EXISTS admissions.applications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   applicant_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   lead_id uuid REFERENCES admissions.leads (id) ON DELETE SET NULL,
@@ -156,11 +268,11 @@ CREATE TABLE admissions.applications (
   UNIQUE (applicant_id, level_run_id)
 );
 
-CREATE INDEX idx_applications_applicant ON admissions.applications (applicant_id, status);
-CREATE INDEX idx_applications_family ON admissions.applications (family_id, status);
-CREATE INDEX idx_applications_run ON admissions.applications (level_run_id);
+CREATE INDEX IF NOT EXISTS idx_applications_applicant ON admissions.applications (applicant_id, status);
+CREATE INDEX IF NOT EXISTS idx_applications_family ON admissions.applications (family_id, status);
+CREATE INDEX IF NOT EXISTS idx_applications_run ON admissions.applications (level_run_id);
 
-CREATE TABLE admissions.application_documents (
+CREATE TABLE IF NOT EXISTS admissions.application_documents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   application_id uuid NOT NULL REFERENCES admissions.applications (id) ON DELETE CASCADE,
   applicant_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -177,10 +289,10 @@ CREATE TABLE admissions.application_documents (
   CHECK (status <> 'rejected' OR reason IS NOT NULL)
 );
 
-CREATE INDEX idx_documents_application ON admissions.application_documents (application_id, kind);
-CREATE INDEX idx_documents_applicant ON admissions.application_documents (applicant_id);
+CREATE INDEX IF NOT EXISTS idx_documents_application ON admissions.application_documents (application_id, kind);
+CREATE INDEX IF NOT EXISTS idx_documents_applicant ON admissions.application_documents (applicant_id);
 
-CREATE TABLE admissions.decisions (
+CREATE TABLE IF NOT EXISTS admissions.decisions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   application_id uuid NOT NULL UNIQUE REFERENCES admissions.applications (id) ON DELETE CASCADE,
   applicant_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -191,7 +303,7 @@ CREATE TABLE admissions.decisions (
   decided_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE admissions.offers (
+CREATE TABLE IF NOT EXISTS admissions.offers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   application_id uuid NOT NULL UNIQUE REFERENCES admissions.applications (id) ON DELETE CASCADE,
   applicant_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -209,18 +321,18 @@ CREATE TABLE admissions.offers (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_offers_applicant ON admissions.offers (applicant_id, accepted_at);
+CREATE INDEX IF NOT EXISTS idx_offers_applicant ON admissions.offers (applicant_id, accepted_at);
 
 -- ============================================================
 -- STUDENT IDS, ENROLMENTS AND ADVANCED STANDING
 -- ============================================================
-CREATE TABLE admissions.student_ids (
+CREATE TABLE IF NOT EXISTS admissions.student_ids (
   person_id uuid PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
   student_number text NOT NULL UNIQUE,
   issued_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE admissions.enrolments (
+CREATE TABLE IF NOT EXISTS admissions.enrolments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   application_id uuid NOT NULL UNIQUE REFERENCES admissions.applications (id),
@@ -239,14 +351,14 @@ CREATE TABLE admissions.enrolments (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE UNIQUE INDEX uq_enrolment_active_programme
+CREATE UNIQUE INDEX IF NOT EXISTS uq_enrolment_active_programme
   ON admissions.enrolments (student_id)
   WHERE status = 'active';
 
-CREATE INDEX idx_enrolments_family ON admissions.enrolments (family_id, status);
-CREATE INDEX idx_enrolments_programme ON admissions.enrolments (programme_id, status);
+CREATE INDEX IF NOT EXISTS idx_enrolments_family ON admissions.enrolments (family_id, status);
+CREATE INDEX IF NOT EXISTS idx_enrolments_programme ON admissions.enrolments (programme_id, status);
 
-CREATE TABLE admissions.advanced_standing (
+CREATE TABLE IF NOT EXISTS admissions.advanced_standing (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   enrolment_id uuid NOT NULL REFERENCES admissions.enrolments (id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -258,12 +370,12 @@ CREATE TABLE admissions.advanced_standing (
   UNIQUE (enrolment_id, level)
 );
 
-CREATE INDEX idx_advanced_standing_student ON admissions.advanced_standing (student_id, programme_id);
+CREATE INDEX IF NOT EXISTS idx_advanced_standing_student ON admissions.advanced_standing (student_id, programme_id);
 
 -- ============================================================
 -- COUNTRY ALLOW-LIST (D78)
 -- ============================================================
-CREATE TABLE admissions.country_rules (
+CREATE TABLE IF NOT EXISTS admissions.country_rules (
   country_code char(2) PRIMARY KEY,
   paid_sales_allowed boolean NOT NULL DEFAULT true,
   reason text,
@@ -275,7 +387,7 @@ CREATE TABLE admissions.country_rules (
 -- ============================================================
 -- READINESS (CF9)
 -- ============================================================
-CREATE TABLE admissions.readiness_results (
+CREATE TABLE IF NOT EXISTS admissions.readiness_results (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   person_ref text,
   user_id uuid REFERENCES auth.users (id) ON DELETE SET NULL,
@@ -286,12 +398,12 @@ CREATE TABLE admissions.readiness_results (
   CHECK (consent_to_store)
 );
 
-CREATE INDEX idx_readiness_user ON admissions.readiness_results (user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_readiness_user ON admissions.readiness_results (user_id, created_at);
 
 -- ============================================================
 -- CF2: FAMILY CHANGE, LEAVE, READMISSION
 -- ============================================================
-CREATE TABLE admissions.family_changes (
+CREATE TABLE IF NOT EXISTS admissions.family_changes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   enrolment_id uuid NOT NULL REFERENCES admissions.enrolments (id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -310,9 +422,9 @@ CREATE TABLE admissions.family_changes (
   CHECK (from_family_id <> to_family_id)
 );
 
-CREATE INDEX idx_family_changes_enrolment ON admissions.family_changes (enrolment_id, kind, status);
+CREATE INDEX IF NOT EXISTS idx_family_changes_enrolment ON admissions.family_changes (enrolment_id, kind, status);
 
-CREATE TABLE admissions.leave_cases (
+CREATE TABLE IF NOT EXISTS admissions.leave_cases (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   enrolment_id uuid NOT NULL REFERENCES admissions.enrolments (id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -332,9 +444,9 @@ CREATE TABLE admissions.leave_cases (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_leave_enrolment ON admissions.leave_cases (enrolment_id, status);
+CREATE INDEX IF NOT EXISTS idx_leave_enrolment ON admissions.leave_cases (enrolment_id, status);
 
-CREATE TABLE admissions.readmission_cases (
+CREATE TABLE IF NOT EXISTS admissions.readmission_cases (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   person_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   previous_enrolment_id uuid REFERENCES admissions.enrolments (id) ON DELETE SET NULL,
@@ -350,9 +462,9 @@ CREATE TABLE admissions.readmission_cases (
   decided_at timestamptz
 );
 
-CREATE INDEX idx_readmission_person ON admissions.readmission_cases (person_id, status);
+CREATE INDEX IF NOT EXISTS idx_readmission_person ON admissions.readmission_cases (person_id, status);
 
-CREATE TABLE admissions.document_access_log (
+CREATE TABLE IF NOT EXISTS admissions.document_access_log (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   document_id uuid NOT NULL REFERENCES admissions.application_documents (id) ON DELETE CASCADE,
   subject_user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -2632,6 +2744,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_document_file ON admissions.application_documents;
 CREATE TRIGGER trg_document_file
   BEFORE INSERT ON admissions.application_documents
   FOR EACH ROW EXECUTE FUNCTION admissions.check_document_file();
@@ -2675,6 +2788,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_application_submit ON admissions.applications;
 CREATE TRIGGER trg_application_submit
   BEFORE UPDATE ON admissions.applications
   FOR EACH ROW EXECUTE FUNCTION admissions.check_application_submit();
@@ -2699,6 +2813,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_direct_entry_signoff ON admissions.decisions;
 CREATE TRIGGER trg_direct_entry_signoff
   BEFORE INSERT ON admissions.decisions
   FOR EACH ROW EXECUTE FUNCTION admissions.check_direct_entry_signoff();
@@ -2714,15 +2829,20 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_leads_touch ON admissions.leads;
 CREATE TRIGGER trg_leads_touch BEFORE UPDATE ON admissions.leads
   FOR EACH ROW EXECUTE FUNCTION admissions.touch_updated_at();
+DROP TRIGGER IF EXISTS trg_applications_touch ON admissions.applications;
 CREATE TRIGGER trg_applications_touch BEFORE UPDATE ON admissions.applications
   FOR EACH ROW EXECUTE FUNCTION admissions.touch_updated_at();
+DROP TRIGGER IF EXISTS trg_enrolments_touch ON admissions.enrolments;
 CREATE TRIGGER trg_enrolments_touch BEFORE UPDATE ON admissions.enrolments
   FOR EACH ROW EXECUTE FUNCTION admissions.touch_updated_at();
+DROP TRIGGER IF EXISTS trg_sponsors_touch ON admissions.sponsors;
 CREATE TRIGGER trg_sponsors_touch BEFORE UPDATE ON admissions.sponsors
   FOR EACH ROW EXECUTE FUNCTION admissions.touch_updated_at();
 
+DROP TRIGGER IF EXISTS trg_sync_admission_number ON academic.admission_numbers;
 CREATE TRIGGER trg_sync_admission_number
   AFTER INSERT ON academic.admission_numbers
   FOR EACH ROW EXECUTE FUNCTION admissions.sync_admission_number();
@@ -2730,36 +2850,47 @@ CREATE TRIGGER trg_sync_admission_number
 -- ============================================================
 -- AUDIT TRIGGERS
 -- ============================================================
+DROP TRIGGER IF EXISTS audit_admissions_applications ON admissions.applications;
 CREATE TRIGGER audit_admissions_applications
   AFTER INSERT OR UPDATE OR DELETE ON admissions.applications
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_admissions_documents ON admissions.application_documents;
 CREATE TRIGGER audit_admissions_documents
   AFTER INSERT OR UPDATE OR DELETE ON admissions.application_documents
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_admissions_decisions ON admissions.decisions;
 CREATE TRIGGER audit_admissions_decisions
   AFTER INSERT OR UPDATE OR DELETE ON admissions.decisions
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_admissions_offers ON admissions.offers;
 CREATE TRIGGER audit_admissions_offers
   AFTER INSERT OR UPDATE OR DELETE ON admissions.offers
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_admissions_enrolments ON admissions.enrolments;
 CREATE TRIGGER audit_admissions_enrolments
   AFTER INSERT OR UPDATE OR DELETE ON admissions.enrolments
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_admissions_advanced_standing ON admissions.advanced_standing;
 CREATE TRIGGER audit_admissions_advanced_standing
   AFTER INSERT OR UPDATE OR DELETE ON admissions.advanced_standing
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_admissions_family_changes ON admissions.family_changes;
 CREATE TRIGGER audit_admissions_family_changes
   AFTER INSERT OR UPDATE OR DELETE ON admissions.family_changes
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_admissions_leave ON admissions.leave_cases;
 CREATE TRIGGER audit_admissions_leave
   AFTER INSERT OR UPDATE OR DELETE ON admissions.leave_cases
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_admissions_readmission ON admissions.readmission_cases;
 CREATE TRIGGER audit_admissions_readmission
   AFTER INSERT OR UPDATE OR DELETE ON admissions.readmission_cases
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_admissions_sponsor_seats ON admissions.sponsor_seats;
 CREATE TRIGGER audit_admissions_sponsor_seats
   AFTER INSERT OR UPDATE OR DELETE ON admissions.sponsor_seats
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_admissions_nominations ON admissions.sponsor_nominations;
 CREATE TRIGGER audit_admissions_nominations
   AFTER INSERT OR UPDATE OR DELETE ON admissions.sponsor_nominations
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
@@ -2849,165 +2980,206 @@ ALTER TABLE admissions.readmission_cases ENABLE ROW LEVEL SECURITY;
 ALTER TABLE admissions.document_access_log ENABLE ROW LEVEL SECURITY;
 
 -- Leads: the person and the admissions/support team.
+DROP POLICY IF EXISTS leads_self_read ON admissions.leads;
 CREATE POLICY leads_self_read ON admissions.leads
   FOR SELECT TO authenticated USING (auth_user_id = auth.uid());
+DROP POLICY IF EXISTS leads_staff_read ON admissions.leads;
 CREATE POLICY leads_staff_read ON admissions.leads
   FOR SELECT TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('Support') OR core.has_role('Registrar'));
+DROP POLICY IF EXISTS leads_staff_write ON admissions.leads;
 CREATE POLICY leads_staff_write ON admissions.leads
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('Support'))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('Support'));
 
+DROP POLICY IF EXISTS lead_reminders_staff ON admissions.lead_reminders;
 CREATE POLICY lead_reminders_staff ON admissions.lead_reminders
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('Support'))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('Support'));
 
 -- Webinars are public information sessions.
+DROP POLICY IF EXISTS webinars_public_read ON admissions.webinars;
 CREATE POLICY webinars_public_read ON admissions.webinars
   FOR SELECT TO anon, authenticated USING (status IN ('scheduled', 'live', 'completed'));
+DROP POLICY IF EXISTS webinars_staff_write ON admissions.webinars;
 CREATE POLICY webinars_staff_write ON admissions.webinars
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS webinar_regs_self_read ON admissions.webinar_registrations;
 CREATE POLICY webinar_regs_self_read ON admissions.webinar_registrations
   FOR SELECT TO authenticated
   USING (EXISTS (
     SELECT 1 FROM admissions.leads l
     WHERE l.id = lead_id AND l.auth_user_id = auth.uid()
   ));
+DROP POLICY IF EXISTS webinar_regs_staff ON admissions.webinar_registrations;
 CREATE POLICY webinar_regs_staff ON admissions.webinar_registrations
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('Support'))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('Support'));
 
+DROP POLICY IF EXISTS interest_self_read ON admissions.interest_list;
 CREATE POLICY interest_self_read ON admissions.interest_list
   FOR SELECT TO authenticated USING (user_id = auth.uid());
+DROP POLICY IF EXISTS interest_staff ON admissions.interest_list;
 CREATE POLICY interest_staff ON admissions.interest_list
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('Support'))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('Support'));
 
 -- Sponsors: the partner account, admissions and finance.
+DROP POLICY IF EXISTS sponsors_self_read ON admissions.sponsors;
 CREATE POLICY sponsors_self_read ON admissions.sponsors
   FOR SELECT TO authenticated USING (user_id = auth.uid());
+DROP POLICY IF EXISTS sponsors_staff_read ON admissions.sponsors;
 CREATE POLICY sponsors_staff_read ON admissions.sponsors
   FOR SELECT TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('FinanceOfficer'));
+DROP POLICY IF EXISTS sponsors_staff_write ON admissions.sponsors;
 CREATE POLICY sponsors_staff_write ON admissions.sponsors
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS sponsor_seats_self_read ON admissions.sponsor_seats;
 CREATE POLICY sponsor_seats_self_read ON admissions.sponsor_seats
   FOR SELECT TO authenticated
   USING (EXISTS (
     SELECT 1 FROM admissions.sponsors s
     WHERE s.id = sponsor_id AND s.user_id = auth.uid()
   ));
+DROP POLICY IF EXISTS sponsor_seats_staff ON admissions.sponsor_seats;
 CREATE POLICY sponsor_seats_staff ON admissions.sponsor_seats
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('FinanceOfficer'))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('FinanceOfficer'));
 
+DROP POLICY IF EXISTS nominations_self_read ON admissions.sponsor_nominations;
 CREATE POLICY nominations_self_read ON admissions.sponsor_nominations
   FOR SELECT TO authenticated USING (admissions.nominee_is_self(id));
+DROP POLICY IF EXISTS nominations_sponsor_read ON admissions.sponsor_nominations;
 CREATE POLICY nominations_sponsor_read ON admissions.sponsor_nominations
   FOR SELECT TO authenticated USING (admissions.sponsor_owns_seat(sponsor_seat_id));
+DROP POLICY IF EXISTS nominations_staff ON admissions.sponsor_nominations;
 CREATE POLICY nominations_staff ON admissions.sponsor_nominations
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('FinanceOfficer'))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('FinanceOfficer'));
 
 -- Applications: own, admissions, registrar, support, and the family's Programme Lead.
+DROP POLICY IF EXISTS applications_self_read ON admissions.applications;
 CREATE POLICY applications_self_read ON admissions.applications
   FOR SELECT TO authenticated USING (applicant_id = auth.uid());
+DROP POLICY IF EXISTS applications_staff_read ON admissions.applications;
 CREATE POLICY applications_staff_read ON admissions.applications
   FOR SELECT TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('Registrar') OR core.has_role('Support')
          OR core.in_scope('ProgrammeFamily', family_id));
+DROP POLICY IF EXISTS applications_staff_write ON admissions.applications;
 CREATE POLICY applications_staff_write ON admissions.applications
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'));
 
 -- Identity documents: only the applicant, Admissions and the DPO in a case.
+DROP POLICY IF EXISTS documents_self_read ON admissions.application_documents;
 CREATE POLICY documents_self_read ON admissions.application_documents
   FOR SELECT TO authenticated USING (applicant_id = auth.uid());
+DROP POLICY IF EXISTS documents_admissions ON admissions.application_documents;
 CREATE POLICY documents_admissions ON admissions.application_documents
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS documents_dpo_read ON admissions.application_documents;
 CREATE POLICY documents_dpo_read ON admissions.application_documents
   FOR SELECT TO authenticated USING (admissions.dpo_case_access(applicant_id));
 
+DROP POLICY IF EXISTS decisions_self_read ON admissions.decisions;
 CREATE POLICY decisions_self_read ON admissions.decisions
   FOR SELECT TO authenticated USING (applicant_id = auth.uid());
+DROP POLICY IF EXISTS decisions_staff ON admissions.decisions;
 CREATE POLICY decisions_staff ON admissions.decisions
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector')
          OR core.in_scope('ProgrammeFamily', (SELECT family_id FROM admissions.applications WHERE id = application_id)))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS offers_self_read ON admissions.offers;
 CREATE POLICY offers_self_read ON admissions.offers
   FOR SELECT TO authenticated USING (applicant_id = auth.uid());
+DROP POLICY IF EXISTS offers_staff ON admissions.offers;
 CREATE POLICY offers_staff ON admissions.offers
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector')
          OR core.in_scope('ProgrammeFamily', (SELECT family_id FROM admissions.applications WHERE id = application_id)))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS student_ids_self_read ON admissions.student_ids;
 CREATE POLICY student_ids_self_read ON admissions.student_ids
   FOR SELECT TO authenticated USING (person_id = auth.uid());
+DROP POLICY IF EXISTS student_ids_staff_read ON admissions.student_ids;
 CREATE POLICY student_ids_staff_read ON admissions.student_ids
   FOR SELECT TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('Registrar') OR admissions.dpo_case_access(person_id));
 
+DROP POLICY IF EXISTS enrolments_self_read ON admissions.enrolments;
 CREATE POLICY enrolments_self_read ON admissions.enrolments
   FOR SELECT TO authenticated USING (student_id = auth.uid());
+DROP POLICY IF EXISTS enrolments_staff_read ON admissions.enrolments;
 CREATE POLICY enrolments_staff_read ON admissions.enrolments
   FOR SELECT TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('Registrar') OR core.has_role('FinanceOfficer')
          OR core.in_scope('ProgrammeFamily', family_id)
          OR admissions.dpo_case_access(student_id));
+DROP POLICY IF EXISTS enrolments_staff_write ON admissions.enrolments;
 CREATE POLICY enrolments_staff_write ON admissions.enrolments
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('FinanceOfficer'))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector') OR core.has_role('FinanceOfficer'));
 
+DROP POLICY IF EXISTS advanced_self_read ON admissions.advanced_standing;
 CREATE POLICY advanced_self_read ON admissions.advanced_standing
   FOR SELECT TO authenticated
   USING (EXISTS (
     SELECT 1 FROM admissions.enrolments e
     WHERE e.id = enrolment_id AND e.student_id = auth.uid()
   ));
+DROP POLICY IF EXISTS advanced_staff ON admissions.advanced_standing;
 CREATE POLICY advanced_staff ON admissions.advanced_standing
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector')
          OR core.in_scope('ProgrammeFamily', (SELECT family_id FROM admissions.enrolments WHERE id = enrolment_id)))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS country_rules_public_read ON admissions.country_rules;
 CREATE POLICY country_rules_public_read ON admissions.country_rules
   FOR SELECT TO anon, authenticated USING (true);
+DROP POLICY IF EXISTS country_rules_finance_write ON admissions.country_rules;
 CREATE POLICY country_rules_finance_write ON admissions.country_rules
   FOR ALL TO authenticated
   USING (core.has_role('FinanceOfficer') OR core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('FinanceOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS readiness_self_read ON admissions.readiness_results;
 CREATE POLICY readiness_self_read ON admissions.readiness_results
   FOR SELECT TO authenticated USING (user_id = auth.uid());
+DROP POLICY IF EXISTS readiness_staff_read ON admissions.readiness_results;
 CREATE POLICY readiness_staff_read ON admissions.readiness_results
   FOR SELECT TO authenticated
   USING (core.has_role('Support') OR core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS family_changes_self_read ON admissions.family_changes;
 CREATE POLICY family_changes_self_read ON admissions.family_changes
   FOR SELECT TO authenticated USING (admissions.is_own_enrolment(enrolment_id));
+DROP POLICY IF EXISTS family_changes_staff ON admissions.family_changes;
 CREATE POLICY family_changes_staff ON admissions.family_changes
   FOR ALL TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector')
@@ -3015,21 +3187,26 @@ CREATE POLICY family_changes_staff ON admissions.family_changes
          OR core.in_scope('ProgrammeFamily', to_family_id))
   WITH CHECK (core.has_role('Registrar') OR core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS leave_self_read ON admissions.leave_cases;
 CREATE POLICY leave_self_read ON admissions.leave_cases
   FOR SELECT TO authenticated USING (admissions.is_own_enrolment(enrolment_id));
+DROP POLICY IF EXISTS leave_staff ON admissions.leave_cases;
 CREATE POLICY leave_staff ON admissions.leave_cases
   FOR ALL TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector')
          OR core.in_scope('ProgrammeFamily', admissions.enrolment_family_id(enrolment_id)))
   WITH CHECK (core.has_role('Registrar') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS readmission_self_read ON admissions.readmission_cases;
 CREATE POLICY readmission_self_read ON admissions.readmission_cases
   FOR SELECT TO authenticated USING (person_id = auth.uid());
+DROP POLICY IF EXISTS readmission_staff ON admissions.readmission_cases;
 CREATE POLICY readmission_staff ON admissions.readmission_cases
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('Registrar') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('Registrar') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS document_access_log_staff ON admissions.document_access_log;
 CREATE POLICY document_access_log_staff ON admissions.document_access_log
   FOR SELECT TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'));

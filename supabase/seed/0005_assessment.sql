@@ -55,9 +55,19 @@ WHERE NOT EXISTS (
 );
 
 -- The CF15 load-test record: 990 concurrent sessions at 1.5 times.
-SELECT platform.record_load_test(
-  1485,
-  500,
-  0.1,
-  'SM-E synthetic CF15 exam load test: 990 sessions at 1.5 times'
-);
+-- Guarded so re-running the seed does not add duplicate load-test rows.
+DO $seed_load_test$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM platform.load_tests
+    WHERE evidence = 'SM-E synthetic CF15 exam load test: 990 sessions at 1.5 times'
+  ) THEN
+    PERFORM platform.record_load_test(
+      1485,
+      500,
+      0.1,
+      'SM-E synthetic CF15 exam load test: 990 sessions at 1.5 times'
+    );
+  END IF;
+END
+$seed_load_test$;

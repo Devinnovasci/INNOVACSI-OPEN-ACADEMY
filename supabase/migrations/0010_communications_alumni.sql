@@ -11,13 +11,53 @@ CREATE SCHEMA IF NOT EXISTS reporting;
 CREATE SCHEMA IF NOT EXISTS governance;
 CREATE SCHEMA IF NOT EXISTS content;
 
-CREATE TYPE comms.message_class AS ENUM (
-  'critical', 'run_status', 'legal', 'transactional', 'marketing'
-);
-CREATE TYPE comms.channel AS ENUM ('email', 'sms', 'in_portal');
-CREATE TYPE comms.delivery_status AS ENUM ('queued', 'sent', 'delivered', 'failed', 'suppressed');
-CREATE TYPE comms.suppression_reason AS ENUM ('bounce', 'complaint', 'unsubscribe');
-CREATE TYPE comms.template_status AS ENUM ('draft', 'approved', 'retired');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE comms.message_class AS ENUM (
+        'critical', 'run_status', 'legal', 'transactional', 'marketing'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE comms.channel AS ENUM ('email', 'sms', 'in_portal');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE comms.delivery_status AS ENUM ('queued', 'sent', 'delivered', 'failed', 'suppressed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE comms.suppression_reason AS ENUM ('bounce', 'complaint', 'unsubscribe');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE comms.template_status AS ENUM ('draft', 'approved', 'retired');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
 ALTER TABLE platform.outbox
   ADD COLUMN IF NOT EXISTS class text
@@ -36,7 +76,7 @@ CREATE INDEX IF NOT EXISTS idx_outbox_dispatch
   ON platform.outbox (created_at)
   WHERE processed_at IS NULL AND dead_lettered_at IS NULL;
 
-CREATE TABLE comms.templates (
+CREATE TABLE IF NOT EXISTS comms.templates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   code text NOT NULL,
   class comms.message_class NOT NULL,
@@ -52,9 +92,9 @@ CREATE TABLE comms.templates (
   UNIQUE (code, locale, version)
 );
 
-CREATE INDEX idx_templates_code_status ON comms.templates (code, status);
+CREATE INDEX IF NOT EXISTS idx_templates_code_status ON comms.templates (code, status);
 
-CREATE TABLE comms.segments (
+CREATE TABLE IF NOT EXISTS comms.segments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   code text NOT NULL UNIQUE,
   definition jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -62,7 +102,7 @@ CREATE TABLE comms.segments (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE comms.subscribers (
+CREATE TABLE IF NOT EXISTS comms.subscribers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   email citext NOT NULL UNIQUE,
   name text,
@@ -71,7 +111,7 @@ CREATE TABLE comms.subscribers (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE comms.campaigns (
+CREATE TABLE IF NOT EXISTS comms.campaigns (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   name text NOT NULL,
   template_id uuid NOT NULL REFERENCES comms.templates (id),
@@ -84,7 +124,7 @@ CREATE TABLE comms.campaigns (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE comms.messages (
+CREATE TABLE IF NOT EXISTS comms.messages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   outbox_id uuid NOT NULL REFERENCES platform.outbox (id) ON DELETE CASCADE,
   event_type text NOT NULL,
@@ -103,9 +143,9 @@ CREATE TABLE comms.messages (
   UNIQUE (outbox_id, channel)
 );
 
-CREATE INDEX idx_messages_recipient ON comms.messages (recipient_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_messages_recipient ON comms.messages (recipient_id, created_at DESC);
 
-CREATE TABLE comms.deliveries (
+CREATE TABLE IF NOT EXISTS comms.deliveries (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   message_id uuid NOT NULL UNIQUE REFERENCES comms.messages (id) ON DELETE CASCADE,
   channel comms.channel NOT NULL,
@@ -120,10 +160,10 @@ CREATE TABLE comms.deliveries (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_deliveries_status ON comms.deliveries (status, created_at);
-CREATE INDEX idx_deliveries_channel_day ON comms.deliveries (channel, created_at);
+CREATE INDEX IF NOT EXISTS idx_deliveries_status ON comms.deliveries (status, created_at);
+CREATE INDEX IF NOT EXISTS idx_deliveries_channel_day ON comms.deliveries (channel, created_at);
 
-CREATE TABLE comms.suppressions (
+CREATE TABLE IF NOT EXISTS comms.suppressions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   channel comms.channel NOT NULL,
   address_hash text NOT NULL,
@@ -133,7 +173,7 @@ CREATE TABLE comms.suppressions (
   UNIQUE (channel, address_hash)
 );
 
-CREATE TABLE comms.unsubscribe_tokens (
+CREATE TABLE IF NOT EXISTS comms.unsubscribe_tokens (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   token_hash text NOT NULL UNIQUE,
   user_id uuid REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -142,7 +182,7 @@ CREATE TABLE comms.unsubscribe_tokens (
   used_at timestamptz
 );
 
-CREATE TABLE comms.notifications (
+CREATE TABLE IF NOT EXISTS comms.notifications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   message_id uuid REFERENCES comms.messages (id) ON DELETE CASCADE,
@@ -152,9 +192,9 @@ CREATE TABLE comms.notifications (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_notifications_user ON comms.notifications (user_id, read_at, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON comms.notifications (user_id, read_at, created_at DESC);
 
-CREATE TABLE comms.dead_letters (
+CREATE TABLE IF NOT EXISTS comms.dead_letters (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   outbox_id uuid REFERENCES platform.outbox (id) ON DELETE SET NULL,
   event_type text,
@@ -164,7 +204,7 @@ CREATE TABLE comms.dead_letters (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE alumni.alumni_profiles (
+CREATE TABLE IF NOT EXISTS alumni.alumni_profiles (
   person_id uuid PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
   became_alumnus_at timestamptz NOT NULL DEFAULT now (),
   directory_opt_in boolean NOT NULL DEFAULT false,
@@ -172,7 +212,7 @@ CREATE TABLE alumni.alumni_profiles (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE alumni.referral_codes (
+CREATE TABLE IF NOT EXISTS alumni.referral_codes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   person_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   code text NOT NULL UNIQUE,
@@ -180,7 +220,7 @@ CREATE TABLE alumni.referral_codes (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE alumni.referral_events (
+CREATE TABLE IF NOT EXISTS alumni.referral_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   code text NOT NULL REFERENCES alumni.referral_codes (code) ON DELETE CASCADE,
   event text NOT NULL CHECK (event IN ('click','apply','admit','enrol')),
@@ -190,9 +230,9 @@ CREATE TABLE alumni.referral_events (
   attribution_expires_at timestamptz
 );
 
-CREATE INDEX idx_referral_events_code ON alumni.referral_events (code, at DESC);
+CREATE INDEX IF NOT EXISTS idx_referral_events_code ON alumni.referral_events (code, at DESC);
 
-CREATE TABLE alumni.referral_reviews (
+CREATE TABLE IF NOT EXISTS alumni.referral_reviews (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   referral_code text NOT NULL,
   referrer_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -205,7 +245,7 @@ CREATE TABLE alumni.referral_reviews (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE alumni.match_hashes (
+CREATE TABLE IF NOT EXISTS alumni.match_hashes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   person_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   kind text NOT NULL CHECK (kind IN ('email','phone','government_id','payment_instrument')),
@@ -214,7 +254,7 @@ CREATE TABLE alumni.match_hashes (
   UNIQUE (person_id, kind, hash)
 );
 
-CREATE TABLE alumni.referral_credits (
+CREATE TABLE IF NOT EXISTS alumni.referral_credits (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   referrer_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   referred_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -231,9 +271,9 @@ CREATE TABLE alumni.referral_credits (
   UNIQUE (referrer_id, referred_id)
 );
 
-CREATE INDEX idx_referral_credits_referrer ON alumni.referral_credits (referrer_id, status);
+CREATE INDEX IF NOT EXISTS idx_referral_credits_referrer ON alumni.referral_credits (referrer_id, status);
 
-CREATE TABLE careers.partners (
+CREATE TABLE IF NOT EXISTS careers.partners (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   name text NOT NULL,
   kind text NOT NULL DEFAULT 'employer',
@@ -248,7 +288,7 @@ CREATE TABLE careers.partners (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE careers.partner_users (
+CREATE TABLE IF NOT EXISTS careers.partner_users (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   partner_id uuid NOT NULL REFERENCES careers.partners (id) ON DELETE CASCADE,
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -258,7 +298,7 @@ CREATE TABLE careers.partner_users (
   UNIQUE (partner_id, user_id)
 );
 
-CREATE TABLE careers.opportunities (
+CREATE TABLE IF NOT EXISTS careers.opportunities (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   partner_id uuid NOT NULL REFERENCES careers.partners (id) ON DELETE CASCADE,
   kind text NOT NULL CHECK (kind IN ('internship','job','project')),
@@ -271,9 +311,9 @@ CREATE TABLE careers.opportunities (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_opportunities_status ON careers.opportunities (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_opportunities_status ON careers.opportunities (status, created_at DESC);
 
-CREATE TABLE careers.opportunity_applications (
+CREATE TABLE IF NOT EXISTS careers.opportunity_applications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   opportunity_id uuid NOT NULL REFERENCES careers.opportunities (id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -284,7 +324,7 @@ CREATE TABLE careers.opportunity_applications (
   UNIQUE (opportunity_id, student_id)
 );
 
-CREATE TABLE careers.guidance_slots (
+CREATE TABLE IF NOT EXISTS careers.guidance_slots (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   officer_id uuid NOT NULL REFERENCES auth.users (id),
   starts_at timestamptz NOT NULL,
@@ -296,7 +336,7 @@ CREATE TABLE careers.guidance_slots (
   CHECK (ends_at > starts_at)
 );
 
-CREATE TABLE careers.guidance_bookings (
+CREATE TABLE IF NOT EXISTS careers.guidance_bookings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   slot_id uuid NOT NULL REFERENCES careers.guidance_slots (id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -306,7 +346,7 @@ CREATE TABLE careers.guidance_bookings (
   UNIQUE (slot_id, student_id)
 );
 
-CREATE TABLE careers.portfolio_reviews (
+CREATE TABLE IF NOT EXISTS careers.portfolio_reviews (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   programme_id uuid REFERENCES org.programmes (id),
@@ -316,7 +356,7 @@ CREATE TABLE careers.portfolio_reviews (
   reviewed_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE careers.guest_sessions (
+CREATE TABLE IF NOT EXISTS careers.guest_sessions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   partner_id uuid NOT NULL REFERENCES careers.partners (id) ON DELETE CASCADE,
   title text NOT NULL,
@@ -327,7 +367,7 @@ CREATE TABLE careers.guest_sessions (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE support.tickets (
+CREATE TABLE IF NOT EXISTS support.tickets (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   requester_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   category text NOT NULL
@@ -344,9 +384,9 @@ CREATE TABLE support.tickets (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_tickets_status ON support.tickets (status, created_at);
+CREATE INDEX IF NOT EXISTS idx_tickets_status ON support.tickets (status, created_at);
 
-CREATE TABLE support.ticket_events (
+CREATE TABLE IF NOT EXISTS support.ticket_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   ticket_id uuid NOT NULL REFERENCES support.tickets (id) ON DELETE CASCADE,
   actor_id uuid REFERENCES auth.users (id) ON DELETE SET NULL,
@@ -355,7 +395,7 @@ CREATE TABLE support.ticket_events (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE support.lookups (
+CREATE TABLE IF NOT EXISTS support.lookups (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   staff_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -364,9 +404,9 @@ CREATE TABLE support.lookups (
   at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_support_lookups_student ON support.lookups (student_id, at DESC);
+CREATE INDEX IF NOT EXISTS idx_support_lookups_student ON support.lookups (student_id, at DESC);
 
-CREATE TABLE support.wellbeing_resources (
+CREATE TABLE IF NOT EXISTS support.wellbeing_resources (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   name text NOT NULL,
   description text,
@@ -379,7 +419,7 @@ CREATE TABLE support.wellbeing_resources (
   CHECK (review_due > reviewed_at)
 );
 
-CREATE TABLE support.student_reps (
+CREATE TABLE IF NOT EXISTS support.student_reps (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -388,7 +428,7 @@ CREATE TABLE support.student_reps (
   UNIQUE (level_run_id, student_id, term)
 );
 
-CREATE TABLE support.rep_meetings (
+CREATE TABLE IF NOT EXISTS support.rep_meetings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   held_on date NOT NULL,
@@ -397,7 +437,7 @@ CREATE TABLE support.rep_meetings (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE governance.kpis (
+CREATE TABLE IF NOT EXISTS governance.kpis (
   code text PRIMARY KEY,
   name text NOT NULL,
   target numeric NOT NULL,
@@ -407,7 +447,7 @@ CREATE TABLE governance.kpis (
   updated_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE governance.annual_reviews (
+CREATE TABLE IF NOT EXISTS governance.annual_reviews (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   family_id uuid NOT NULL REFERENCES org.programme_families (id) ON DELETE CASCADE,
   year int NOT NULL,
@@ -427,7 +467,7 @@ CREATE TABLE governance.annual_reviews (
   UNIQUE (family_id, year)
 );
 
-CREATE TABLE governance.review_actions (
+CREATE TABLE IF NOT EXISTS governance.review_actions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   review_id uuid NOT NULL REFERENCES governance.annual_reviews (id) ON DELETE CASCADE,
   description text NOT NULL,
@@ -438,7 +478,7 @@ CREATE TABLE governance.review_actions (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE governance.risks (
+CREATE TABLE IF NOT EXISTS governance.risks (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   title text NOT NULL,
   owner uuid REFERENCES auth.users (id),
@@ -450,7 +490,7 @@ CREATE TABLE governance.risks (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE governance.management_reviews (
+CREATE TABLE IF NOT EXISTS governance.management_reviews (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   quarter text NOT NULL,
   held_on date NOT NULL,
@@ -460,7 +500,7 @@ CREATE TABLE governance.management_reviews (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE governance.policy_cycle (
+CREATE TABLE IF NOT EXISTS governance.policy_cycle (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   policy text NOT NULL UNIQUE,
   last_reviewed_on date NOT NULL,
@@ -469,14 +509,14 @@ CREATE TABLE governance.policy_cycle (
   CHECK (next_review_on > last_reviewed_on)
 );
 
-CREATE TABLE content.data_keys (
+CREATE TABLE IF NOT EXISTS content.data_keys (
   key text PRIMARY KEY,
   description text NOT NULL,
   source_table text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE content.pages (
+CREATE TABLE IF NOT EXISTS content.pages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   slug text NOT NULL UNIQUE,
   title text NOT NULL,
@@ -488,7 +528,7 @@ CREATE TABLE content.pages (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE content.page_versions (
+CREATE TABLE IF NOT EXISTS content.page_versions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   page_id uuid NOT NULL REFERENCES content.pages (id) ON DELETE CASCADE,
   version int NOT NULL CHECK (version > 0),
@@ -500,7 +540,7 @@ CREATE TABLE content.page_versions (
   UNIQUE (page_id, version)
 );
 
-CREATE TABLE content.blocks (
+CREATE TABLE IF NOT EXISTS content.blocks (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   page_id uuid NOT NULL REFERENCES content.pages (id) ON DELETE CASCADE,
   position int NOT NULL CHECK (position >= 0),
@@ -1153,6 +1193,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_certificate_alumnus ON credentials.documents;
 CREATE TRIGGER trg_certificate_alumnus
 AFTER INSERT OR UPDATE OF status ON credentials.documents
 FOR EACH ROW EXECUTE FUNCTION alumni.certificate_issued();
@@ -1670,6 +1711,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_ticket_sla ON support.tickets;
 CREATE TRIGGER trg_ticket_sla
 BEFORE INSERT ON support.tickets
 FOR EACH ROW EXECUTE FUNCTION support.set_ticket_sla();
@@ -2213,6 +2255,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_content_data_page ON content.blocks;
 CREATE TRIGGER trg_content_data_page
 BEFORE INSERT OR UPDATE ON content.blocks
 FOR EACH ROW EXECUTE FUNCTION content.enforce_data_page();
@@ -2334,78 +2377,95 @@ ALTER TABLE alumni.referral_reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE alumni.match_hashes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE alumni.referral_credits ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS templates_staff_read ON comms.templates;
 CREATE POLICY templates_staff_read ON comms.templates
   FOR SELECT TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin')
          OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS templates_comms_write ON comms.templates;
 CREATE POLICY templates_comms_write ON comms.templates
   FOR ALL TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS segments_comms_all ON comms.segments;
 CREATE POLICY segments_comms_all ON comms.segments
   FOR ALL TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS subscribers_comms_all ON comms.subscribers;
 CREATE POLICY subscribers_comms_all ON comms.subscribers
   FOR ALL TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS campaigns_comms_all ON comms.campaigns;
 CREATE POLICY campaigns_comms_all ON comms.campaigns
   FOR ALL TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS messages_self_read ON comms.messages;
 CREATE POLICY messages_self_read ON comms.messages
   FOR SELECT TO authenticated
   USING (recipient_id = auth.uid());
 
+DROP POLICY IF EXISTS messages_comms_read ON comms.messages;
 CREATE POLICY messages_comms_read ON comms.messages
   FOR SELECT TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS deliveries_comms_read ON comms.deliveries;
 CREATE POLICY deliveries_comms_read ON comms.deliveries
   FOR SELECT TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS suppressions_comms_all ON comms.suppressions;
 CREATE POLICY suppressions_comms_all ON comms.suppressions
   FOR ALL TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS notifications_self_all ON comms.notifications;
 CREATE POLICY notifications_self_all ON comms.notifications
   FOR ALL TO authenticated
   USING (user_id = auth.uid())
   WITH CHECK (user_id = auth.uid());
 
+DROP POLICY IF EXISTS dead_letters_comms_read ON comms.dead_letters;
 CREATE POLICY dead_letters_comms_read ON comms.dead_letters
   FOR SELECT TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS alumni_profiles_self_read ON alumni.alumni_profiles;
 CREATE POLICY alumni_profiles_self_read ON alumni.alumni_profiles
   FOR SELECT TO authenticated
   USING (person_id = auth.uid());
 
+DROP POLICY IF EXISTS alumni_profiles_self_update ON alumni.alumni_profiles;
 CREATE POLICY alumni_profiles_self_update ON alumni.alumni_profiles
   FOR UPDATE TO authenticated
   USING (person_id = auth.uid())
   WITH CHECK (person_id = auth.uid());
 
+DROP POLICY IF EXISTS alumni_profiles_comms_read ON alumni.alumni_profiles;
 CREATE POLICY alumni_profiles_comms_read ON alumni.alumni_profiles
   FOR SELECT TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS referral_codes_self_read ON alumni.referral_codes;
 CREATE POLICY referral_codes_self_read ON alumni.referral_codes
   FOR SELECT TO authenticated
   USING (person_id = auth.uid());
 
+DROP POLICY IF EXISTS referral_codes_comms_read ON alumni.referral_codes;
 CREATE POLICY referral_codes_comms_read ON alumni.referral_codes
   FOR SELECT TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS referral_events_self_read ON alumni.referral_events;
 CREATE POLICY referral_events_self_read ON alumni.referral_events
   FOR SELECT TO authenticated
   USING (EXISTS (
@@ -2413,24 +2473,29 @@ CREATE POLICY referral_events_self_read ON alumni.referral_events
     WHERE c.code = referral_events.code AND c.person_id = auth.uid()
   ));
 
+DROP POLICY IF EXISTS referral_events_comms_read ON alumni.referral_events;
 CREATE POLICY referral_events_comms_read ON alumni.referral_events
   FOR SELECT TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS referral_reviews_comms_read ON alumni.referral_reviews;
 CREATE POLICY referral_reviews_comms_read ON alumni.referral_reviews
   FOR SELECT TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('DataProtectionOfficer'));
 
+DROP POLICY IF EXISTS match_hashes_dpo_only ON alumni.match_hashes;
 CREATE POLICY match_hashes_dpo_only ON alumni.match_hashes
   FOR ALL TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS referral_credits_self_read ON alumni.referral_credits;
 CREATE POLICY referral_credits_self_read ON alumni.referral_credits
   FOR SELECT TO authenticated
   USING (referrer_id = auth.uid() OR referred_id = auth.uid());
 
+DROP POLICY IF EXISTS referral_credits_staff_read ON alumni.referral_credits;
 CREATE POLICY referral_credits_staff_read ON alumni.referral_credits
   FOR SELECT TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('FinanceOfficer')
@@ -2451,10 +2516,12 @@ ALTER TABLE support.wellbeing_resources ENABLE ROW LEVEL SECURITY;
 ALTER TABLE support.student_reps ENABLE ROW LEVEL SECURITY;
 ALTER TABLE support.rep_meetings ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS partners_partner_read ON careers.partners;
 CREATE POLICY partners_partner_read ON careers.partners
   FOR SELECT TO authenticated
   USING (careers.is_partner_user(id));
 
+DROP POLICY IF EXISTS partners_staff_all ON careers.partners;
 CREATE POLICY partners_staff_all ON careers.partners
   FOR ALL TO authenticated
   USING (core.has_role('CareerServicesOfficer') OR core.has_role('AcademicDirector')
@@ -2462,19 +2529,23 @@ CREATE POLICY partners_staff_all ON careers.partners
   WITH CHECK (core.has_role('CareerServicesOfficer') OR core.has_role('AcademicDirector')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS partner_users_self_read ON careers.partner_users;
 CREATE POLICY partner_users_self_read ON careers.partner_users
   FOR SELECT TO authenticated
   USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS partner_users_staff_all ON careers.partner_users;
 CREATE POLICY partner_users_staff_all ON careers.partner_users
   FOR ALL TO authenticated
   USING (core.has_role('CareerServicesOfficer') OR core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('CareerServicesOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS opportunities_partner_read ON careers.opportunities;
 CREATE POLICY opportunities_partner_read ON careers.opportunities
   FOR SELECT TO authenticated
   USING (careers.is_partner_user(partner_id));
 
+DROP POLICY IF EXISTS opportunities_student_read ON careers.opportunities;
 CREATE POLICY opportunities_student_read ON careers.opportunities
   FOR SELECT TO authenticated
   USING (status = 'approved'
@@ -2483,6 +2554,7 @@ CREATE POLICY opportunities_student_read ON careers.opportunities
            WHERE pu.user_id = auth.uid() AND pu.status = 'active'
          ));
 
+DROP POLICY IF EXISTS opportunities_staff_all ON careers.opportunities;
 CREATE POLICY opportunities_staff_all ON careers.opportunities
   FOR ALL TO authenticated
   USING (core.has_role('CareerServicesOfficer') OR core.has_role('AcademicDirector')
@@ -2490,10 +2562,12 @@ CREATE POLICY opportunities_staff_all ON careers.opportunities
   WITH CHECK (core.has_role('CareerServicesOfficer') OR core.has_role('AcademicDirector')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS applications_self_read ON careers.opportunity_applications;
 CREATE POLICY applications_self_read ON careers.opportunity_applications
   FOR SELECT TO authenticated
   USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS applications_partner_read ON careers.opportunity_applications;
 CREATE POLICY applications_partner_read ON careers.opportunity_applications
   FOR SELECT TO authenticated
   USING (EXISTS (
@@ -2501,6 +2575,7 @@ CREATE POLICY applications_partner_read ON careers.opportunity_applications
     WHERE o.id = opportunity_id AND careers.is_partner_user(o.partner_id)
   ));
 
+DROP POLICY IF EXISTS applications_staff_all ON careers.opportunity_applications;
 CREATE POLICY applications_staff_all ON careers.opportunity_applications
   FOR ALL TO authenticated
   USING (core.has_role('CareerServicesOfficer') OR core.has_role('AcademicDirector')
@@ -2508,11 +2583,13 @@ CREATE POLICY applications_staff_all ON careers.opportunity_applications
   WITH CHECK (core.has_role('CareerServicesOfficer') OR core.has_role('AcademicDirector')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS guidance_slots_read ON careers.guidance_slots;
 CREATE POLICY guidance_slots_read ON careers.guidance_slots
   FOR SELECT TO authenticated
   USING (status = 'open' OR core.has_role('CareerServicesOfficer')
          OR core.has_role('AcademicDirector') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS guidance_slots_staff_all ON careers.guidance_slots;
 CREATE POLICY guidance_slots_staff_all ON careers.guidance_slots
   FOR ALL TO authenticated
   USING (core.has_role('CareerServicesOfficer') OR core.has_role('AcademicDirector')
@@ -2520,10 +2597,12 @@ CREATE POLICY guidance_slots_staff_all ON careers.guidance_slots
   WITH CHECK (core.has_role('CareerServicesOfficer') OR core.has_role('AcademicDirector')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS guidance_bookings_self_read ON careers.guidance_bookings;
 CREATE POLICY guidance_bookings_self_read ON careers.guidance_bookings
   FOR SELECT TO authenticated
   USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS guidance_bookings_staff_all ON careers.guidance_bookings;
 CREATE POLICY guidance_bookings_staff_all ON careers.guidance_bookings
   FOR ALL TO authenticated
   USING (core.has_role('CareerServicesOfficer') OR core.has_role('AcademicDirector')
@@ -2531,10 +2610,12 @@ CREATE POLICY guidance_bookings_staff_all ON careers.guidance_bookings
   WITH CHECK (core.has_role('CareerServicesOfficer') OR core.has_role('AcademicDirector')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS portfolio_reviews_self_read ON careers.portfolio_reviews;
 CREATE POLICY portfolio_reviews_self_read ON careers.portfolio_reviews
   FOR SELECT TO authenticated
   USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS portfolio_reviews_staff_all ON careers.portfolio_reviews;
 CREATE POLICY portfolio_reviews_staff_all ON careers.portfolio_reviews
   FOR ALL TO authenticated
   USING (core.has_role('CareerServicesOfficer') OR core.has_role('AcademicDirector')
@@ -2542,19 +2623,23 @@ CREATE POLICY portfolio_reviews_staff_all ON careers.portfolio_reviews
   WITH CHECK (core.has_role('CareerServicesOfficer') OR core.has_role('AcademicDirector')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS guest_sessions_partner_read ON careers.guest_sessions;
 CREATE POLICY guest_sessions_partner_read ON careers.guest_sessions
   FOR SELECT TO authenticated
   USING (careers.is_partner_user(partner_id));
 
+DROP POLICY IF EXISTS guest_sessions_staff_all ON careers.guest_sessions;
 CREATE POLICY guest_sessions_staff_all ON careers.guest_sessions
   FOR ALL TO authenticated
   USING (core.has_role('CareerServicesOfficer') OR core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('CareerServicesOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS tickets_self_read ON support.tickets;
 CREATE POLICY tickets_self_read ON support.tickets
   FOR SELECT TO authenticated
   USING (requester_id = auth.uid());
 
+DROP POLICY IF EXISTS tickets_support_all ON support.tickets;
 CREATE POLICY tickets_support_all ON support.tickets
   FOR ALL TO authenticated
   USING (core.has_role('Support') OR core.has_role('AcademicDirector')
@@ -2562,6 +2647,7 @@ CREATE POLICY tickets_support_all ON support.tickets
   WITH CHECK (core.has_role('Support') OR core.has_role('AcademicDirector')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS ticket_events_self_read ON support.ticket_events;
 CREATE POLICY ticket_events_self_read ON support.ticket_events
   FOR SELECT TO authenticated
   USING (EXISTS (
@@ -2569,6 +2655,7 @@ CREATE POLICY ticket_events_self_read ON support.ticket_events
     WHERE t.id = ticket_id AND t.requester_id = auth.uid()
   ));
 
+DROP POLICY IF EXISTS ticket_events_support_all ON support.ticket_events;
 CREATE POLICY ticket_events_support_all ON support.ticket_events
   FOR ALL TO authenticated
   USING (core.has_role('Support') OR core.has_role('AcademicDirector')
@@ -2576,15 +2663,18 @@ CREATE POLICY ticket_events_support_all ON support.ticket_events
   WITH CHECK (core.has_role('Support') OR core.has_role('AcademicDirector')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS lookups_staff_read ON support.lookups;
 CREATE POLICY lookups_staff_read ON support.lookups
   FOR SELECT TO authenticated
   USING (core.has_role('Support') OR core.has_role('AcademicDirector')
          OR core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS wellbeing_resources_read ON support.wellbeing_resources;
 CREATE POLICY wellbeing_resources_read ON support.wellbeing_resources
   FOR SELECT TO authenticated
   USING (active);
 
+DROP POLICY IF EXISTS wellbeing_resources_staff_all ON support.wellbeing_resources;
 CREATE POLICY wellbeing_resources_staff_all ON support.wellbeing_resources
   FOR ALL TO authenticated
   USING (core.has_role('Support') OR core.has_role('AcademicDirector')
@@ -2592,9 +2682,11 @@ CREATE POLICY wellbeing_resources_staff_all ON support.wellbeing_resources
   WITH CHECK (core.has_role('Support') OR core.has_role('AcademicDirector')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS student_reps_read ON support.student_reps;
 CREATE POLICY student_reps_read ON support.student_reps
   FOR SELECT TO authenticated USING (true);
 
+DROP POLICY IF EXISTS student_reps_staff_all ON support.student_reps;
 CREATE POLICY student_reps_staff_all ON support.student_reps
   FOR ALL TO authenticated
   USING (core.has_role('Support') OR core.has_role('AcademicDirector')
@@ -2602,9 +2694,11 @@ CREATE POLICY student_reps_staff_all ON support.student_reps
   WITH CHECK (core.has_role('Support') OR core.has_role('AcademicDirector')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS rep_meetings_read ON support.rep_meetings;
 CREATE POLICY rep_meetings_read ON support.rep_meetings
   FOR SELECT TO authenticated USING (true);
 
+DROP POLICY IF EXISTS rep_meetings_staff_all ON support.rep_meetings;
 CREATE POLICY rep_meetings_staff_all ON support.rep_meetings
   FOR ALL TO authenticated
   USING (core.has_role('Support') OR core.has_role('AcademicDirector')
@@ -2623,23 +2717,28 @@ ALTER TABLE content.pages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE content.page_versions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE content.blocks ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS kpis_read ON governance.kpis;
 CREATE POLICY kpis_read ON governance.kpis
   FOR SELECT TO authenticated USING (true);
 
+DROP POLICY IF EXISTS kpis_ad_write ON governance.kpis;
 CREATE POLICY kpis_ad_write ON governance.kpis
   FOR ALL TO authenticated
   USING (core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS annual_reviews_ad_all ON governance.annual_reviews;
 CREATE POLICY annual_reviews_ad_all ON governance.annual_reviews
   FOR ALL TO authenticated
   USING (core.has_role('AcademicDirector') OR core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('AcademicDirector') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS annual_reviews_pl_read ON governance.annual_reviews;
 CREATE POLICY annual_reviews_pl_read ON governance.annual_reviews
   FOR SELECT TO authenticated
   USING (core.has_role('ProgrammeLead') AND core.in_scope('ProgrammeFamily', family_id));
 
+DROP POLICY IF EXISTS review_actions_ad_all ON governance.review_actions;
 CREATE POLICY review_actions_ad_all ON governance.review_actions
   FOR ALL TO authenticated
   USING (core.has_role('AcademicDirector') OR core.has_role('ProgrammeLead')
@@ -2647,6 +2746,7 @@ CREATE POLICY review_actions_ad_all ON governance.review_actions
   WITH CHECK (core.has_role('AcademicDirector') OR core.has_role('ProgrammeLead')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS risks_governance_all ON governance.risks;
 CREATE POLICY risks_governance_all ON governance.risks
   FOR ALL TO authenticated
   USING (core.has_role('AcademicDirector') OR core.has_role('ProgrammeLead')
@@ -2654,30 +2754,37 @@ CREATE POLICY risks_governance_all ON governance.risks
   WITH CHECK (core.has_role('AcademicDirector') OR core.has_role('ProgrammeLead')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS management_reviews_ad_read ON governance.management_reviews;
 CREATE POLICY management_reviews_ad_read ON governance.management_reviews
   FOR SELECT TO authenticated
   USING (core.has_role('AcademicDirector') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS management_reviews_ad_write ON governance.management_reviews;
 CREATE POLICY management_reviews_ad_write ON governance.management_reviews
   FOR ALL TO authenticated
   USING (core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS policy_cycle_staff_read ON governance.policy_cycle;
 CREATE POLICY policy_cycle_staff_read ON governance.policy_cycle
   FOR SELECT TO authenticated USING (core.current_is_staff());
 
+DROP POLICY IF EXISTS policy_cycle_ad_write ON governance.policy_cycle;
 CREATE POLICY policy_cycle_ad_write ON governance.policy_cycle
   FOR ALL TO authenticated
   USING (core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS data_keys_staff_read ON content.data_keys;
 CREATE POLICY data_keys_staff_read ON content.data_keys
   FOR SELECT TO authenticated USING (core.current_is_staff());
 
+DROP POLICY IF EXISTS pages_public_read ON content.pages;
 CREATE POLICY pages_public_read ON content.pages
   FOR SELECT TO anon, authenticated
   USING (status = 'published');
 
+DROP POLICY IF EXISTS pages_comms_all ON content.pages;
 CREATE POLICY pages_comms_all ON content.pages
   FOR ALL TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('AcademicDirector')
@@ -2685,11 +2792,13 @@ CREATE POLICY pages_comms_all ON content.pages
   WITH CHECK (core.has_role('AlumniCommsOfficer') OR core.has_role('AcademicDirector')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS page_versions_comms_read ON content.page_versions;
 CREATE POLICY page_versions_comms_read ON content.page_versions
   FOR SELECT TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS blocks_public_read ON content.blocks;
 CREATE POLICY blocks_public_read ON content.blocks
   FOR SELECT TO anon, authenticated
   USING (EXISTS (
@@ -2697,6 +2806,7 @@ CREATE POLICY blocks_public_read ON content.blocks
     WHERE p.id = page_id AND p.status = 'published'
   ));
 
+DROP POLICY IF EXISTS blocks_comms_all ON content.blocks;
 CREATE POLICY blocks_comms_all ON content.blocks
   FOR ALL TO authenticated
   USING (core.has_role('AlumniCommsOfficer') OR core.has_role('AcademicDirector')
@@ -2704,6 +2814,7 @@ CREATE POLICY blocks_comms_all ON content.blocks
   WITH CHECK (core.has_role('AlumniCommsOfficer') OR core.has_role('AcademicDirector')
               OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS portfolio_items_partner_read ON credentials.portfolio_items;
 CREATE POLICY portfolio_items_partner_read ON credentials.portfolio_items
   FOR SELECT TO authenticated
   USING (careers.partner_can_view_item(id));
@@ -2845,7 +2956,7 @@ FROM support.wellbeing_resources
 WHERE active;
 
 CREATE OR REPLACE VIEW api.public_pages AS
-SELECT id, slug, title, published_at
+SELECT id, slug, title, published_at, is_data_rendered
 FROM content.pages
 WHERE status = 'published';
 

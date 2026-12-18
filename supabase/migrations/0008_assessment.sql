@@ -7,40 +7,224 @@ CREATE SCHEMA IF NOT EXISTS assessment;
 -- ============================================================
 -- ENUMS
 -- ============================================================
-CREATE TYPE assessment.question_type AS ENUM ('mcq', 'short', 'long');
-CREATE TYPE assessment.question_status AS ENUM ('draft', 'reviewed', 'live', 'retired');
-CREATE TYPE assessment.assessment_kind AS ENUM ('monthly_1', 'monthly_2', 'final');
-CREATE TYPE assessment.assessment_status AS ENUM ('draft', 'scheduled', 'open', 'closed');
-CREATE TYPE assessment.slot_status AS ENUM ('scheduled', 'open', 'closed', 'full');
-CREATE TYPE assessment.instance_status AS ENUM ('active', 'submitted', 'expired', 'ended');
-CREATE TYPE assessment.attempt_kind AS ENUM ('first', 'makeup', 'resit');
-CREATE TYPE assessment.proctor_event_type AS ENUM (
-  'focus_loss', 'fullscreen_exit', 'copy_attempt', 'ip_change',
-  'second_session', 'face_missing', 'disconnect'
-);
-CREATE TYPE assessment.identity_method AS ENUM ('human_review', 'auto_match');
-CREATE TYPE assessment.identity_outcome AS ENUM ('pending', 'matched', 'mismatch', 'alternative');
-CREATE TYPE assessment.accommodation_kind AS ENUM ('extra_time', 'assistive_tool', 'alt_to_face_check');
-CREATE TYPE assessment.milestone_kind AS ENUM ('brief_read', 'proposal', 'checkpoint', 'submission');
-CREATE TYPE assessment.component_kind AS ENUM ('monthly_1', 'monthly_2', 'project', 'final', 'project_resubmission');
-CREATE TYPE assessment.result_band AS ENUM ('distinction', 'merit', 'pass', 'fail');
-CREATE TYPE assessment.level_result_status AS ENUM ('passed', 'failed', 'provisional');
-CREATE TYPE assessment.mark_list_status AS ENUM ('marking', 'moderated', 'signed_off', 'compiled', 'published', 'final');
-CREATE TYPE assessment.moderation_reason AS ENUM ('distinction', 'borderline', 'fail', 'random');
-CREATE TYPE assessment.remark_status AS ENUM ('requested', 'assigned', 'decided', 'rejected');
-CREATE TYPE assessment.supplementary_status AS ENUM ('requested', 'submitted', 'decided', 'rejected');
-CREATE TYPE assessment.extenuating_status AS ENUM ('filed', 'accepted', 'refused');
-CREATE TYPE assessment.conduct_kind AS ENUM (
-  'plagiarism', 'ai_misuse', 'collusion', 'impersonation',
-  'exam_violation', 'false_claim', 'referral_abuse', 'harassment'
-);
-CREATE TYPE assessment.conduct_status AS ENUM ('open', 'pl_opinion', 'panel', 'decided', 'appealed');
-CREATE TYPE assessment.incident_kind AS ENUM ('platform_failure');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.question_type AS ENUM ('mcq', 'short', 'long');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.question_status AS ENUM ('draft', 'reviewed', 'live', 'retired');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.assessment_kind AS ENUM ('monthly_1', 'monthly_2', 'final');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.assessment_status AS ENUM ('draft', 'scheduled', 'open', 'closed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.slot_status AS ENUM ('scheduled', 'open', 'closed', 'full');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.instance_status AS ENUM ('active', 'submitted', 'expired', 'ended');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.attempt_kind AS ENUM ('first', 'makeup', 'resit');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.proctor_event_type AS ENUM (
+        'focus_loss', 'fullscreen_exit', 'copy_attempt', 'ip_change',
+        'second_session', 'face_missing', 'disconnect'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.identity_method AS ENUM ('human_review', 'auto_match');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.identity_outcome AS ENUM ('pending', 'matched', 'mismatch', 'alternative');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.accommodation_kind AS ENUM ('extra_time', 'assistive_tool', 'alt_to_face_check');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.milestone_kind AS ENUM ('brief_read', 'proposal', 'checkpoint', 'submission');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.component_kind AS ENUM ('monthly_1', 'monthly_2', 'project', 'final', 'project_resubmission');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.result_band AS ENUM ('distinction', 'merit', 'pass', 'fail');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.level_result_status AS ENUM ('passed', 'failed', 'provisional');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.mark_list_status AS ENUM ('marking', 'moderated', 'signed_off', 'compiled', 'published', 'final');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.moderation_reason AS ENUM ('distinction', 'borderline', 'fail', 'random');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.remark_status AS ENUM ('requested', 'assigned', 'decided', 'rejected');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.supplementary_status AS ENUM ('requested', 'submitted', 'decided', 'rejected');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.extenuating_status AS ENUM ('filed', 'accepted', 'refused');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.conduct_kind AS ENUM (
+        'plagiarism', 'ai_misuse', 'collusion', 'impersonation',
+        'exam_violation', 'false_claim', 'referral_abuse', 'harassment'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.conduct_status AS ENUM ('open', 'pl_opinion', 'panel', 'decided', 'appealed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE assessment.incident_kind AS ENUM ('platform_failure');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
 -- ============================================================
 -- QUESTION BANK AND ASSESSMENTS
 -- ============================================================
-CREATE TABLE assessment.questions (
+CREATE TABLE IF NOT EXISTS assessment.questions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   course_id uuid NOT NULL REFERENCES delivery.courses (id) ON DELETE CASCADE,
   type assessment.question_type NOT NULL,
@@ -55,9 +239,9 @@ CREATE TABLE assessment.questions (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_questions_course ON assessment.questions (course_id, status, difficulty_tag);
+CREATE INDEX IF NOT EXISTS idx_questions_course ON assessment.questions (course_id, status, difficulty_tag);
 
-CREATE TABLE assessment.assessments (
+CREATE TABLE IF NOT EXISTS assessment.assessments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   course_id uuid REFERENCES delivery.courses (id) ON DELETE SET NULL,
@@ -72,14 +256,14 @@ CREATE TABLE assessment.assessments (
   UNIQUE (level_run_id, kind, course_id)
 );
 
-CREATE TABLE assessment.blueprints (
+CREATE TABLE IF NOT EXISTS assessment.blueprints (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   assessment_id uuid NOT NULL REFERENCES assessment.assessments (id) ON DELETE CASCADE,
   rules jsonb NOT NULL DEFAULT '{}'::jsonb,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE assessment.assessment_slots (
+CREATE TABLE IF NOT EXISTS assessment.assessment_slots (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   assessment_id uuid NOT NULL REFERENCES assessment.assessments (id) ON DELETE CASCADE,
   starts_at timestamptz NOT NULL,
@@ -90,12 +274,12 @@ CREATE TABLE assessment.assessment_slots (
   CHECK (ends_at > starts_at)
 );
 
-CREATE INDEX idx_assessment_slots_assessment ON assessment.assessment_slots (assessment_id, starts_at);
+CREATE INDEX IF NOT EXISTS idx_assessment_slots_assessment ON assessment.assessment_slots (assessment_id, starts_at);
 
 -- ============================================================
 -- EXAM INSTANCES AND PROCTORING
 -- ============================================================
-CREATE TABLE assessment.exam_instances (
+CREATE TABLE IF NOT EXISTS assessment.exam_instances (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   assessment_id uuid NOT NULL REFERENCES assessment.assessments (id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -113,13 +297,13 @@ CREATE TABLE assessment.exam_instances (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE UNIQUE INDEX uq_exam_instance_active
+CREATE UNIQUE INDEX IF NOT EXISTS uq_exam_instance_active
   ON assessment.exam_instances (student_id, assessment_id)
   WHERE status = 'active';
-CREATE UNIQUE INDEX uq_exam_instance_session
+CREATE UNIQUE INDEX IF NOT EXISTS uq_exam_instance_session
   ON assessment.exam_instances (student_id, assessment_id, attempt_kind, session_id);
 
-CREATE TABLE assessment.exam_answers (
+CREATE TABLE IF NOT EXISTS assessment.exam_answers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   instance_id uuid NOT NULL REFERENCES assessment.exam_instances (id) ON DELETE CASCADE,
   question_id uuid NOT NULL REFERENCES assessment.questions (id) ON DELETE CASCADE,
@@ -128,9 +312,9 @@ CREATE TABLE assessment.exam_answers (
   UNIQUE (instance_id, question_id)
 );
 
-CREATE INDEX idx_exam_answers_instance ON assessment.exam_answers (instance_id);
+CREATE INDEX IF NOT EXISTS idx_exam_answers_instance ON assessment.exam_answers (instance_id);
 
-CREATE TABLE assessment.proctor_events (
+CREATE TABLE IF NOT EXISTS assessment.proctor_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   instance_id uuid NOT NULL REFERENCES assessment.exam_instances (id) ON DELETE CASCADE,
   event_type assessment.proctor_event_type NOT NULL,
@@ -139,9 +323,9 @@ CREATE TABLE assessment.proctor_events (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_proctor_events_instance ON assessment.proctor_events (instance_id, at);
+CREATE INDEX IF NOT EXISTS idx_proctor_events_instance ON assessment.proctor_events (instance_id, at);
 
-CREATE TABLE assessment.proctor_evidence (
+CREATE TABLE IF NOT EXISTS assessment.proctor_evidence (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   instance_id uuid NOT NULL REFERENCES assessment.exam_instances (id) ON DELETE CASCADE,
   kind text NOT NULL CHECK (kind IN ('screen_segment', 'face_still')),
@@ -151,7 +335,7 @@ CREATE TABLE assessment.proctor_evidence (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE assessment.exam_recordings (
+CREATE TABLE IF NOT EXISTS assessment.exam_recordings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   instance_id uuid NOT NULL REFERENCES assessment.exam_instances (id) ON DELETE CASCADE,
   storage_path text NOT NULL,
@@ -160,9 +344,9 @@ CREATE TABLE assessment.exam_recordings (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_exam_recordings_instance ON assessment.exam_recordings (instance_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_exam_recordings_instance ON assessment.exam_recordings (instance_id, created_at);
 
-CREATE TABLE assessment.identity_checks (
+CREATE TABLE IF NOT EXISTS assessment.identity_checks (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   instance_id uuid REFERENCES assessment.exam_instances (id) ON DELETE CASCADE,
@@ -174,7 +358,7 @@ CREATE TABLE assessment.identity_checks (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE assessment.consent_checks (
+CREATE TABLE IF NOT EXISTS assessment.consent_checks (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   instance_id uuid REFERENCES assessment.exam_instances (id) ON DELETE CASCADE,
@@ -183,7 +367,7 @@ CREATE TABLE assessment.consent_checks (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE assessment.accommodations (
+CREATE TABLE IF NOT EXISTS assessment.accommodations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   kind assessment.accommodation_kind NOT NULL,
@@ -195,9 +379,9 @@ CREATE TABLE assessment.accommodations (
   CHECK (valid_to IS NULL OR valid_to >= valid_from)
 );
 
-CREATE INDEX idx_accommodations_student ON assessment.accommodations (student_id, valid_from, valid_to);
+CREATE INDEX IF NOT EXISTS idx_accommodations_student ON assessment.accommodations (student_id, valid_from, valid_to);
 
-CREATE TABLE assessment.bank_access_log (
+CREATE TABLE IF NOT EXISTS assessment.bank_access_log (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   question_id uuid REFERENCES assessment.questions (id) ON DELETE SET NULL,
   accessed_by uuid REFERENCES auth.users (id),
@@ -205,7 +389,7 @@ CREATE TABLE assessment.bank_access_log (
   accessed_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE assessment.instance_access_log (
+CREATE TABLE IF NOT EXISTS assessment.instance_access_log (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   instance_id uuid NOT NULL REFERENCES assessment.exam_instances (id) ON DELETE CASCADE,
   accessed_by uuid REFERENCES auth.users (id),
@@ -216,7 +400,7 @@ CREATE TABLE assessment.instance_access_log (
 -- ============================================================
 -- PROJECTS, MILESTONES, SIMILARITY
 -- ============================================================
-CREATE TABLE assessment.projects (
+CREATE TABLE IF NOT EXISTS assessment.projects (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   section_id uuid REFERENCES academic.sections (id) ON DELETE SET NULL,
@@ -226,7 +410,7 @@ CREATE TABLE assessment.projects (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE assessment.milestone_submissions (
+CREATE TABLE IF NOT EXISTS assessment.milestone_submissions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   project_id uuid NOT NULL REFERENCES assessment.projects (id) ON DELETE CASCADE,
@@ -239,7 +423,7 @@ CREATE TABLE assessment.milestone_submissions (
   UNIQUE (student_id, project_id, milestone)
 );
 
-CREATE TABLE assessment.similarity_reports (
+CREATE TABLE IF NOT EXISTS assessment.similarity_reports (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   submission_id uuid NOT NULL REFERENCES assessment.milestone_submissions (id) ON DELETE CASCADE,
   provider text NOT NULL DEFAULT 'internal',
@@ -250,7 +434,7 @@ CREATE TABLE assessment.similarity_reports (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE assessment.ai_detection_scores (
+CREATE TABLE IF NOT EXISTS assessment.ai_detection_scores (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   submission_id uuid NOT NULL REFERENCES assessment.milestone_submissions (id) ON DELETE CASCADE,
   provider text NOT NULL,
@@ -261,7 +445,7 @@ CREATE TABLE assessment.ai_detection_scores (
 -- ============================================================
 -- MARKS, MODERATION, RESULTS
 -- ============================================================
-CREATE TABLE assessment.marks (
+CREATE TABLE IF NOT EXISTS assessment.marks (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
@@ -276,9 +460,9 @@ CREATE TABLE assessment.marks (
   UNIQUE (student_id, level_run_id, course_id, component)
 );
 
-CREATE INDEX idx_marks_run ON assessment.marks (level_run_id, section_id, component);
+CREATE INDEX IF NOT EXISTS idx_marks_run ON assessment.marks (level_run_id, section_id, component);
 
-CREATE TABLE assessment.moderation_samples (
+CREATE TABLE IF NOT EXISTS assessment.moderation_samples (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   section_id uuid REFERENCES academic.sections (id) ON DELETE SET NULL,
@@ -290,9 +474,9 @@ CREATE TABLE assessment.moderation_samples (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_moderation_samples_run ON assessment.moderation_samples (level_run_id, section_id);
+CREATE INDEX IF NOT EXISTS idx_moderation_samples_run ON assessment.moderation_samples (level_run_id, section_id);
 
-CREATE TABLE assessment.mark_lists (
+CREATE TABLE IF NOT EXISTS assessment.mark_lists (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL UNIQUE REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   status assessment.mark_list_status NOT NULL DEFAULT 'marking',
@@ -305,7 +489,7 @@ CREATE TABLE assessment.mark_lists (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE assessment.gradebook_entries (
+CREATE TABLE IF NOT EXISTS assessment.gradebook_entries (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
@@ -318,7 +502,7 @@ CREATE TABLE assessment.gradebook_entries (
   UNIQUE (student_id, level_run_id, course_id, component)
 );
 
-CREATE TABLE assessment.level_results (
+CREATE TABLE IF NOT EXISTS assessment.level_results (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
@@ -335,9 +519,9 @@ CREATE TABLE assessment.level_results (
   UNIQUE (student_id, level_run_id)
 );
 
-CREATE INDEX idx_level_results_run ON assessment.level_results (level_run_id, result);
+CREATE INDEX IF NOT EXISTS idx_level_results_run ON assessment.level_results (level_run_id, result);
 
-CREATE TABLE assessment.remark_requests (
+CREATE TABLE IF NOT EXISTS assessment.remark_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_result_id uuid NOT NULL REFERENCES assessment.level_results (id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -351,7 +535,7 @@ CREATE TABLE assessment.remark_requests (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE assessment.supplementary_cases (
+CREATE TABLE IF NOT EXISTS assessment.supplementary_cases (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_result_id uuid NOT NULL REFERENCES assessment.level_results (id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -364,7 +548,7 @@ CREATE TABLE assessment.supplementary_cases (
   UNIQUE (level_result_id)
 );
 
-CREATE TABLE assessment.extenuating_claims (
+CREATE TABLE IF NOT EXISTS assessment.extenuating_claims (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   assessment_id uuid REFERENCES assessment.assessments (id) ON DELETE SET NULL,
@@ -378,7 +562,7 @@ CREATE TABLE assessment.extenuating_claims (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE assessment.incidents (
+CREATE TABLE IF NOT EXISTS assessment.incidents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   kind assessment.incident_kind NOT NULL DEFAULT 'platform_failure',
   declared_by_sys uuid REFERENCES auth.users (id),
@@ -391,7 +575,7 @@ CREATE TABLE assessment.incidents (
   CHECK (ends_at > starts_at)
 );
 
-CREATE TABLE assessment.conduct_cases (
+CREATE TABLE IF NOT EXISTS assessment.conduct_cases (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   subject_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   kind assessment.conduct_kind NOT NULL,
@@ -406,7 +590,7 @@ CREATE TABLE assessment.conduct_cases (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE assessment.item_analysis (
+CREATE TABLE IF NOT EXISTS assessment.item_analysis (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   assessment_id uuid NOT NULL REFERENCES assessment.assessments (id) ON DELETE CASCADE,
   question_id uuid NOT NULL REFERENCES assessment.questions (id) ON DELETE CASCADE,
@@ -419,7 +603,7 @@ CREATE TABLE assessment.item_analysis (
 -- ============================================================
 -- MODERATOR ASSIGNMENTS AND SAMPLE LINKS
 -- ============================================================
-CREATE TABLE assessment.moderator_assignments (
+CREATE TABLE IF NOT EXISTS assessment.moderator_assignments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   section_id uuid REFERENCES academic.sections (id) ON DELETE CASCADE,
@@ -430,7 +614,7 @@ CREATE TABLE assessment.moderator_assignments (
 );
 
 ALTER TABLE assessment.moderation_samples
-  ADD COLUMN mark_id uuid REFERENCES assessment.marks (id) ON DELETE CASCADE;
+  ADD COLUMN IF NOT EXISTS mark_id uuid REFERENCES assessment.marks (id) ON DELETE CASCADE;
 
 -- ============================================================
 -- SETTING HELPERS
@@ -1964,46 +2148,60 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS touch_assessment_questions ON assessment.questions;
 CREATE TRIGGER touch_assessment_questions
   BEFORE UPDATE ON assessment.questions
   FOR EACH ROW EXECUTE FUNCTION assessment.touch_updated_at();
+DROP TRIGGER IF EXISTS touch_assessment_assessments ON assessment.assessments;
 CREATE TRIGGER touch_assessment_assessments
   BEFORE UPDATE ON assessment.assessments
   FOR EACH ROW EXECUTE FUNCTION assessment.touch_updated_at();
+DROP TRIGGER IF EXISTS touch_assessment_mark_lists ON assessment.mark_lists;
 CREATE TRIGGER touch_assessment_mark_lists
   BEFORE UPDATE ON assessment.mark_lists
   FOR EACH ROW EXECUTE FUNCTION assessment.touch_updated_at();
+DROP TRIGGER IF EXISTS touch_assessment_level_results ON assessment.level_results;
 CREATE TRIGGER touch_assessment_level_results
   BEFORE UPDATE ON assessment.level_results
   FOR EACH ROW EXECUTE FUNCTION assessment.touch_updated_at();
+DROP TRIGGER IF EXISTS touch_assessment_gradebook_entries ON assessment.gradebook_entries;
 CREATE TRIGGER touch_assessment_gradebook_entries
   BEFORE UPDATE ON assessment.gradebook_entries
   FOR EACH ROW EXECUTE FUNCTION assessment.touch_updated_at();
 
+DROP TRIGGER IF EXISTS audit_assessment_questions ON assessment.questions;
 CREATE TRIGGER audit_assessment_questions
   AFTER INSERT OR UPDATE OR DELETE ON assessment.questions
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_assessment_assessments ON assessment.assessments;
 CREATE TRIGGER audit_assessment_assessments
   AFTER INSERT OR UPDATE OR DELETE ON assessment.assessments
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_assessment_marks ON assessment.marks;
 CREATE TRIGGER audit_assessment_marks
   AFTER INSERT OR UPDATE OR DELETE ON assessment.marks
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_assessment_mark_lists ON assessment.mark_lists;
 CREATE TRIGGER audit_assessment_mark_lists
   AFTER INSERT OR UPDATE OR DELETE ON assessment.mark_lists
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_assessment_level_results ON assessment.level_results;
 CREATE TRIGGER audit_assessment_level_results
   AFTER INSERT OR UPDATE OR DELETE ON assessment.level_results
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_assessment_conduct_cases ON assessment.conduct_cases;
 CREATE TRIGGER audit_assessment_conduct_cases
   AFTER INSERT OR UPDATE OR DELETE ON assessment.conduct_cases
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_assessment_extenuating_claims ON assessment.extenuating_claims;
 CREATE TRIGGER audit_assessment_extenuating_claims
   AFTER INSERT OR UPDATE OR DELETE ON assessment.extenuating_claims
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_assessment_incidents ON assessment.incidents;
 CREATE TRIGGER audit_assessment_incidents
   AFTER INSERT OR UPDATE OR DELETE ON assessment.incidents
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_assessment_accommodations ON assessment.accommodations;
 CREATE TRIGGER audit_assessment_accommodations
   AFTER INSERT OR UPDATE OR DELETE ON assessment.accommodations
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
@@ -2042,10 +2240,12 @@ ALTER TABLE assessment.incidents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE assessment.conduct_cases ENABLE ROW LEVEL SECURITY;
 ALTER TABLE assessment.item_analysis ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS questions_eo_read ON assessment.questions;
 CREATE POLICY questions_eo_read ON assessment.questions
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('CurriculumQualityLead'));
+DROP POLICY IF EXISTS questions_eo_write ON assessment.questions;
 CREATE POLICY questions_eo_write ON assessment.questions
   FOR ALL TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector')
@@ -2053,93 +2253,117 @@ CREATE POLICY questions_eo_write ON assessment.questions
   WITH CHECK (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('CurriculumQualityLead'));
 
+DROP POLICY IF EXISTS assessments_staff_read ON assessment.assessments;
 CREATE POLICY assessments_staff_read ON assessment.assessments
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('ProgrammeLead') OR core.has_role('CurriculumQualityLead'));
+DROP POLICY IF EXISTS assessments_eo_write ON assessment.assessments;
 CREATE POLICY assessments_eo_write ON assessment.assessments
   FOR ALL TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS blueprints_staff_read ON assessment.blueprints;
 CREATE POLICY blueprints_staff_read ON assessment.blueprints
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('CurriculumQualityLead'));
+DROP POLICY IF EXISTS blueprints_eo_write ON assessment.blueprints;
 CREATE POLICY blueprints_eo_write ON assessment.blueprints
   FOR ALL TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS assessment_slots_student_read ON assessment.assessment_slots;
 CREATE POLICY assessment_slots_student_read ON assessment.assessment_slots
   FOR SELECT TO authenticated
   USING (assessment.student_has_assessment_access(auth.uid(), assessment_id));
+DROP POLICY IF EXISTS assessment_slots_staff_read ON assessment.assessment_slots;
 CREATE POLICY assessment_slots_staff_read ON assessment.assessment_slots
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('ProgrammeLead') OR core.has_role('Registrar'));
+DROP POLICY IF EXISTS assessment_slots_eo_write ON assessment.assessment_slots;
 CREATE POLICY assessment_slots_eo_write ON assessment.assessment_slots
   FOR ALL TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS exam_instances_eo_read ON assessment.exam_instances;
 CREATE POLICY exam_instances_eo_read ON assessment.exam_instances
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS exam_instances_eo_write ON assessment.exam_instances;
 CREATE POLICY exam_instances_eo_write ON assessment.exam_instances
   FOR ALL TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS exam_answers_eo_read ON assessment.exam_answers;
 CREATE POLICY exam_answers_eo_read ON assessment.exam_answers
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS exam_answers_eo_write ON assessment.exam_answers;
 CREATE POLICY exam_answers_eo_write ON assessment.exam_answers
   FOR ALL TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS proctor_events_eo_read ON assessment.proctor_events;
 CREATE POLICY proctor_events_eo_read ON assessment.proctor_events
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS proctor_evidence_eo_read ON assessment.proctor_evidence;
 CREATE POLICY proctor_evidence_eo_read ON assessment.proctor_evidence
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS exam_recordings_eo_read ON assessment.exam_recordings;
 CREATE POLICY exam_recordings_eo_read ON assessment.exam_recordings
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS identity_checks_eo_read ON assessment.identity_checks;
 CREATE POLICY identity_checks_eo_read ON assessment.identity_checks
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS consent_checks_eo_read ON assessment.consent_checks;
 CREATE POLICY consent_checks_eo_read ON assessment.consent_checks
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS bank_access_log_staff_read ON assessment.bank_access_log;
 CREATE POLICY bank_access_log_staff_read ON assessment.bank_access_log
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('DataProtectionOfficer'));
+DROP POLICY IF EXISTS instance_access_log_staff_read ON assessment.instance_access_log;
 CREATE POLICY instance_access_log_staff_read ON assessment.instance_access_log
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('DataProtectionOfficer'));
 
+DROP POLICY IF EXISTS accommodations_self_read ON assessment.accommodations;
 CREATE POLICY accommodations_self_read ON assessment.accommodations
   FOR SELECT TO authenticated USING (student_id = auth.uid());
+DROP POLICY IF EXISTS accommodations_staff_read ON assessment.accommodations;
 CREATE POLICY accommodations_staff_read ON assessment.accommodations
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector') OR core.has_role('ProgrammeLead'));
+DROP POLICY IF EXISTS accommodations_staff_write ON assessment.accommodations;
 CREATE POLICY accommodations_staff_write ON assessment.accommodations
   FOR ALL TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS projects_student_read ON assessment.projects;
 CREATE POLICY projects_student_read ON assessment.projects
   FOR SELECT TO authenticated
   USING (delivery.student_has_run_access(auth.uid(), level_run_id));
+DROP POLICY IF EXISTS projects_staff_read ON assessment.projects;
 CREATE POLICY projects_staff_read ON assessment.projects
   FOR SELECT TO authenticated
   USING (delivery.can_read_run(auth.uid(), level_run_id));
+DROP POLICY IF EXISTS projects_staff_write ON assessment.projects;
 CREATE POLICY projects_staff_write ON assessment.projects
   FOR ALL TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
@@ -2147,10 +2371,12 @@ CREATE POLICY projects_staff_write ON assessment.projects
   WITH CHECK (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
          OR delivery.assigned_to_run(auth.uid(), level_run_id));
 
+DROP POLICY IF EXISTS milestone_submissions_self ON assessment.milestone_submissions;
 CREATE POLICY milestone_submissions_self ON assessment.milestone_submissions
   FOR ALL TO authenticated
   USING (student_id = auth.uid())
   WITH CHECK (student_id = auth.uid());
+DROP POLICY IF EXISTS milestone_submissions_staff_read ON assessment.milestone_submissions;
 CREATE POLICY milestone_submissions_staff_read ON assessment.milestone_submissions
   FOR SELECT TO authenticated
   USING (EXISTS (
@@ -2160,23 +2386,28 @@ CREATE POLICY milestone_submissions_staff_read ON assessment.milestone_submissio
            OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'))
   ));
 
+DROP POLICY IF EXISTS similarity_reports_staff_read ON assessment.similarity_reports;
 CREATE POLICY similarity_reports_staff_read ON assessment.similarity_reports
   FOR SELECT TO authenticated
   USING (core.has_role('Instructor') OR core.has_role('ExaminationOfficer')
          OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS ai_detection_staff_read ON assessment.ai_detection_scores;
 CREATE POLICY ai_detection_staff_read ON assessment.ai_detection_scores
   FOR SELECT TO authenticated
   USING (core.has_role('Instructor') OR core.has_role('ExaminationOfficer')
          OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS marks_self_read ON assessment.marks;
 CREATE POLICY marks_self_read ON assessment.marks
   FOR SELECT TO authenticated USING (student_id = auth.uid());
+DROP POLICY IF EXISTS marks_staff_read ON assessment.marks;
 CREATE POLICY marks_staff_read ON assessment.marks
   FOR SELECT TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('ExaminationOfficer')
          OR core.has_role('AcademicDirector') OR core.has_role('Registrar')
          OR assessment.is_assigned_marker(auth.uid(), level_run_id, course_id, section_id));
 
+DROP POLICY IF EXISTS moderation_samples_staff_read ON assessment.moderation_samples;
 CREATE POLICY moderation_samples_staff_read ON assessment.moderation_samples
   FOR SELECT TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('ExaminationOfficer')
@@ -2188,65 +2419,82 @@ CREATE POLICY moderation_samples_staff_read ON assessment.moderation_samples
                  = COALESCE(moderation_samples.section_id, '00000000-0000-0000-0000-000000000000'::uuid)
              AND ma.moderator_id = auth.uid()
          ));
+DROP POLICY IF EXISTS moderator_assignments_self_read ON assessment.moderator_assignments;
 CREATE POLICY moderator_assignments_self_read ON assessment.moderator_assignments
   FOR SELECT TO authenticated USING (moderator_id = auth.uid());
+DROP POLICY IF EXISTS moderator_assignments_staff_read ON assessment.moderator_assignments;
 CREATE POLICY moderator_assignments_staff_read ON assessment.moderator_assignments
   FOR SELECT TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS mark_lists_staff_read ON assessment.mark_lists;
 CREATE POLICY mark_lists_staff_read ON assessment.mark_lists
   FOR SELECT TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('ExaminationOfficer')
          OR core.has_role('Registrar') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS gradebook_self_read ON assessment.gradebook_entries;
 CREATE POLICY gradebook_self_read ON assessment.gradebook_entries
   FOR SELECT TO authenticated USING (student_id = auth.uid());
+DROP POLICY IF EXISTS gradebook_staff_read ON assessment.gradebook_entries;
 CREATE POLICY gradebook_staff_read ON assessment.gradebook_entries
   FOR SELECT TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('ExaminationOfficer')
          OR core.has_role('Registrar') OR core.has_role('AcademicDirector')
          OR assessment.is_assigned_marker(auth.uid(), level_run_id, course_id, NULL));
 
+DROP POLICY IF EXISTS level_results_self_read ON assessment.level_results;
 CREATE POLICY level_results_self_read ON assessment.level_results
   FOR SELECT TO authenticated USING (student_id = auth.uid());
+DROP POLICY IF EXISTS level_results_staff_read ON assessment.level_results;
 CREATE POLICY level_results_staff_read ON assessment.level_results
   FOR SELECT TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('ExaminationOfficer')
          OR core.has_role('Registrar') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS remark_requests_self_read ON assessment.remark_requests;
 CREATE POLICY remark_requests_self_read ON assessment.remark_requests
   FOR SELECT TO authenticated USING (student_id = auth.uid());
+DROP POLICY IF EXISTS remark_requests_staff_read ON assessment.remark_requests;
 CREATE POLICY remark_requests_staff_read ON assessment.remark_requests
   FOR SELECT TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('ExaminationOfficer')
          OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS supplementary_cases_self_read ON assessment.supplementary_cases;
 CREATE POLICY supplementary_cases_self_read ON assessment.supplementary_cases
   FOR SELECT TO authenticated USING (student_id = auth.uid());
+DROP POLICY IF EXISTS supplementary_cases_staff_read ON assessment.supplementary_cases;
 CREATE POLICY supplementary_cases_staff_read ON assessment.supplementary_cases
   FOR SELECT TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('ExaminationOfficer')
          OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS extenuating_claims_self_read ON assessment.extenuating_claims;
 CREATE POLICY extenuating_claims_self_read ON assessment.extenuating_claims
   FOR SELECT TO authenticated USING (student_id = auth.uid());
+DROP POLICY IF EXISTS extenuating_claims_staff_read ON assessment.extenuating_claims;
 CREATE POLICY extenuating_claims_staff_read ON assessment.extenuating_claims
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('Support') OR core.has_role('ProgrammeLead'));
 
+DROP POLICY IF EXISTS incidents_staff_read ON assessment.incidents;
 CREATE POLICY incidents_staff_read ON assessment.incidents
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS conduct_cases_subject_read ON assessment.conduct_cases;
 CREATE POLICY conduct_cases_subject_read ON assessment.conduct_cases
   FOR SELECT TO authenticated USING (subject_id = auth.uid());
+DROP POLICY IF EXISTS conduct_cases_staff_read ON assessment.conduct_cases;
 CREATE POLICY conduct_cases_staff_read ON assessment.conduct_cases
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('ProgrammeLead')
          OR core.has_role('AcademicDirector') OR core.is_panel_member(panel_id));
 
+DROP POLICY IF EXISTS item_analysis_staff_read ON assessment.item_analysis;
 CREATE POLICY item_analysis_staff_read ON assessment.item_analysis
   FOR SELECT TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('AcademicDirector')
@@ -2856,9 +3104,9 @@ $$;
 -- ============================================================
 -- DEADLINES, EXTENSIONS AND MARK ADDENDA
 -- ============================================================
-ALTER TABLE assessment.projects ADD COLUMN deadline_at timestamptz;
+ALTER TABLE assessment.projects ADD COLUMN IF NOT EXISTS deadline_at timestamptz;
 
-CREATE TABLE assessment.milestone_extensions (
+CREATE TABLE IF NOT EXISTS assessment.milestone_extensions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   project_id uuid NOT NULL REFERENCES assessment.projects (id) ON DELETE CASCADE,
@@ -2870,7 +3118,7 @@ CREATE TABLE assessment.milestone_extensions (
   UNIQUE (student_id, project_id, milestone)
 );
 
-CREATE TABLE assessment.mark_addenda (
+CREATE TABLE IF NOT EXISTS assessment.mark_addenda (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   mark_id uuid NOT NULL REFERENCES assessment.marks (id) ON DELETE CASCADE,
   old_score numeric NOT NULL,
@@ -2883,11 +3131,14 @@ CREATE TABLE assessment.mark_addenda (
 ALTER TABLE assessment.milestone_extensions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE assessment.mark_addenda ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS milestone_extensions_self_read ON assessment.milestone_extensions;
 CREATE POLICY milestone_extensions_self_read ON assessment.milestone_extensions
   FOR SELECT TO authenticated USING (student_id = auth.uid());
+DROP POLICY IF EXISTS milestone_extensions_staff_read ON assessment.milestone_extensions;
 CREATE POLICY milestone_extensions_staff_read ON assessment.milestone_extensions
   FOR SELECT TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS mark_addenda_staff_read ON assessment.mark_addenda;
 CREATE POLICY mark_addenda_staff_read ON assessment.mark_addenda
   FOR SELECT TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('ExaminationOfficer')
