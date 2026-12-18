@@ -28,12 +28,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SECRET_KEY')!,
-      { auth: { persistSession: false } }
+      { auth: { persistSession: false }, db: { schema: 'api' } }
     );
 
-    // Fetch staff account info
+    // Fetch staff account info through the api service read model; core is not exposed to PostgREST.
     const { data: staffAccount, error } = await supabase
-      .from('core.staff_accounts')
+      .from('staff_account_by_user')
       .select('user_id, status, mfa_enrolled_at, webauthn_enrolled_at')
       .eq('user_id', user_id)
       .single();
