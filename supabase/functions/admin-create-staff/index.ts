@@ -88,14 +88,25 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
     }
 
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Missing Authorization header' }), {
+        status: 401,
+      });
+    }
+
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SECRET_KEY')!,
-      { auth: { persistSession: false } }
+      {
+        auth: { persistSession: false },
+        db: { schema: 'api' },
+        global: { headers: { Authorization: authHeader } },
+      }
     );
 
-    // Call the database function
-    const { data, error } = await supabase.rpc('core.create_staff_account', {
+    // Call the api wrapper with the admin's JWT so core.has_role() sees the actor.
+    const { data, error } = await supabase.rpc('create_staff_account', {
       p_email: body.email,
       p_legal_name: body.legal_name,
       p_display_name: body.display_name || body.legal_name,

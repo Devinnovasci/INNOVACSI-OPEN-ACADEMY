@@ -26,13 +26,24 @@ Deno.serve(async (req: Request): Promise<Response> => {
       });
     }
 
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Missing Authorization header' }), {
+        status: 401,
+      });
+    }
+
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SECRET_KEY')!,
-      { auth: { persistSession: false } }
+      {
+        auth: { persistSession: false },
+        db: { schema: 'api' },
+        global: { headers: { Authorization: authHeader } },
+      }
     );
 
-    const { error } = await supabase.rpc('core.revoke_role', {
+    const { error } = await supabase.rpc('revoke_role', {
       p_assignment_id: body.assignment_id,
       p_reason: body.reason,
     });

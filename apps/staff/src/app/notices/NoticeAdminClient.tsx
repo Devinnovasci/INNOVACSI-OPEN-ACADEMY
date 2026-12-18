@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Alert,
@@ -506,13 +507,9 @@ export default function NoticeAdminClient({ userId }: { userId: string }) {
     const [contextResult, listResult, profileResult, rolesResult] = await Promise.all([
       supabase.rpc('notice_admin_context'),
       supabase.rpc('notice_admin_list', { p_limit: 100 }),
+      supabase.from('my_profile').select('display_name, legal_name').eq('user_id', userId).single(),
       supabase
-        .from('api.my_profile')
-        .select('display_name, legal_name')
-        .eq('user_id', userId)
-        .single(),
-      supabase
-        .from('api.my_role_assignments')
+        .from('my_role_assignments')
         .select('role_type, scope_start_date, scope_end_date')
         .eq('status', 'active'),
     ]);
@@ -872,13 +869,27 @@ export default function NoticeAdminClient({ userId }: { userId: string }) {
                 {profileName} · {roles.join(', ') || 'No active role'}
               </p>
             </div>
-            <Button
-              variant="outline"
-              onClick={() => void signOut()}
-              style={{ color: colours.white, borderColor: colours.white }}
+            <div
+              style={{
+                display: 'flex',
+                gap: spacing[3],
+                alignItems: 'center',
+                flexWrap: 'wrap',
+              }}
             >
-              Sign out
-            </Button>
+              {roles.includes('SuperAdmin') ? (
+                <Link href="/team" style={{ color: colours.white, textDecoration: 'underline' }}>
+                  Team
+                </Link>
+              ) : null}
+              <Button
+                variant="outline"
+                onClick={() => void signOut()}
+                style={{ color: colours.white, borderColor: colours.white }}
+              >
+                Sign out
+              </Button>
+            </div>
           </div>
         </Container>
       </header>
@@ -1141,7 +1152,9 @@ export default function NoticeAdminClient({ userId }: { userId: string }) {
                             label="Saved draft window"
                             options={context.windows.map(window => ({
                               value: window.id,
-                              label: `${formatDateTime(window.starts_at)} · ${window.impact} · ${window.status}`,
+                              label: `${formatDateTime(window.starts_at)} · ${window.impact} · ${
+                                window.status
+                              }`,
                             }))}
                             placeholder={
                               context.windows.length === 0

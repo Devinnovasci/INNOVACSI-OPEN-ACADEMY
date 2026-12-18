@@ -38,7 +38,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { db: { schema: 'api' } }
   );
 
   // Fetch profile and role assignments
@@ -46,9 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (userId: string) => {
       try {
         const [profileRes, rolesRes, staffRes] = await Promise.all([
-          supabase.from('api.my_profile').select('*').eq('user_id', userId).single(),
+          supabase.from('my_profile').select('*').eq('user_id', userId).single(),
           supabase
-            .from('api.my_role_assignments')
+            .from('my_role_assignments')
             .select('*')
             .eq('user_id', userId)
             .eq('status', 'active')
@@ -56,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .or(
               'scope_end_date.is.null,scope_end_date.gte.' + new Date().toISOString().split('T')[0]
             ),
-          supabase.from('api.my_staff_account').select('*').eq('user_id', userId).single(),
+          supabase.from('my_staff_account').select('*').eq('user_id', userId).single(),
         ]);
 
         setState(prev => ({
@@ -373,7 +374,8 @@ export function useIsDPO(): boolean {
 export function useMFA() {
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { db: { schema: 'api' } }
   );
 
   const enrollTOTP = useCallback(async () => {
@@ -425,7 +427,8 @@ export function useStepUp(): {
 } {
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { db: { schema: 'api' } }
   );
 
   const issueChallenge = useCallback(
