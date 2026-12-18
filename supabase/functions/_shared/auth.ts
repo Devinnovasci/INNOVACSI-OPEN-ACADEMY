@@ -22,7 +22,7 @@ export async function verifyJWT(req: Request, requiredRoles: string[] = []): Pro
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SECRET_KEY')!,
-    { auth: { persistSession: false } }
+    { auth: { persistSession: false }, db: { schema: 'api' } }
   );
 
   // Verify the JWT using Supabase's getClaims equivalent
@@ -52,7 +52,7 @@ export async function verifyJWT(req: Request, requiredRoles: string[] = []): Pro
   if (requiredRoles.length > 0) {
     // Query role_assignments for active roles
     const { data: roles, error: rolesError } = await supabase
-      .from('core.role_assignments')
+      .from('role_assignments_by_user')
       .select('role_type')
       .eq('user_id', user.id)
       .eq('status', 'active')

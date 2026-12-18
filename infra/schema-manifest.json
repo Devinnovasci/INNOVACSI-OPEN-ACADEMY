@@ -13,5 +13,6 @@
   "0012_notice_banner.sql": "94a81eec26514cb52717eaafd7f01a2d0d2d55fb216a7169dc6379be5b12aac5",
   "0013_finance_completion.sql": "140867f7fe71b7981cd40a05b1e2f641771d4262d1ce5ecb3215c3f5b730ff90",
   "0014_staff_notice_admin.sql": "3bf39ee191e60a192fa7793284db471e7e9f05f81e6091eed62b2a06602111b2",
-  "0015_public_pages.sql": "734f0af6daf9e1e17c9af8e4aadd0d648faee2070d9a6f3c3a0bebe1653c56f2"
+  "0015_public_pages.sql": "734f0af6daf9e1e17c9af8e4aadd0d648faee2070d9a6f3c3a0bebe1653c56f2",
+  "0016_api_service_reads.sql": "aab653c075616a4fcb0ca1703367bd3ac4aac5c76e87ffa053235b9cce27fba6"
 }
