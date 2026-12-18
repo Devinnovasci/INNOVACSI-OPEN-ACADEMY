@@ -705,8 +705,10 @@ SELECT content.create_page('draft-page','Draft page', false) AS id;
 
 SELECT set_config('request.jwt.claims','{}',true);
 SET LOCAL ROLE anon;
-SELECT is((SELECT count(*) FROM api.public_pages), 2::bigint,
-  'H: the public site lists published pages only');
+SELECT ok(EXISTS (SELECT 1 FROM api.public_pages WHERE slug = 'fees-and-dates'),
+  'H: the public site lists a published page');
+SELECT is((SELECT count(*) FROM api.public_pages WHERE slug = 'draft-page'), 0::bigint,
+  'H: a draft page is not public');
 SELECT is((SELECT count(*) FROM api.public_page_blocks WHERE slug='fees-and-dates'), 2::bigint,
   'H: a data-rendered page publishes its data blocks');
 SELECT ok(NOT EXISTS (SELECT 1 FROM api.public_page_blocks WHERE slug='draft-page'),

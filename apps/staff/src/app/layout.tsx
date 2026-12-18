@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import './styles/globals.css';
 import { NoticeStrip } from '@innovasci/ui';
+import { getSiteUrl } from '@innovasci/config';
 
 const basePath = '/staff';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.innovasciopenacademy.com.ng'),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: 'InnovaSci Open Academy',
     template: '%s | InnovaSci Open Academy',

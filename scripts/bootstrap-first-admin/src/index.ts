@@ -236,7 +236,9 @@ async function createFirstAdmin(options: BootstrapOptions): Promise<void> {
   console.log('==================================================');
   console.log('Next steps:');
   console.log('1. Share the credential securely with the account holder');
-  console.log('2. They must sign in at https://staff.innovasciopenacademy.com.ng');
+  console.log(
+    `2. They must sign in at ${(process.env.NEXT_PUBLIC_APP_URL || 'the deployment URL').replace(/\/$/, '')}/staff`
+  );
   console.log('3. They will be forced to enrol MFA (TOTP + WebAuthn for SuperAdmin/SystemAdmin)');
   console.log('4. After MFA enrolment, the staff_accounts status becomes "active"');
   console.log('\nCredential (one time only):');

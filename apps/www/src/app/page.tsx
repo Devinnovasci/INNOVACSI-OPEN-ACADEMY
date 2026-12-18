@@ -1,17 +1,7 @@
 'use client';
 
-import {
-  Container,
-  Section,
-  Stack,
-  Grid,
-  Button,
-  Card,
-  Badge,
-  Seal,
-  Tagline,
-  PoweredBy,
-} from '@innovasci/ui';
+import { Container, Section, Stack, Grid, Card, Badge, Seal, Tagline } from '@innovasci/ui';
+import { ButtonLink } from '@/components/SiteChrome';
 
 export default function HomePage() {
   return (
@@ -40,12 +30,10 @@ export default function HomePage() {
                 live sessions, recorded lessons, and hands-on projects.
               </p>
               <Stack direction="horizontal" gap={4} justify="center" style={{ marginTop: '1rem' }}>
-                <Button size="lg" variant="primary">
-                  Explore Programmes
-                </Button>
-                <Button size="lg" variant="outline">
+                <ButtonLink href="/programmes">Explore Programmes</ButtonLink>
+                <ButtonLink href="/apply" variant="outline">
                   Apply Now
-                </Button>
+                </ButtonLink>
               </Stack>
             </Stack>
           </Container>
@@ -459,93 +447,17 @@ export default function HomePage() {
                 domains.
               </p>
               <Stack direction="horizontal" gap={4} justify="center">
-                <Button size="lg" variant="secondary">
+                <ButtonLink href="/apply" variant="light">
                   Apply Now
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  style={{ borderColor: 'white', color: 'white' }}
-                >
+                </ButtonLink>
+                <ButtonLink href="/programmes" variant="outline">
                   View Programmes
-                </Button>
+                </ButtonLink>
               </Stack>
             </Stack>
           </Container>
         </Section>
       </main>
-
-      {/* Footer */}
-      <footer
-        style={{ backgroundColor: 'var(--colour-dark-navy)', color: 'white', padding: '3rem 0' }}
-      >
-        <Container size="xl">
-          <Grid columns={4} gap={8}>
-            <Stack gap={4}>
-              <Seal size="md" variant="white" />
-              <Tagline size="sm" variant="white" />
-              <PoweredBy variant="white" />
-            </Stack>
-            <Stack gap={3}>
-              <h2 style={{ fontWeight: 600, margin: 0 }}>Programmes</h2>
-              <a
-                href="/programmes"
-                style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem' }}
-              >
-                All Programmes
-              </a>
-              <a href="/intakes" style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem' }}>
-                Intakes & Dates
-              </a>
-              <a href="/fees" style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem' }}>
-                Fees
-              </a>
-              <a
-                href="/scholarships"
-                style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem' }}
-              >
-                Scholarships
-              </a>
-            </Stack>
-            <Stack gap={3}>
-              <h2 style={{ fontWeight: 600, margin: 0 }}>Support</h2>
-              <a href="/admission" style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem' }}>
-                Admission Help
-              </a>
-              <a href="/verify" style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem' }}>
-                Verify Certificate
-              </a>
-              <a href="/contact" style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem' }}>
-                Contact Us
-              </a>
-            </Stack>
-            <Stack gap={3}>
-              <h2 style={{ fontWeight: 600, margin: 0 }}>Legal</h2>
-              <a href="/terms" style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem' }}>
-                Terms of Service
-              </a>
-              <a href="/privacy" style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem' }}>
-                Privacy Policy
-              </a>
-              <a href="/cookies" style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem' }}>
-                Cookie Policy
-              </a>
-            </Stack>
-          </Grid>
-          <div
-            style={{
-              marginTop: '3rem',
-              paddingTop: '2rem',
-              borderTop: '1px solid rgba(255,255,255,0.1)',
-              textAlign: 'center',
-              color: 'rgba(255,255,255,0.5)',
-              fontSize: '0.875rem',
-            }}
-          >
-            © 2026 InnovaSci Open Academy. All rights reserved.
-          </div>
-        </Container>
-      </footer>
     </>
   );
 }
