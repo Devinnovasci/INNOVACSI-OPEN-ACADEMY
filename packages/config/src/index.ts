@@ -20,8 +20,8 @@ const EnvSchema = z.object({
 
   // Supabase
   NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+  SUPABASE_SECRET_KEY: z.string().min(1),
   SUPABASE_JWT_SECRET: z.string().min(1),
 
   // Database
@@ -90,8 +90,8 @@ export function getConfig(): z.infer<typeof EnvSchema> {
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    SUPABASE_SERVICE_ROLE_KEY: isServer ? process.env.SUPABASE_SERVICE_ROLE_KEY : undefined,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    SUPABASE_SECRET_KEY: isServer ? process.env.SUPABASE_SECRET_KEY : undefined,
     SUPABASE_JWT_SECRET: isServer ? process.env.SUPABASE_JWT_SECRET : undefined,
     DATABASE_URL: isServer ? process.env.DATABASE_URL : undefined,
     AUTH_REDIRECT_URL: process.env.AUTH_REDIRECT_URL,
@@ -154,8 +154,8 @@ export const config = {
     const c = getConfig();
     return {
       url: c.NEXT_PUBLIC_SUPABASE_URL,
-      anonKey: c.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-      serviceRoleKey: c.SUPABASE_SERVICE_ROLE_KEY,
+      anonKey: c.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      serviceRoleKey: c.SUPABASE_SECRET_KEY,
       jwtSecret: c.SUPABASE_JWT_SECRET,
     };
   },

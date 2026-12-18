@@ -14,7 +14,7 @@ const patterns = [
   [/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/, 'private key'],
   [/ghp_[A-Za-z0-9]{20,}/, 'GitHub token'],
   [/github_pat_[A-Za-z0-9_]{20,}/, 'GitHub fine-grained token'],
-  [/(?:POSTMARK_API_KEY|TERMII_API_KEY|SUPABASE_SERVICE_ROLE_KEY)\s*=\s*[^\s"'#]{8,}/, 'API key assignment'],
+  [/(?:POSTMARK_API_KEY|TERMII_API_KEY|SUPABASE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY)\s*=\s*[^\s"'#]{8,}/, 'API key assignment'],
 ];
 
 const files = [];
