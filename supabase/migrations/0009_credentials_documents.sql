@@ -8,64 +8,152 @@ CREATE SCHEMA IF NOT EXISTS credentials;
 -- ============================================================
 -- ENUMS
 -- ============================================================
-CREATE TYPE credentials.document_type AS ENUM (
-  'certificate',
-  'transcript',
-  'level_statement',
-  'admission_letter',
-  'scholarship_letter',
-  'letterhead',
-  'invoice',
-  'receipt',
-  'exam_slip',
-  'enrolment_confirmation',
-  'proof_of_enrolment',
-  'certified_true_copy',
-  'provisional_statement',
-  'change_notice',
-  'appointment_letter',
-  'certificate_of_service',
-  'reference_letter',
-  'circular',
-  'conduct_outcome_letter',
-  'appeal_outcome_letter',
-  'sponsor_confirmation',
-  'sponsor_results_report',
-  'credit_note',
-  'refund_note',
-  'id_card'
-);
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE credentials.document_type AS ENUM (
+        'certificate',
+        'transcript',
+        'level_statement',
+        'admission_letter',
+        'scholarship_letter',
+        'letterhead',
+        'invoice',
+        'receipt',
+        'exam_slip',
+        'enrolment_confirmation',
+        'proof_of_enrolment',
+        'certified_true_copy',
+        'provisional_statement',
+        'change_notice',
+        'appointment_letter',
+        'certificate_of_service',
+        'reference_letter',
+        'circular',
+        'conduct_outcome_letter',
+        'appeal_outcome_letter',
+        'sponsor_confirmation',
+        'sponsor_results_report',
+        'credit_note',
+        'refund_note',
+        'id_card'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE credentials.document_status AS ENUM ('draft', 'issued', 'superseded', 'revoked');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE credentials.document_status AS ENUM ('draft', 'issued', 'superseded', 'revoked');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE credentials.vault_kind AS ENUM (
-  'logo', 'watermark', 'seal', 'letterhead',
-  'stamp_officer', 'stamp_domain_lead', 'stamp_functional',
-  'signatory_certificate'
-);
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE credentials.vault_kind AS ENUM (
+        'logo', 'watermark', 'seal', 'letterhead',
+        'stamp_officer', 'stamp_domain_lead', 'stamp_functional',
+        'signatory_certificate'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE credentials.template_status AS ENUM ('draft', 'approved', 'retired');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE credentials.template_status AS ENUM ('draft', 'approved', 'retired');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE credentials.signature_method AS ENUM ('pades', 'unsigned');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE credentials.signature_method AS ENUM ('pades', 'unsigned');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE credentials.signatory_status AS ENUM ('active', 'expired', 'revoked');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE credentials.signatory_status AS ENUM ('active', 'expired', 'revoked');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE credentials.badge_status AS ENUM ('active', 'revoked');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE credentials.badge_status AS ENUM ('active', 'revoked');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE credentials.portfolio_visibility AS ENUM ('private', 'employers', 'public');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE credentials.portfolio_visibility AS ENUM ('private', 'employers', 'public');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE credentials.clearance_check AS ENUM (
-  'result_final', 'fees_clear', 'no_open_case', 'identity_complete', 'good_standing'
-);
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE credentials.clearance_check AS ENUM (
+        'result_final', 'fees_clear', 'no_open_case', 'identity_complete', 'good_standing'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE credentials.stamp_kind AS ENUM ('officer', 'domain_lead', 'functional');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE credentials.stamp_kind AS ENUM ('officer', 'domain_lead', 'functional');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE credentials.verification_result AS ENUM ('valid', 'superseded', 'revoked', 'not_found');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE credentials.verification_result AS ENUM ('valid', 'superseded', 'revoked', 'not_found');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
 -- ============================================================
 -- REFERENCE, STAMP AND MARK DATA
 -- ============================================================
-CREATE TABLE credentials.stamp_codes (
+CREATE TABLE IF NOT EXISTS credentials.stamp_codes (
   code text PRIMARY KEY,
   kind credentials.stamp_kind NOT NULL,
   label text NOT NULL,
@@ -73,7 +161,7 @@ CREATE TABLE credentials.stamp_codes (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE credentials.document_marks (
+CREATE TABLE IF NOT EXISTS credentials.document_marks (
   document_type credentials.document_type PRIMARY KEY,
   mark text NOT NULL CHECK (mark IN ('seal', 'emblem', 'lockup', 'small_mark')),
   watermark_strength text NOT NULL CHECK (watermark_strength IN ('none', 'light', 'medium', 'strong')),
@@ -87,7 +175,7 @@ CREATE TABLE credentials.document_marks (
 -- ============================================================
 -- TEMPLATES, VAULT, SIGNATORIES
 -- ============================================================
-CREATE TABLE credentials.templates (
+CREATE TABLE IF NOT EXISTS credentials.templates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   type credentials.document_type NOT NULL,
   version int NOT NULL CHECK (version > 0),
@@ -102,9 +190,9 @@ CREATE TABLE credentials.templates (
   UNIQUE (type, version, locale)
 );
 
-CREATE INDEX idx_templates_type_status ON credentials.templates (type, status);
+CREATE INDEX IF NOT EXISTS idx_templates_type_status ON credentials.templates (type, status);
 
-CREATE TABLE credentials.vault_assets (
+CREATE TABLE IF NOT EXISTS credentials.vault_assets (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   kind credentials.vault_kind NOT NULL,
   storage_path text NOT NULL,
@@ -117,9 +205,9 @@ CREATE TABLE credentials.vault_assets (
   UNIQUE (storage_path, version)
 );
 
-CREATE INDEX idx_vault_assets_kind ON credentials.vault_assets (kind, active);
+CREATE INDEX IF NOT EXISTS idx_vault_assets_kind ON credentials.vault_assets (kind, active);
 
-CREATE TABLE credentials.signatories (
+CREATE TABLE IF NOT EXISTS credentials.signatories (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   role core.role_type NOT NULL CHECK (role IN ('Registrar', 'AcademicDirector')),
@@ -135,7 +223,7 @@ CREATE TABLE credentials.signatories (
 -- ============================================================
 -- DOCUMENTS, SIGNATURES, AUTHORISATIONS
 -- ============================================================
-CREATE TABLE credentials.documents (
+CREATE TABLE IF NOT EXISTS credentials.documents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   reference_no text NOT NULL UNIQUE,
   type credentials.document_type NOT NULL,
@@ -160,11 +248,11 @@ CREATE TABLE credentials.documents (
   CONSTRAINT chk_revoked_reason CHECK (status <> 'revoked' OR revoked_reason IS NOT NULL)
 );
 
-CREATE INDEX idx_documents_holder ON credentials.documents (holder_id, type);
-CREATE INDEX idx_documents_status ON credentials.documents (status, type);
-CREATE INDEX idx_documents_programme ON credentials.documents (programme_id, type);
+CREATE INDEX IF NOT EXISTS idx_documents_holder ON credentials.documents (holder_id, type);
+CREATE INDEX IF NOT EXISTS idx_documents_status ON credentials.documents (status, type);
+CREATE INDEX IF NOT EXISTS idx_documents_programme ON credentials.documents (programme_id, type);
 
-CREATE TABLE credentials.document_signatures (
+CREATE TABLE IF NOT EXISTS credentials.document_signatures (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   document_id uuid NOT NULL REFERENCES credentials.documents (id) ON DELETE CASCADE,
   signatory_id uuid NOT NULL REFERENCES credentials.signatories (id),
@@ -176,7 +264,7 @@ CREATE TABLE credentials.document_signatures (
   UNIQUE (document_id, signatory_id)
 );
 
-CREATE TABLE credentials.signing_authorisations (
+CREATE TABLE IF NOT EXISTS credentials.signing_authorisations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   signatory_id uuid NOT NULL REFERENCES credentials.signatories (id) ON DELETE CASCADE,
   signatory_user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -191,13 +279,13 @@ CREATE TABLE credentials.signing_authorisations (
   CHECK (used_documents <= max_documents)
 );
 
-CREATE INDEX idx_signing_auth_active ON credentials.signing_authorisations (signatory_user_id, expires_at)
+CREATE INDEX IF NOT EXISTS idx_signing_auth_active ON credentials.signing_authorisations (signatory_user_id, expires_at)
 WHERE revoked_at IS NULL;
 
 -- ============================================================
 -- VERIFICATION, SHARING AND BADGES
 -- ============================================================
-CREATE TABLE credentials.verification_log (
+CREATE TABLE IF NOT EXISTS credentials.verification_log (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   reference_no text NOT NULL,
   at timestamptz NOT NULL DEFAULT now (),
@@ -205,9 +293,9 @@ CREATE TABLE credentials.verification_log (
   result credentials.verification_result NOT NULL
 );
 
-CREATE INDEX idx_verification_log_at ON credentials.verification_log (at DESC);
+CREATE INDEX IF NOT EXISTS idx_verification_log_at ON credentials.verification_log (at DESC);
 
-CREATE TABLE credentials.share_consents (
+CREATE TABLE IF NOT EXISTS credentials.share_consents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   document_id uuid NOT NULL UNIQUE REFERENCES credentials.documents (id) ON DELETE CASCADE,
   show_name boolean NOT NULL DEFAULT false,
@@ -217,7 +305,7 @@ CREATE TABLE credentials.share_consents (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE TABLE credentials.badges (
+CREATE TABLE IF NOT EXISTS credentials.badges (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   document_id uuid NOT NULL UNIQUE REFERENCES credentials.documents (id) ON DELETE CASCADE,
   assertion_json jsonb NOT NULL,
@@ -227,7 +315,7 @@ CREATE TABLE credentials.badges (
   revoked_reason text
 );
 
-CREATE TABLE credentials.id_cards (
+CREATE TABLE IF NOT EXISTS credentials.id_cards (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   holder_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   enrolment_id uuid REFERENCES admissions.enrolments (id) ON DELETE SET NULL,
@@ -237,7 +325,7 @@ CREATE TABLE credentials.id_cards (
   UNIQUE (holder_id, enrolment_id)
 );
 
-CREATE TABLE credentials.id_card_tokens (
+CREATE TABLE IF NOT EXISTS credentials.id_card_tokens (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   id_card_id uuid NOT NULL REFERENCES credentials.id_cards (id) ON DELETE CASCADE,
   token_hash text NOT NULL UNIQUE,
@@ -246,12 +334,12 @@ CREATE TABLE credentials.id_card_tokens (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_id_card_tokens_expiry ON credentials.id_card_tokens (expires_at);
+CREATE INDEX IF NOT EXISTS idx_id_card_tokens_expiry ON credentials.id_card_tokens (expires_at);
 
 -- ============================================================
 -- CLEARANCE AND FEE GATE
 -- ============================================================
-CREATE TABLE credentials.clearances (
+CREATE TABLE IF NOT EXISTS credentials.clearances (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   programme_id uuid NOT NULL REFERENCES org.programmes (id) ON DELETE CASCADE,
@@ -264,11 +352,11 @@ CREATE TABLE credentials.clearances (
   UNIQUE (student_id, programme_id, check_code)
 );
 
-CREATE INDEX idx_clearances_programme ON credentials.clearances (programme_id, check_code, passed);
+CREATE INDEX IF NOT EXISTS idx_clearances_programme ON credentials.clearances (programme_id, check_code, passed);
 
 -- Fee status is supplied by SM-F. G only reads the projection, so a missing
 -- finance module can never be mistaken for a cleared balance.
-CREATE TABLE credentials.fee_clearances (
+CREATE TABLE IF NOT EXISTS credentials.fee_clearances (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   programme_id uuid NOT NULL REFERENCES org.programmes (id) ON DELETE CASCADE,
@@ -282,7 +370,7 @@ CREATE TABLE credentials.fee_clearances (
   UNIQUE (student_id, programme_id)
 );
 
-CREATE TABLE credentials.document_requests (
+CREATE TABLE IF NOT EXISTS credentials.document_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   document_type credentials.document_type NOT NULL,
@@ -290,12 +378,12 @@ CREATE TABLE credentials.document_requests (
   requested_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_document_requests_month ON credentials.document_requests (student_id, document_type, requested_at DESC);
+CREATE INDEX IF NOT EXISTS idx_document_requests_month ON credentials.document_requests (student_id, document_type, requested_at DESC);
 
 -- ============================================================
 -- STUDENT WORK AND PORTFOLIO (CF6)
 -- ============================================================
-CREATE TABLE credentials.portfolio_items (
+CREATE TABLE IF NOT EXISTS credentials.portfolio_items (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   source_submission_id uuid REFERENCES assessment.milestone_submissions (id) ON DELETE SET NULL,
@@ -315,9 +403,9 @@ CREATE TABLE credentials.portfolio_items (
   )
 );
 
-CREATE INDEX idx_portfolio_items_student ON credentials.portfolio_items (student_id, visibility);
+CREATE INDEX IF NOT EXISTS idx_portfolio_items_student ON credentials.portfolio_items (student_id, visibility);
 
-CREATE TABLE credentials.portfolio_exports (
+CREATE TABLE IF NOT EXISTS credentials.portfolio_exports (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   requested_at timestamptz NOT NULL DEFAULT now (),
@@ -326,7 +414,7 @@ CREATE TABLE credentials.portfolio_exports (
   completed_at timestamptz
 );
 
-CREATE TABLE credentials.erasure_records (
+CREATE TABLE IF NOT EXISTS credentials.erasure_records (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   person_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   requested_at timestamptz NOT NULL DEFAULT now (),
@@ -2243,12 +2331,15 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_documents_updated ON credentials.documents;
 CREATE TRIGGER trg_documents_updated BEFORE UPDATE ON credentials.documents
 FOR EACH ROW EXECUTE FUNCTION credentials.touch_updated_at();
 
+DROP TRIGGER IF EXISTS trg_templates_updated ON credentials.templates;
 CREATE TRIGGER trg_templates_updated BEFORE UPDATE ON credentials.templates
 FOR EACH ROW EXECUTE FUNCTION credentials.touch_updated_at();
 
+DROP TRIGGER IF EXISTS trg_portfolio_items_updated ON credentials.portfolio_items;
 CREATE TRIGGER trg_portfolio_items_updated BEFORE UPDATE ON credentials.portfolio_items
 FOR EACH ROW EXECUTE FUNCTION credentials.touch_updated_at();
 
@@ -2276,30 +2367,36 @@ ALTER TABLE credentials.portfolio_exports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE credentials.erasure_records ENABLE ROW LEVEL SECURITY;
 
 -- Stamp and mark data is readable by staff; only the Super Admin changes it.
+DROP POLICY IF EXISTS stamp_codes_staff_read ON credentials.stamp_codes;
 CREATE POLICY stamp_codes_staff_read ON credentials.stamp_codes
   FOR SELECT TO authenticated
   USING (core.current_is_staff());
 
+DROP POLICY IF EXISTS stamp_codes_superadmin_write ON credentials.stamp_codes;
 CREATE POLICY stamp_codes_superadmin_write ON credentials.stamp_codes
   FOR ALL TO authenticated
   USING (core.has_role('SuperAdmin'))
   WITH CHECK (core.has_role('SuperAdmin'));
 
+DROP POLICY IF EXISTS document_marks_staff_read ON credentials.document_marks;
 CREATE POLICY document_marks_staff_read ON credentials.document_marks
   FOR SELECT TO authenticated
   USING (core.current_is_staff());
 
+DROP POLICY IF EXISTS document_marks_superadmin_write ON credentials.document_marks;
 CREATE POLICY document_marks_superadmin_write ON credentials.document_marks
   FOR ALL TO authenticated
   USING (core.has_role('SuperAdmin'))
   WITH CHECK (core.has_role('SuperAdmin'));
 
+DROP POLICY IF EXISTS templates_staff_read ON credentials.templates;
 CREATE POLICY templates_staff_read ON credentials.templates
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector')
          OR core.has_role('CurriculumQualityLead') OR core.has_role('SuperAdmin')
          OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS templates_registrar_write ON credentials.templates;
 CREATE POLICY templates_registrar_write ON credentials.templates
   FOR ALL TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector'))
@@ -2307,6 +2404,7 @@ CREATE POLICY templates_registrar_write ON credentials.templates
 
 -- The Asset Vault has no read policy for browser roles: rendering and signing
 -- functions read it with the service role. Writes need a fresh WebAuthn step.
+DROP POLICY IF EXISTS vault_assets_superadmin_write ON credentials.vault_assets;
 CREATE POLICY vault_assets_superadmin_write ON credentials.vault_assets
   FOR ALL TO authenticated
   USING (
@@ -2320,42 +2418,51 @@ CREATE POLICY vault_assets_superadmin_write ON credentials.vault_assets
     AND credentials.has_webauthn_factor()
   );
 
+DROP POLICY IF EXISTS signatories_staff_read ON credentials.signatories;
 CREATE POLICY signatories_staff_read ON credentials.signatories
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector')
          OR core.has_role('SuperAdmin') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS signatories_superadmin_write ON credentials.signatories;
 CREATE POLICY signatories_superadmin_write ON credentials.signatories
   FOR ALL TO authenticated
   USING (core.has_role('SuperAdmin'))
   WITH CHECK (core.has_role('SuperAdmin'));
 
+DROP POLICY IF EXISTS documents_self_read ON credentials.documents;
 CREATE POLICY documents_self_read ON credentials.documents
   FOR SELECT TO authenticated
   USING (holder_id = auth.uid());
 
+DROP POLICY IF EXISTS documents_staff_read ON credentials.documents;
 CREATE POLICY documents_staff_read ON credentials.documents
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector')
          OR core.has_role('Support') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS document_signatures_self_read ON credentials.document_signatures;
 CREATE POLICY document_signatures_self_read ON credentials.document_signatures
   FOR SELECT TO authenticated
   USING (signed_by = auth.uid());
 
+DROP POLICY IF EXISTS document_signatures_staff_read ON credentials.document_signatures;
 CREATE POLICY document_signatures_staff_read ON credentials.document_signatures
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector')
          OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS signing_authorisations_self_read ON credentials.signing_authorisations;
 CREATE POLICY signing_authorisations_self_read ON credentials.signing_authorisations
   FOR SELECT TO authenticated
   USING (signatory_user_id = auth.uid());
 
+DROP POLICY IF EXISTS verification_log_admin_read ON credentials.verification_log;
 CREATE POLICY verification_log_admin_read ON credentials.verification_log
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('DataProtectionOfficer'));
 
+DROP POLICY IF EXISTS share_consents_self_read ON credentials.share_consents;
 CREATE POLICY share_consents_self_read ON credentials.share_consents
   FOR SELECT TO authenticated
   USING (EXISTS (
@@ -2363,6 +2470,7 @@ CREATE POLICY share_consents_self_read ON credentials.share_consents
     WHERE d.id = document_id AND d.holder_id = auth.uid()
   ));
 
+DROP POLICY IF EXISTS share_consents_self_write ON credentials.share_consents;
 CREATE POLICY share_consents_self_write ON credentials.share_consents
   FOR ALL TO authenticated
   USING (EXISTS (
@@ -2374,10 +2482,12 @@ CREATE POLICY share_consents_self_write ON credentials.share_consents
     WHERE d.id = document_id AND d.holder_id = auth.uid()
   ));
 
+DROP POLICY IF EXISTS share_consents_staff_read ON credentials.share_consents;
 CREATE POLICY share_consents_staff_read ON credentials.share_consents
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS badges_self_read ON credentials.badges;
 CREATE POLICY badges_self_read ON credentials.badges
   FOR SELECT TO authenticated
   USING (EXISTS (
@@ -2385,63 +2495,77 @@ CREATE POLICY badges_self_read ON credentials.badges
     WHERE d.id = document_id AND d.holder_id = auth.uid()
   ));
 
+DROP POLICY IF EXISTS badges_staff_read ON credentials.badges;
 CREATE POLICY badges_staff_read ON credentials.badges
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS id_cards_self_read ON credentials.id_cards;
 CREATE POLICY id_cards_self_read ON credentials.id_cards
   FOR SELECT TO authenticated
   USING (holder_id = auth.uid());
 
+DROP POLICY IF EXISTS id_cards_staff_read ON credentials.id_cards;
 CREATE POLICY id_cards_staff_read ON credentials.id_cards
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector')
          OR core.has_role('Support') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS clearances_self_read ON credentials.clearances;
 CREATE POLICY clearances_self_read ON credentials.clearances
   FOR SELECT TO authenticated
   USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS clearances_staff_read ON credentials.clearances;
 CREATE POLICY clearances_staff_read ON credentials.clearances
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector')
          OR core.has_role('FinanceOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS fee_clearances_self_read ON credentials.fee_clearances;
 CREATE POLICY fee_clearances_self_read ON credentials.fee_clearances
   FOR SELECT TO authenticated
   USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS fee_clearances_staff_read ON credentials.fee_clearances;
 CREATE POLICY fee_clearances_staff_read ON credentials.fee_clearances
   FOR SELECT TO authenticated
   USING (core.has_role('FinanceOfficer') OR core.has_role('Registrar')
          OR core.has_role('AcademicDirector') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS document_requests_self_read ON credentials.document_requests;
 CREATE POLICY document_requests_self_read ON credentials.document_requests
   FOR SELECT TO authenticated
   USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS document_requests_staff_read ON credentials.document_requests;
 CREATE POLICY document_requests_staff_read ON credentials.document_requests
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS portfolio_items_self_all ON credentials.portfolio_items;
 CREATE POLICY portfolio_items_self_all ON credentials.portfolio_items
   FOR ALL TO authenticated
   USING (student_id = auth.uid())
   WITH CHECK (student_id = auth.uid());
 
+DROP POLICY IF EXISTS portfolio_items_staff_read ON credentials.portfolio_items;
 CREATE POLICY portfolio_items_staff_read ON credentials.portfolio_items
   FOR SELECT TO authenticated
   USING (core.has_role('CareerServicesOfficer') OR core.has_role('AcademicDirector')
          OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS portfolio_exports_self_read ON credentials.portfolio_exports;
 CREATE POLICY portfolio_exports_self_read ON credentials.portfolio_exports
   FOR SELECT TO authenticated
   USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS portfolio_exports_staff_read ON credentials.portfolio_exports;
 CREATE POLICY portfolio_exports_staff_read ON credentials.portfolio_exports
   FOR SELECT TO authenticated
   USING (core.has_role('CareerServicesOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS erasure_records_dpo_read ON credentials.erasure_records;
 CREATE POLICY erasure_records_dpo_read ON credentials.erasure_records
   FOR SELECT TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin'));

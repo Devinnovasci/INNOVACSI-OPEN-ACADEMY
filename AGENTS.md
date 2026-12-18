@@ -28,6 +28,7 @@
 - `node scripts/check-finance.mjs` — SM-F fees are data, payments are Finance-only, card data is never stored, sponsor links and transfer proofs are capability-checked, refunds and payouts are gated, repeat fees and build fees are present, and the SM-H finance reports exist.
 - `node scripts/check-finance-concurrency.mjs` — 16 concurrent database sessions get unique, gap-free finance numbers.
 - After changing migrations: `node scripts/check-drift.mjs --update`.
+- Migrations and seeds must stay re-runnable: `CREATE TYPE` is guarded with an `EXCEPTION WHEN duplicate_object` block, tables/indexes/columns use `IF NOT EXISTS`, triggers and policies are dropped before they are created, and seed inserts use `ON CONFLICT` or a `WHERE NOT EXISTS` guard. Run the full migration set and then the seed set twice before shipping a change.
 
 ## Rules that shape the code
 

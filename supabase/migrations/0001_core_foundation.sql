@@ -20,73 +20,169 @@ CREATE SCHEMA IF NOT EXISTS platform AUTHORIZATION postgres;
 -- ============================================================
 -- ENUMS
 -- ============================================================
-CREATE TYPE core.profile_kind AS ENUM ('student', 'applicant', 'staff', 'partner');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE core.profile_kind AS ENUM ('student', 'applicant', 'staff', 'partner');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE core.profile_status AS ENUM ('active', 'suspended', 'closed');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE core.profile_status AS ENUM ('active', 'suspended', 'closed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE core.role_type AS ENUM (
-  'AcademicDirector',
-  'ProgrammeLead',
-  'Instructor',
-  'MentorTA',
-  'AssociateModerator',
-  'AdmissionOfficer',
-  'ExaminationOfficer',
-  'Registrar',
-  'FinanceOfficer',
-  'CurriculumQualityLead',
-  'CareerServicesOfficer',
-  'AlumniCommsOfficer',
-  'Support',
-  'SuperAdmin',
-  'SystemAdmin',
-  'DataProtectionOfficer'
-);
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE core.role_type AS ENUM (
+        'AcademicDirector',
+        'ProgrammeLead',
+        'Instructor',
+        'MentorTA',
+        'AssociateModerator',
+        'AdmissionOfficer',
+        'ExaminationOfficer',
+        'Registrar',
+        'FinanceOfficer',
+        'CurriculumQualityLead',
+        'CareerServicesOfficer',
+        'AlumniCommsOfficer',
+        'Support',
+        'SuperAdmin',
+        'SystemAdmin',
+        'DataProtectionOfficer'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE core.org_unit_type AS ENUM (
-  'Academy',
-  'Domain',
-  'ProgrammeFamily',
-  'Programme',
-  'Course',
-  'Cohort',
-  'Section'
-);
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE core.org_unit_type AS ENUM (
+        'Academy',
+        'Domain',
+        'ProgrammeFamily',
+        'Programme',
+        'Course',
+        'Cohort',
+        'Section'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE core.assignment_status AS ENUM ('active', 'revoked', 'expired');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE core.assignment_status AS ENUM ('active', 'revoked', 'expired');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE core.panel_type AS ENUM ('conduct', 'appeals', 'scholarship');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE core.panel_type AS ENUM ('conduct', 'appeals', 'scholarship');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE core.panel_status AS ENUM ('pending', 'active', 'decided', 'closed');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE core.panel_status AS ENUM ('pending', 'active', 'decided', 'closed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE core.delegation_status AS ENUM ('active', 'expired', 'revoked');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE core.delegation_status AS ENUM ('active', 'expired', 'revoked');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE core.factor_reset_status AS ENUM ('pending', 'approved', 'rejected', 'completed');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE core.factor_reset_status AS ENUM ('pending', 'approved', 'rejected', 'completed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE core.security_event_type AS ENUM (
-  'concurrent_login',
-  'device_change',
-  'mfa_reset',
-  'lockout',
-  'impersonation_flag'
-);
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE core.security_event_type AS ENUM (
+        'concurrent_login',
+        'device_change',
+        'mfa_reset',
+        'lockout',
+        'impersonation_flag'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE core.stepup_purpose AS ENUM (
-  'exam',
-  'payment_change',
-  'email_change',
-  'phone_change',
-  'profile_change'
-);
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE core.stepup_purpose AS ENUM (
+        'exam',
+        'payment_change',
+        'email_change',
+        'phone_change',
+        'profile_change'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE core.staff_account_status AS ENUM ('pending', 'active', 'suspended', 'closed');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE core.staff_account_status AS ENUM ('pending', 'active', 'suspended', 'closed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
 -- ============================================================
 -- CORE TABLES
 -- ============================================================
 -- core.profiles
 -- Created by trigger on auth.users
-CREATE TABLE core.profiles (
+CREATE TABLE IF NOT EXISTS core.profiles (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   user_id uuid NOT NULL UNIQUE REFERENCES auth.users (id) ON DELETE CASCADE,
   legal_name text NOT NULL,
@@ -102,12 +198,12 @@ CREATE TABLE core.profiles (
   updated_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_profiles_user_id ON core.profiles (user_id);
+CREATE INDEX IF NOT EXISTS idx_profiles_user_id ON core.profiles (user_id);
 
-CREATE INDEX idx_profiles_kind_status ON core.profiles (kind, status);
+CREATE INDEX IF NOT EXISTS idx_profiles_kind_status ON core.profiles (kind, status);
 
 -- core.role_assignments
-CREATE TABLE core.role_assignments (
+CREATE TABLE IF NOT EXISTS core.role_assignments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   role_type core.role_type NOT NULL,
@@ -139,18 +235,18 @@ CREATE TABLE core.role_assignments (
   )
 );
 
-CREATE INDEX idx_role_assignments_user_active ON core.role_assignments (user_id, status)
+CREATE INDEX IF NOT EXISTS idx_role_assignments_user_active ON core.role_assignments (user_id, status)
 WHERE
   status = 'active';
 
-CREATE INDEX idx_role_assignments_scope ON core.role_assignments (org_unit_type, org_unit_id, status)
+CREATE INDEX IF NOT EXISTS idx_role_assignments_scope ON core.role_assignments (org_unit_type, org_unit_id, status)
 WHERE
   status = 'active';
 
-CREATE INDEX idx_role_assignments_dates ON core.role_assignments (scope_start_date, scope_end_date);
+CREATE INDEX IF NOT EXISTS idx_role_assignments_dates ON core.role_assignments (scope_start_date, scope_end_date);
 
 -- Partial unique index to prevent duplicate active assignments
-CREATE UNIQUE INDEX uq_role_assignments_active_unique ON core.role_assignments (user_id, role_type, org_unit_type, org_unit_id)
+CREATE UNIQUE INDEX IF NOT EXISTS uq_role_assignments_active_unique ON core.role_assignments (user_id, role_type, org_unit_type, org_unit_id)
 WHERE
   status = 'active';
 
@@ -188,7 +284,7 @@ AS $$
 $$;
 
 -- core.staff_accounts
-CREATE TABLE core.staff_accounts (
+CREATE TABLE IF NOT EXISTS core.staff_accounts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   user_id uuid NOT NULL UNIQUE REFERENCES auth.users (id) ON DELETE CASCADE,
   status core.staff_account_status NOT NULL DEFAULT 'pending',
@@ -203,9 +299,9 @@ CREATE TABLE core.staff_accounts (
   )
 );
 
-CREATE INDEX idx_staff_accounts_user_id ON core.staff_accounts (user_id);
+CREATE INDEX IF NOT EXISTS idx_staff_accounts_user_id ON core.staff_accounts (user_id);
 
-CREATE INDEX idx_staff_accounts_status ON core.staff_accounts (status);
+CREATE INDEX IF NOT EXISTS idx_staff_accounts_status ON core.staff_accounts (status);
 
 -- core.enforce_staff_d18_webauthn
 -- chk_d18_requires_webauthn: an active staff account whose user holds a current
@@ -229,6 +325,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_staff_accounts_d18_webauthn ON core.staff_accounts;
 CREATE TRIGGER trg_staff_accounts_d18_webauthn
   BEFORE INSERT OR UPDATE ON core.staff_accounts
   FOR EACH ROW
@@ -275,13 +372,14 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_role_assignments_d18_webauthn ON core.role_assignments;
 CREATE TRIGGER trg_role_assignments_d18_webauthn
   BEFORE INSERT OR UPDATE ON core.role_assignments
   FOR EACH ROW
   EXECUTE FUNCTION core.enforce_role_d18_webauthn();
 
 -- core.panels
-CREATE TABLE core.panels (
+CREATE TABLE IF NOT EXISTS core.panels (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   panel_type core.panel_type NOT NULL,
   case_ref text NOT NULL,
@@ -293,14 +391,14 @@ CREATE TABLE core.panels (
   decided_by uuid REFERENCES auth.users (id)
 );
 
-CREATE UNIQUE INDEX uq_panels_case_ref ON core.panels (case_ref);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_panels_case_ref ON core.panels (case_ref);
 
-CREATE INDEX idx_panels_chair ON core.panels (chair_user_id);
+CREATE INDEX IF NOT EXISTS idx_panels_chair ON core.panels (chair_user_id);
 
-CREATE INDEX idx_panels_status ON core.panels (status);
+CREATE INDEX IF NOT EXISTS idx_panels_status ON core.panels (status);
 
 -- core.panel_members
-CREATE TABLE core.panel_members (
+CREATE TABLE IF NOT EXISTS core.panel_members (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   panel_id uuid NOT NULL REFERENCES core.panels (id) ON DELETE CASCADE,
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -310,12 +408,12 @@ CREATE TABLE core.panel_members (
   UNIQUE (panel_id, user_id)
 );
 
-CREATE INDEX idx_panel_members_panel ON core.panel_members (panel_id);
+CREATE INDEX IF NOT EXISTS idx_panel_members_panel ON core.panel_members (panel_id);
 
-CREATE INDEX idx_panel_members_user ON core.panel_members (user_id);
+CREATE INDEX IF NOT EXISTS idx_panel_members_user ON core.panel_members (user_id);
 
 -- core.recusal_facts
-CREATE TABLE core.recusal_facts (
+CREATE TABLE IF NOT EXISTS core.recusal_facts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   case_ref text NOT NULL,
@@ -342,12 +440,12 @@ CREATE TABLE core.recusal_facts (
   )
 );
 
-CREATE INDEX idx_recusal_facts_user_case ON core.recusal_facts (user_id, case_ref);
+CREATE INDEX IF NOT EXISTS idx_recusal_facts_user_case ON core.recusal_facts (user_id, case_ref);
 
-CREATE INDEX idx_recusal_facts_case ON core.recusal_facts (case_ref);
+CREATE INDEX IF NOT EXISTS idx_recusal_facts_case ON core.recusal_facts (case_ref);
 
 -- core.delegations
-CREATE TABLE core.delegations (
+CREATE TABLE IF NOT EXISTS core.delegations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   decision_type text NOT NULL,
   from_user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -362,14 +460,14 @@ CREATE TABLE core.delegations (
   CONSTRAINT chk_delegation_not_self CHECK (from_user_id != to_user_id)
 );
 
-CREATE INDEX idx_delegations_from_user ON core.delegations (from_user_id, status);
+CREATE INDEX IF NOT EXISTS idx_delegations_from_user ON core.delegations (from_user_id, status);
 
-CREATE INDEX idx_delegations_to_user ON core.delegations (to_user_id, status);
+CREATE INDEX IF NOT EXISTS idx_delegations_to_user ON core.delegations (to_user_id, status);
 
-CREATE INDEX idx_delegations_dates ON core.delegations (starts_at, ends_at);
+CREATE INDEX IF NOT EXISTS idx_delegations_dates ON core.delegations (starts_at, ends_at);
 
 -- core.factor_reset_requests
-CREATE TABLE core.factor_reset_requests (
+CREATE TABLE IF NOT EXISTS core.factor_reset_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   requested_by uuid NOT NULL REFERENCES auth.users (id),
@@ -387,12 +485,12 @@ CREATE TABLE core.factor_reset_requests (
   CONSTRAINT chk_requester_not_subject CHECK (requested_by != user_id)
 );
 
-CREATE INDEX idx_factor_reset_user ON core.factor_reset_requests (user_id, status);
+CREATE INDEX IF NOT EXISTS idx_factor_reset_user ON core.factor_reset_requests (user_id, status);
 
-CREATE INDEX idx_factor_reset_approvers ON core.factor_reset_requests (approver_1, approver_2, status);
+CREATE INDEX IF NOT EXISTS idx_factor_reset_approvers ON core.factor_reset_requests (approver_1, approver_2, status);
 
 -- core.audit_log
-CREATE TABLE core.audit_log (
+CREATE TABLE IF NOT EXISTS core.audit_log (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   occurred_at timestamptz NOT NULL DEFAULT now (),
   actor_user_id uuid NOT NULL REFERENCES auth.users (id),
@@ -409,16 +507,16 @@ CREATE TABLE core.audit_log (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_audit_log_actor ON core.audit_log (actor_user_id, occurred_at DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_log_actor ON core.audit_log (actor_user_id, occurred_at DESC);
 
-CREATE INDEX idx_audit_log_object ON core.audit_log (object_type, object_id, occurred_at DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_log_object ON core.audit_log (object_type, object_id, occurred_at DESC);
 
-CREATE INDEX idx_audit_log_acting_role ON core.audit_log (acting_role, occurred_at DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_log_acting_role ON core.audit_log (acting_role, occurred_at DESC);
 
-CREATE INDEX idx_audit_log_request ON core.audit_log (request_id);
+CREATE INDEX IF NOT EXISTS idx_audit_log_request ON core.audit_log (request_id);
 
 -- platform.settings
-CREATE TABLE platform.settings (
+CREATE TABLE IF NOT EXISTS platform.settings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   key text NOT NULL,
   VALUE jsonb NOT NULL,
@@ -431,12 +529,12 @@ CREATE TABLE platform.settings (
   UNIQUE (key, scope_type, scope_id, effective_from)
 );
 
-CREATE INDEX idx_settings_key_scope ON platform.settings (key, scope_type, scope_id);
+CREATE INDEX IF NOT EXISTS idx_settings_key_scope ON platform.settings (key, scope_type, scope_id);
 
-CREATE INDEX idx_settings_effective ON platform.settings (effective_from DESC);
+CREATE INDEX IF NOT EXISTS idx_settings_effective ON platform.settings (effective_from DESC);
 
 -- core.student_devices (CF4 session list)
-CREATE TABLE core.student_devices (
+CREATE TABLE IF NOT EXISTS core.student_devices (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   device_label text NOT NULL,
@@ -449,12 +547,12 @@ CREATE TABLE core.student_devices (
   UNIQUE (user_id, device_label)
 );
 
-CREATE INDEX idx_student_devices_user_active ON core.student_devices (user_id, ended_at)
+CREATE INDEX IF NOT EXISTS idx_student_devices_user_active ON core.student_devices (user_id, ended_at)
 WHERE
   ended_at IS NULL;
 
 -- core.security_events (CF4 review triggers)
-CREATE TABLE core.security_events (
+CREATE TABLE IF NOT EXISTS core.security_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   event_type core.security_event_type NOT NULL,
@@ -472,16 +570,16 @@ CREATE TABLE core.security_events (
   reviewed_at timestamptz
 );
 
-CREATE INDEX idx_security_events_user ON core.security_events (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_security_events_user ON core.security_events (user_id, created_at DESC);
 
-CREATE INDEX idx_security_events_type ON core.security_events (event_type, outcome);
+CREATE INDEX IF NOT EXISTS idx_security_events_type ON core.security_events (event_type, outcome);
 
-CREATE INDEX idx_security_events_unreviewed ON core.security_events (user_id)
+CREATE INDEX IF NOT EXISTS idx_security_events_unreviewed ON core.security_events (user_id)
 WHERE
   outcome IS NULL;
 
 -- core.stepup_challenges (Email step-up gate for students without authenticator)
-CREATE TABLE core.stepup_challenges (
+CREATE TABLE IF NOT EXISTS core.stepup_challenges (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   purpose core.stepup_purpose NOT NULL,
@@ -491,12 +589,12 @@ CREATE TABLE core.stepup_challenges (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_stepup_challenges_user_purpose ON core.stepup_challenges (user_id, purpose, expires_at)
+CREATE INDEX IF NOT EXISTS idx_stepup_challenges_user_purpose ON core.stepup_challenges (user_id, purpose, expires_at)
 WHERE
   consumed_at IS NULL;
 
 -- core.stepup_grants (Valid step-up grant for 30 minutes)
-CREATE TABLE core.stepup_grants (
+CREATE TABLE IF NOT EXISTS core.stepup_grants (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   purpose core.stepup_purpose NOT NULL,
@@ -506,12 +604,12 @@ CREATE TABLE core.stepup_grants (
   created_at timestamptz NOT NULL DEFAULT now ()
 );
 
-CREATE INDEX idx_stepup_grants_user_active ON core.stepup_grants (user_id, purpose, expires_at)
+CREATE INDEX IF NOT EXISTS idx_stepup_grants_user_active ON core.stepup_grants (user_id, purpose, expires_at)
 WHERE
   consumed_at IS NULL;
 
 -- core.approvals (Two-person approval for privileged actions when WebAuthn fallback is active)
-CREATE TABLE core.approvals (
+CREATE TABLE IF NOT EXISTS core.approvals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
   action text NOT NULL,
   requester_id uuid NOT NULL REFERENCES auth.users (id),
@@ -534,6 +632,6 @@ CREATE TABLE core.approvals (
   )
 );
 
-CREATE INDEX idx_approvals_requester ON core.approvals (requester_id, status);
+CREATE INDEX IF NOT EXISTS idx_approvals_requester ON core.approvals (requester_id, status);
 
-CREATE INDEX idx_approvals_approvers ON core.approvals (approver_1_id, approver_2_id, status);
+CREATE INDEX IF NOT EXISTS idx_approvals_approvers ON core.approvals (approver_1_id, approver_2_id, status);

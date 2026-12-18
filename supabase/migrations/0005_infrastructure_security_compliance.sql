@@ -12,22 +12,70 @@
 -- ============================================================
 -- ENUMS
 -- ============================================================
-CREATE TYPE platform.consent_channel AS ENUM ('portal', 'email', 'sms', 'paper', 'api');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE platform.consent_channel AS ENUM ('portal', 'email', 'sms', 'paper', 'api');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE platform.rights_request_type AS ENUM (
-  'access', 'rectification', 'erasure', 'portability',
-  'objection', 'restriction', 'withdrawal', 'complaint'
-);
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE platform.rights_request_type AS ENUM (
+        'access', 'rectification', 'erasure', 'portability',
+        'objection', 'restriction', 'withdrawal', 'complaint'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE platform.rights_case_status AS ENUM (
-  'open', 'identity_checked', 'in_progress', 'answered', 'closed', 'rejected'
-);
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE platform.rights_case_status AS ENUM (
+        'open', 'identity_checked', 'in_progress', 'answered', 'closed', 'rejected'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE platform.incident_severity AS ENUM ('P1', 'P2', 'P3', 'P4');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE platform.incident_severity AS ENUM ('P1', 'P2', 'P3', 'P4');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE platform.incident_status AS ENUM ('open', 'acknowledged', 'mitigated', 'resolved', 'closed');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE platform.incident_status AS ENUM ('open', 'acknowledged', 'mitigated', 'resolved', 'closed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE platform.breach_status AS ENUM ('open', 'contained', 'assessed', 'notified', 'closed');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE platform.breach_status AS ENUM ('open', 'contained', 'assessed', 'notified', 'closed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
 -- ============================================================
 -- SETTING HELPERS
@@ -74,7 +122,7 @@ $$;
 -- ============================================================
 -- LAUNCH GATES (Master §22)
 -- ============================================================
-CREATE TABLE platform.gates (
+CREATE TABLE IF NOT EXISTS platform.gates (
   gate text PRIMARY KEY CHECK (gate IN ('L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'W1', 'W2')),
   title text NOT NULL,
   owner text,
@@ -220,7 +268,7 @@ $$;
 -- ============================================================
 -- FEATURE FLAGS
 -- ============================================================
-CREATE TABLE platform.feature_flags (
+CREATE TABLE IF NOT EXISTS platform.feature_flags (
   key text NOT NULL,
   environment text NOT NULL CHECK (environment IN ('local', 'staging', 'production')),
   enabled boolean NOT NULL DEFAULT false,
@@ -260,7 +308,7 @@ $$;
 -- ============================================================
 -- CONSENT MODEL (D71, D84)
 -- ============================================================
-CREATE TABLE platform.consent_purposes (
+CREATE TABLE IF NOT EXISTS platform.consent_purposes (
   code text PRIMARY KEY,
   label text NOT NULL,
   wording_version text NOT NULL,
@@ -281,7 +329,7 @@ INSERT INTO platform.consent_purposes (code, label, wording_version, requires_ex
   ('sponsor_result_sharing', 'Sharing results with a sponsor', '2026-11-27', true, NULL)
 ON CONFLICT (code) DO NOTHING;
 
-CREATE TABLE platform.consents (
+CREATE TABLE IF NOT EXISTS platform.consents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   purpose_code text NOT NULL REFERENCES platform.consent_purposes (code),
@@ -294,7 +342,7 @@ CREATE TABLE platform.consents (
   UNIQUE (user_id, purpose_code, wording_version, granted_at)
 );
 
-CREATE INDEX idx_consents_user_purpose ON platform.consents (user_id, purpose_code, granted_at DESC);
+CREATE INDEX IF NOT EXISTS idx_consents_user_purpose ON platform.consents (user_id, purpose_code, granted_at DESC);
 
 CREATE OR REPLACE FUNCTION platform.record_consent(
   p_purpose_code text,
@@ -394,7 +442,7 @@ $$;
 -- ============================================================
 -- LEGAL PAGES AND ACCEPTANCE LOG (CF21)
 -- ============================================================
-CREATE TABLE platform.legal_documents (
+CREATE TABLE IF NOT EXISTS platform.legal_documents (
   code text NOT NULL,
   version text NOT NULL,
   title text NOT NULL,
@@ -416,7 +464,7 @@ INSERT INTO platform.legal_documents (code, version, title, url, effective_from,
   ('academy_regulations', '1.0', 'Academy Regulations', '/legal/regulations', '2026-11-27', true)
 ON CONFLICT (code, version) DO NOTHING;
 
-CREATE TABLE platform.legal_acceptances (
+CREATE TABLE IF NOT EXISTS platform.legal_acceptances (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   document_code text NOT NULL,
@@ -429,7 +477,7 @@ CREATE TABLE platform.legal_acceptances (
   FOREIGN KEY (document_code, version) REFERENCES platform.legal_documents (code, version)
 );
 
-CREATE INDEX idx_legal_acceptances_user ON platform.legal_acceptances (user_id, document_code);
+CREATE INDEX IF NOT EXISTS idx_legal_acceptances_user ON platform.legal_acceptances (user_id, document_code);
 
 CREATE OR REPLACE FUNCTION platform.current_legal_version(p_document_code text)
 RETURNS text
@@ -520,7 +568,7 @@ $$;
 -- ============================================================
 -- RIGHTS REQUESTS (D84)
 -- ============================================================
-CREATE TABLE platform.rights_cases (
+CREATE TABLE IF NOT EXISTS platform.rights_cases (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   request_type platform.rights_request_type NOT NULL,
@@ -536,8 +584,8 @@ CREATE TABLE platform.rights_cases (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_rights_cases_user ON platform.rights_cases (user_id, opened_at DESC);
-CREATE INDEX idx_rights_cases_open ON platform.rights_cases (due_at) WHERE closed_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_rights_cases_user ON platform.rights_cases (user_id, opened_at DESC);
+CREATE INDEX IF NOT EXISTS idx_rights_cases_open ON platform.rights_cases (due_at) WHERE closed_at IS NULL;
 
 CREATE OR REPLACE FUNCTION platform.open_rights_case(
   p_request_type platform.rights_request_type,
@@ -603,7 +651,7 @@ $$;
 -- ============================================================
 -- BREACH LOG (D84)
 -- ============================================================
-CREATE TABLE platform.breaches (
+CREATE TABLE IF NOT EXISTS platform.breaches (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   detected_at timestamptz NOT NULL DEFAULT now(),
   awareness_at timestamptz NOT NULL DEFAULT now(),
@@ -687,7 +735,7 @@ $$;
 -- ============================================================
 -- REGISTERS, RETENTION AND DELETION
 -- ============================================================
-CREATE TABLE platform.processing_register (
+CREATE TABLE IF NOT EXISTS platform.processing_register (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   activity text NOT NULL,
   purpose text NOT NULL,
@@ -700,7 +748,7 @@ CREATE TABLE platform.processing_register (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE platform.transfer_register (
+CREATE TABLE IF NOT EXISTS platform.transfer_register (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   processor text NOT NULL,
   country text NOT NULL,
@@ -730,7 +778,7 @@ INSERT INTO platform.transfer_register (processor, country, transfer_route, safe
   ('Paystack', 'Nigeria', 'Local processor', 'DPA and PCI DSS', '2027-11-27')
 ON CONFLICT DO NOTHING;
 
-CREATE TABLE platform.retention_schedule (
+CREATE TABLE IF NOT EXISTS platform.retention_schedule (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   table_schema text NOT NULL,
   table_name text NOT NULL,
@@ -753,7 +801,7 @@ INSERT INTO platform.retention_schedule (table_schema, table_name, date_column, 
   ('platform', 'api_call_audit', 'called_at', 365, '2027-11-27')
 ON CONFLICT (table_schema, table_name) DO NOTHING;
 
-CREATE TABLE platform.deletion_log (
+CREATE TABLE IF NOT EXISTS platform.deletion_log (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   table_schema text NOT NULL,
   table_name text NOT NULL,
@@ -815,7 +863,7 @@ $$;
 -- ============================================================
 -- EXPORT REGISTRY AND STUDENT EXPORT (D84, CF15)
 -- ============================================================
-CREATE TABLE platform.export_registry (
+CREATE TABLE IF NOT EXISTS platform.export_registry (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   table_schema text NOT NULL,
   table_name text NOT NULL,
@@ -902,7 +950,7 @@ AS $$
   GROUP BY c.table_schema, c.table_name;
 $$;
 
-CREATE TABLE platform.data_subject_exports (
+CREATE TABLE IF NOT EXISTS platform.data_subject_exports (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   requested_at timestamptz NOT NULL DEFAULT now(),
@@ -987,7 +1035,7 @@ $$;
 -- ============================================================
 -- SCOPED API KEYS (CF15)
 -- ============================================================
-CREATE TABLE platform.api_keys (
+CREATE TABLE IF NOT EXISTS platform.api_keys (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   prefix text NOT NULL UNIQUE,
   key_hash text NOT NULL,
@@ -1000,7 +1048,7 @@ CREATE TABLE platform.api_keys (
   revoked_at timestamptz
 );
 
-CREATE TABLE platform.api_call_audit (
+CREATE TABLE IF NOT EXISTS platform.api_call_audit (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   api_key_id uuid REFERENCES platform.api_keys (id),
   called_at timestamptz NOT NULL DEFAULT now(),
@@ -1109,7 +1157,7 @@ $$;
 -- ============================================================
 -- INCIDENTS, RESILIENCE DRILLS, COST AND DRIFT
 -- ============================================================
-CREATE TABLE platform.incidents (
+CREATE TABLE IF NOT EXISTS platform.incidents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   severity platform.incident_severity NOT NULL,
   status platform.incident_status NOT NULL DEFAULT 'open',
@@ -1188,7 +1236,7 @@ BEGIN
 END;
 $$;
 
-CREATE TABLE platform.restore_drills (
+CREATE TABLE IF NOT EXISTS platform.restore_drills (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   drilled_at timestamptz NOT NULL DEFAULT now(),
   restore_hours numeric NOT NULL,
@@ -1226,7 +1274,7 @@ BEGIN
 END;
 $$;
 
-CREATE TABLE platform.load_tests (
+CREATE TABLE IF NOT EXISTS platform.load_tests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   tested_at timestamptz NOT NULL DEFAULT now(),
   simulated_sessions int NOT NULL,
@@ -1265,7 +1313,7 @@ BEGIN
 END;
 $$;
 
-CREATE TABLE platform.pen_tests (
+CREATE TABLE IF NOT EXISTS platform.pen_tests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   tested_at timestamptz NOT NULL DEFAULT now(),
   firm text,
@@ -1309,7 +1357,7 @@ BEGIN
 END;
 $$;
 
-CREATE TABLE platform.cost_reports (
+CREATE TABLE IF NOT EXISTS platform.cost_reports (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   period_start date NOT NULL,
   period_end date NOT NULL,
@@ -1321,7 +1369,7 @@ CREATE TABLE platform.cost_reports (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE platform.spend_alerts (
+CREATE TABLE IF NOT EXISTS platform.spend_alerts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   provider text NOT NULL,
   threshold numeric NOT NULL,
@@ -1340,7 +1388,7 @@ INSERT INTO platform.spend_alerts (provider, threshold) VALUES
   ('paystack', 0)
 ON CONFLICT DO NOTHING;
 
-CREATE TABLE platform.alert_rules (
+CREATE TABLE IF NOT EXISTS platform.alert_rules (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL UNIQUE,
   metric text NOT NULL,
@@ -1368,7 +1416,7 @@ INSERT INTO platform.alert_rules (name, metric, threshold, severity) VALUES
   ('gateway_reconciliation', 'gateway_reconciliation_mismatch', 1, 'P2')
 ON CONFLICT (name) DO NOTHING;
 
-CREATE TABLE platform.drift_findings (
+CREATE TABLE IF NOT EXISTS platform.drift_findings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   detected_at timestamptz NOT NULL DEFAULT now(),
   object_type text NOT NULL,
@@ -1379,7 +1427,7 @@ CREATE TABLE platform.drift_findings (
   resolved_at timestamptz
 );
 
-CREATE TABLE platform.release_freeze_windows (
+CREATE TABLE IF NOT EXISTS platform.release_freeze_windows (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   starts_at timestamptz NOT NULL,
   ends_at timestamptz NOT NULL,
@@ -1418,7 +1466,7 @@ BEGIN
 END;
 $$;
 
-CREATE TABLE platform.dpia_records (
+CREATE TABLE IF NOT EXISTS platform.dpia_records (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   subject text NOT NULL UNIQUE,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'in_review', 'signed', 'rejected')),
@@ -1435,7 +1483,7 @@ INSERT INTO platform.dpia_records (subject, status, review_date) VALUES
   ('accommodation_and_scholarship', 'draft', '2027-11-27')
 ON CONFLICT (subject) DO NOTHING;
 
-CREATE TABLE platform.agreement_templates (
+CREATE TABLE IF NOT EXISTS platform.agreement_templates (
   code text NOT NULL,
   version text NOT NULL,
   title text NOT NULL,
@@ -1451,7 +1499,7 @@ INSERT INTO platform.agreement_templates (code, version, title, body_ref) VALUES
   ('associate_moderator', '1.0', 'Associate Moderator Agreement', '/legal/associate-moderator-agreement')
 ON CONFLICT (code, version) DO NOTHING;
 
-CREATE TABLE platform.agreement_acceptances (
+CREATE TABLE IF NOT EXISTS platform.agreement_acceptances (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   template_code text NOT NULL,
@@ -1491,7 +1539,7 @@ $$;
 -- ============================================================
 -- ENVIRONMENT SEPARATION, BACKUPS, WINDOW GATE, CAPTURE CONSENT, COST
 -- ============================================================
-CREATE TABLE platform.environments (
+CREATE TABLE IF NOT EXISTS platform.environments (
   environment text PRIMARY KEY CHECK (environment IN ('local', 'staging', 'production')),
   project_ref text,
   region text NOT NULL DEFAULT 'eu-central-1',
@@ -1546,7 +1594,7 @@ BEGIN
 END;
 $$;
 
-CREATE TABLE platform.backup_runs (
+CREATE TABLE IF NOT EXISTS platform.backup_runs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   ran_at timestamptz NOT NULL DEFAULT now(),
   kind text NOT NULL CHECK (kind IN ('nightly_dump', 'bucket_sync', 'pitr_verify')),
@@ -1638,7 +1686,7 @@ BEGIN
 END;
 $$;
 
-CREATE TABLE platform.spend_alert_events (
+CREATE TABLE IF NOT EXISTS platform.spend_alert_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   provider text NOT NULL,
   amount numeric NOT NULL,
@@ -1750,137 +1798,173 @@ ALTER TABLE platform.backup_runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE platform.spend_alert_events ENABLE ROW LEVEL SECURITY;
 
 -- Public reference data
+DROP POLICY IF EXISTS gates_read ON platform.gates;
 CREATE POLICY gates_read ON platform.gates
   FOR SELECT TO authenticated USING (true);
 
+DROP POLICY IF EXISTS feature_flags_read ON platform.feature_flags;
 CREATE POLICY feature_flags_read ON platform.feature_flags
   FOR SELECT TO authenticated USING (true);
 
+DROP POLICY IF EXISTS consent_purposes_read ON platform.consent_purposes;
 CREATE POLICY consent_purposes_read ON platform.consent_purposes
   FOR SELECT TO anon, authenticated USING (true);
 
+DROP POLICY IF EXISTS legal_documents_read ON platform.legal_documents;
 CREATE POLICY legal_documents_read ON platform.legal_documents
   FOR SELECT TO anon, authenticated USING (true);
 
+DROP POLICY IF EXISTS freeze_windows_read ON platform.release_freeze_windows;
 CREATE POLICY freeze_windows_read ON platform.release_freeze_windows
   FOR SELECT TO authenticated USING (true);
 
 -- Student-owned records
+DROP POLICY IF EXISTS consents_self ON platform.consents;
 CREATE POLICY consents_self ON platform.consents
   FOR SELECT TO authenticated USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS legal_acceptances_self ON platform.legal_acceptances;
 CREATE POLICY legal_acceptances_self ON platform.legal_acceptances
   FOR SELECT TO authenticated USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS rights_cases_self ON platform.rights_cases;
 CREATE POLICY rights_cases_self ON platform.rights_cases
   FOR SELECT TO authenticated USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS exports_self ON platform.data_subject_exports;
 CREATE POLICY exports_self ON platform.data_subject_exports
   FOR SELECT TO authenticated USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS agreement_acceptances_self ON platform.agreement_acceptances;
 CREATE POLICY agreement_acceptances_self ON platform.agreement_acceptances
   FOR SELECT TO authenticated USING (user_id = auth.uid());
 
 -- Staff access
+DROP POLICY IF EXISTS consents_staff_read ON platform.consents;
 CREATE POLICY consents_staff_read ON platform.consents
   FOR SELECT TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS legal_acceptances_staff_read ON platform.legal_acceptances;
 CREATE POLICY legal_acceptances_staff_read ON platform.legal_acceptances
   FOR SELECT TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS rights_cases_staff_read ON platform.rights_cases;
 CREATE POLICY rights_cases_staff_read ON platform.rights_cases
   FOR SELECT TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS breaches_staff_read ON platform.breaches;
 CREATE POLICY breaches_staff_read ON platform.breaches
   FOR SELECT TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS processing_register_read ON platform.processing_register;
 CREATE POLICY processing_register_read ON platform.processing_register
   FOR SELECT TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS transfer_register_read ON platform.transfer_register;
 CREATE POLICY transfer_register_read ON platform.transfer_register
   FOR SELECT TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS retention_schedule_read ON platform.retention_schedule;
 CREATE POLICY retention_schedule_read ON platform.retention_schedule
   FOR SELECT TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS deletion_log_read ON platform.deletion_log;
 CREATE POLICY deletion_log_read ON platform.deletion_log
   FOR SELECT TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS export_registry_read ON platform.export_registry;
 CREATE POLICY export_registry_read ON platform.export_registry
   FOR SELECT TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS exports_staff_read ON platform.data_subject_exports;
 CREATE POLICY exports_staff_read ON platform.data_subject_exports
   FOR SELECT TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS api_keys_admin ON platform.api_keys;
 CREATE POLICY api_keys_admin ON platform.api_keys
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS api_call_audit_read ON platform.api_call_audit;
 CREATE POLICY api_call_audit_read ON platform.api_call_audit
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('DataProtectionOfficer'));
 
+DROP POLICY IF EXISTS incidents_read ON platform.incidents;
 CREATE POLICY incidents_read ON platform.incidents
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector') OR core.has_role('DataProtectionOfficer'));
 
+DROP POLICY IF EXISTS drills_read ON platform.restore_drills;
 CREATE POLICY drills_read ON platform.restore_drills
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS load_tests_read ON platform.load_tests;
 CREATE POLICY load_tests_read ON platform.load_tests
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS pen_tests_read ON platform.pen_tests;
 CREATE POLICY pen_tests_read ON platform.pen_tests
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS cost_reports_read ON platform.cost_reports;
 CREATE POLICY cost_reports_read ON platform.cost_reports
   FOR SELECT TO authenticated
   USING (core.has_role('FinanceOfficer') OR core.has_role('SystemAdmin') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS spend_alerts_read ON platform.spend_alerts;
 CREATE POLICY spend_alerts_read ON platform.spend_alerts
   FOR SELECT TO authenticated
   USING (core.has_role('FinanceOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS alert_rules_read ON platform.alert_rules;
 CREATE POLICY alert_rules_read ON platform.alert_rules
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS drift_findings_read ON platform.drift_findings;
 CREATE POLICY drift_findings_read ON platform.drift_findings
   FOR SELECT TO authenticated USING (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS dpia_read ON platform.dpia_records;
 CREATE POLICY dpia_read ON platform.dpia_records
   FOR SELECT TO authenticated
   USING (core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS agreement_templates_read ON platform.agreement_templates;
 CREATE POLICY agreement_templates_read ON platform.agreement_templates
   FOR SELECT TO authenticated USING (true);
 
+DROP POLICY IF EXISTS agreement_acceptances_staff_read ON platform.agreement_acceptances;
 CREATE POLICY agreement_acceptances_staff_read ON platform.agreement_acceptances
   FOR SELECT TO authenticated
   USING (core.has_role('FinanceOfficer') OR core.has_role('DataProtectionOfficer') OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS environments_read ON platform.environments;
 CREATE POLICY environments_read ON platform.environments
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector') OR core.has_role('DataProtectionOfficer'));
 
+DROP POLICY IF EXISTS backup_runs_read ON platform.backup_runs;
 CREATE POLICY backup_runs_read ON platform.backup_runs
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS spend_alert_events_read ON platform.spend_alert_events;
 CREATE POLICY spend_alert_events_read ON platform.spend_alert_events
   FOR SELECT TO authenticated
   USING (core.has_role('FinanceOfficer') OR core.has_role('SystemAdmin'));

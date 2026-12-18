@@ -13,11 +13,11 @@ const required = [
   /CREATE OR REPLACE FUNCTION credentials\.required_signers/,
   /CREATE OR REPLACE FUNCTION credentials\.assert_no_degree/,
   /CREATE OR REPLACE FUNCTION credentials\.record_asset/,
-  /CREATE TABLE credentials\.stamp_codes/,
-  /CREATE TABLE credentials\.document_marks/,
-  /CREATE TABLE credentials\.vault_assets/,
-  /CREATE TABLE credentials\.portfolio_items/,
-  /CREATE TABLE credentials\.badges/,
+  /CREATE TABLE (?:IF NOT EXISTS )?credentials\.stamp_codes/,
+  /CREATE TABLE (?:IF NOT EXISTS )?credentials\.document_marks/,
+  /CREATE TABLE (?:IF NOT EXISTS )?credentials\.vault_assets/,
+  /CREATE TABLE (?:IF NOT EXISTS )?credentials\.portfolio_items/,
+  /CREATE TABLE (?:IF NOT EXISTS )?credentials\.badges/,
 ];
 const missing = required.filter((re) => !re.test(migration));
 

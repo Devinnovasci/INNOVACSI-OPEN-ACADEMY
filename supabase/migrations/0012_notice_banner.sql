@@ -16,24 +16,72 @@ GRANT USAGE ON SCHEMA notice TO anon, authenticated, service_role;
 -- ============================================================
 -- ENUMS
 -- ============================================================
-CREATE TYPE notice.kind AS ENUM ('planned_maintenance', 'disruption', 'service_change');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE notice.kind AS ENUM ('planned_maintenance', 'disruption', 'service_change');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE notice.status AS ENUM (
-  'draft', 'pending_approval', 'scheduled', 'active', 'resolved', 'expired', 'cancelled'
-);
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE notice.status AS ENUM (
+        'draft', 'pending_approval', 'scheduled', 'active', 'resolved', 'expired', 'cancelled'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE notice.impact AS ENUM ('full_outage', 'degraded', 'read_only');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE notice.impact AS ENUM ('full_outage', 'degraded', 'read_only');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE notice.rule_action AS ENUM ('block', 'require_approval');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE notice.rule_action AS ENUM ('block', 'require_approval');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE notice.portal AS ENUM ('www', 'apply', 'learn', 'staff', 'verify', 'alumni', 'signin');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE notice.portal AS ENUM ('www', 'apply', 'learn', 'staff', 'verify', 'alumni', 'signin');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE notice.job_status AS ENUM ('pending', 'ran', 'rerun', 'visible_in_monitor', 'missed');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE notice.job_status AS ENUM ('pending', 'ran', 'rerun', 'visible_in_monitor', 'missed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
 -- ============================================================
 -- RELEASE RECORD (referenced by a maintenance window; NF1.1)
 -- ============================================================
-CREATE TABLE platform.releases (
+CREATE TABLE IF NOT EXISTS platform.releases (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   version text NOT NULL UNIQUE,
   environment text NOT NULL DEFAULT 'production'
@@ -53,7 +101,7 @@ ALTER TABLE platform.releases ENABLE ROW LEVEL SECURITY;
 -- ============================================================
 -- SERVICE COMPONENTS (NF3.1, NF3.5)
 -- ============================================================
-CREATE TABLE notice.components (
+CREATE TABLE IF NOT EXISTS notice.components (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   code text NOT NULL UNIQUE CHECK (code ~ '^[a-z][a-z0-9_]{1,40}$'),
   name text NOT NULL,
@@ -106,6 +154,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_notice_component_allowed ON notice.components;
 CREATE TRIGGER trg_notice_component_allowed
   BEFORE INSERT OR UPDATE ON notice.components
   FOR EACH ROW
@@ -114,7 +163,7 @@ CREATE TRIGGER trg_notice_component_allowed
 -- ============================================================
 -- PROTECTED PERIOD RULES (NB5, NF4.8 - one source for the guard and the freeze)
 -- ============================================================
-CREATE TABLE notice.protected_period_rules (
+CREATE TABLE IF NOT EXISTS notice.protected_period_rules (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL UNIQUE,
   source text NOT NULL,
@@ -133,7 +182,7 @@ ALTER TABLE notice.protected_period_rules ENABLE ROW LEVEL SECURITY;
 -- ============================================================
 -- MAINTENANCE WINDOWS (NF1.1)
 -- ============================================================
-CREATE TABLE notice.windows (
+CREATE TABLE IF NOT EXISTS notice.windows (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   starts_at timestamptz NOT NULL,
   ends_at timestamptz NOT NULL,
@@ -148,12 +197,12 @@ CREATE TABLE notice.windows (
   CONSTRAINT chk_window_minutes CHECK (ends_at - starts_at >= interval '5 minutes')
 );
 
-CREATE INDEX idx_notice_windows_dates ON notice.windows (starts_at, ends_at);
-CREATE INDEX idx_notice_windows_status ON notice.windows (status, starts_at);
+CREATE INDEX IF NOT EXISTS idx_notice_windows_dates ON notice.windows (starts_at, ends_at);
+CREATE INDEX IF NOT EXISTS idx_notice_windows_status ON notice.windows (status, starts_at);
 
 ALTER TABLE notice.windows ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE notice.window_components (
+CREATE TABLE IF NOT EXISTS notice.window_components (
   window_id uuid NOT NULL REFERENCES notice.windows (id) ON DELETE CASCADE,
   component_code text NOT NULL REFERENCES notice.components (code),
   PRIMARY KEY (window_id, component_code)
@@ -164,7 +213,7 @@ ALTER TABLE notice.window_components ENABLE ROW LEVEL SECURITY;
 -- ============================================================
 -- NOTICES (PlatformNotice) AND THEIR PARTS
 -- ============================================================
-CREATE TABLE notice.notices (
+CREATE TABLE IF NOT EXISTS notice.notices (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   kind notice.kind NOT NULL,
   status notice.status NOT NULL DEFAULT 'draft',
@@ -206,13 +255,13 @@ CREATE TABLE notice.notices (
   CONSTRAINT chk_notice_external_note CHECK (external_service_note IS NULL OR char_length(external_service_note) <= 240)
 );
 
-CREATE INDEX idx_notice_notices_status_dates ON notice.notices (status, starts_at);
-CREATE INDEX idx_notice_notices_kind_status ON notice.notices (kind, status);
-CREATE INDEX idx_notice_notices_window ON notice.notices (window_id);
+CREATE INDEX IF NOT EXISTS idx_notice_notices_status_dates ON notice.notices (status, starts_at);
+CREATE INDEX IF NOT EXISTS idx_notice_notices_kind_status ON notice.notices (kind, status);
+CREATE INDEX IF NOT EXISTS idx_notice_notices_window ON notice.notices (window_id);
 
 ALTER TABLE notice.notices ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE notice.audiences (
+CREATE TABLE IF NOT EXISTS notice.audiences (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   notice_id uuid NOT NULL REFERENCES notice.notices (id) ON DELETE CASCADE,
   portal notice.portal,
@@ -223,11 +272,11 @@ CREATE TABLE notice.audiences (
   UNIQUE (notice_id, portal, role_type, scope_type, scope_id)
 );
 
-CREATE INDEX idx_notice_audiences_notice ON notice.audiences (notice_id);
+CREATE INDEX IF NOT EXISTS idx_notice_audiences_notice ON notice.audiences (notice_id);
 
 ALTER TABLE notice.audiences ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE notice.notice_components (
+CREATE TABLE IF NOT EXISTS notice.notice_components (
   notice_id uuid NOT NULL REFERENCES notice.notices (id) ON DELETE CASCADE,
   component_code text NOT NULL REFERENCES notice.components (code),
   PRIMARY KEY (notice_id, component_code)
@@ -236,7 +285,7 @@ CREATE TABLE notice.notice_components (
 ALTER TABLE notice.notice_components ENABLE ROW LEVEL SECURITY;
 
 -- Students booked in assessment slots (NF2.6, NF3.6)
-CREATE TABLE notice.notice_slots (
+CREATE TABLE IF NOT EXISTS notice.notice_slots (
   notice_id uuid NOT NULL REFERENCES notice.notices (id) ON DELETE CASCADE,
   slot_id uuid NOT NULL REFERENCES assessment.assessment_slots (id) ON DELETE CASCADE,
   PRIMARY KEY (notice_id, slot_id)
@@ -244,7 +293,7 @@ CREATE TABLE notice.notice_slots (
 
 ALTER TABLE notice.notice_slots ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE notice.updates (
+CREATE TABLE IF NOT EXISTS notice.updates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   notice_id uuid NOT NULL REFERENCES notice.notices (id) ON DELETE CASCADE,
   at timestamptz NOT NULL DEFAULT now(),
@@ -256,11 +305,11 @@ CREATE TABLE notice.updates (
   CONSTRAINT chk_update_text_plain CHECK (text !~ '[<>]')
 );
 
-CREATE INDEX idx_notice_updates_notice ON notice.updates (notice_id, at DESC);
+CREATE INDEX IF NOT EXISTS idx_notice_updates_notice ON notice.updates (notice_id, at DESC);
 
 ALTER TABLE notice.updates ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE notice.overrides (
+CREATE TABLE IF NOT EXISTS notice.overrides (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   window_id uuid NOT NULL REFERENCES notice.windows (id) ON DELETE CASCADE,
   rule_id uuid NOT NULL REFERENCES notice.protected_period_rules (id) ON DELETE CASCADE,
@@ -272,7 +321,7 @@ CREATE TABLE notice.overrides (
 
 ALTER TABLE notice.overrides ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE notice.dismissals (
+CREATE TABLE IF NOT EXISTS notice.dismissals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   notice_id uuid NOT NULL REFERENCES notice.notices (id) ON DELETE CASCADE,
@@ -281,11 +330,11 @@ CREATE TABLE notice.dismissals (
   UNIQUE (user_id, notice_id, revision)
 );
 
-CREATE INDEX idx_notice_dismissals_user ON notice.dismissals (user_id, notice_id);
+CREATE INDEX IF NOT EXISTS idx_notice_dismissals_user ON notice.dismissals (user_id, notice_id);
 
 ALTER TABLE notice.dismissals ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE notice.templates (
+CREATE TABLE IF NOT EXISTS notice.templates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   code text NOT NULL UNIQUE,
   kind notice.kind NOT NULL,
@@ -304,7 +353,7 @@ ALTER TABLE notice.templates ENABLE ROW LEVEL SECURITY;
 -- ============================================================
 -- SCHEDULED JOBS AND DEADLINE IMPACT (NF1.8, NF4.4, NF4.7)
 -- ============================================================
-CREATE TABLE notice.scheduled_jobs (
+CREATE TABLE IF NOT EXISTS notice.scheduled_jobs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   code text NOT NULL UNIQUE,
   name text NOT NULL,
@@ -317,7 +366,7 @@ CREATE TABLE notice.scheduled_jobs (
 
 ALTER TABLE notice.scheduled_jobs ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE notice.window_jobs (
+CREATE TABLE IF NOT EXISTS notice.window_jobs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   window_id uuid NOT NULL REFERENCES notice.windows (id) ON DELETE CASCADE,
   job_code text NOT NULL REFERENCES notice.scheduled_jobs (code),
@@ -329,7 +378,7 @@ CREATE TABLE notice.window_jobs (
 
 ALTER TABLE notice.window_jobs ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE notice.deadline_impacts (
+CREATE TABLE IF NOT EXISTS notice.deadline_impacts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   notice_id uuid REFERENCES notice.notices (id) ON DELETE CASCADE,
   window_id uuid REFERENCES notice.windows (id) ON DELETE CASCADE,
@@ -347,7 +396,7 @@ ALTER TABLE notice.deadline_impacts ENABLE ROW LEVEL SECURITY;
 -- ============================================================
 -- FEED SNAPSHOT (NF6.1, NF6.7)
 -- ============================================================
-CREATE TABLE notice.snapshots (
+CREATE TABLE IF NOT EXISTS notice.snapshots (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   version int NOT NULL UNIQUE CHECK (version > 0),
   generated_at timestamptz NOT NULL DEFAULT now(),
@@ -1010,12 +1059,12 @@ $$;
 -- NOTICE API: DRAFT, APPROVE, PUBLISH, UPDATE, RESOLVE, DISMISS
 -- ============================================================
 ALTER TABLE notice.notices
-  ADD COLUMN incident_id uuid REFERENCES assessment.incidents (id) ON DELETE SET NULL,
-  ADD COLUMN resit_url text,
-  ADD COLUMN approval_id uuid REFERENCES core.approvals (id),
-  ADD COLUMN breach_approved_by uuid REFERENCES auth.users (id),
-  ADD COLUMN breach_approved_at timestamptz,
-  ADD COLUMN phase_marker text;
+  ADD COLUMN IF NOT EXISTS incident_id uuid REFERENCES assessment.incidents (id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS resit_url text,
+  ADD COLUMN IF NOT EXISTS approval_id uuid REFERENCES core.approvals (id),
+  ADD COLUMN IF NOT EXISTS breach_approved_by uuid REFERENCES auth.users (id),
+  ADD COLUMN IF NOT EXISTS breach_approved_at timestamptz,
+  ADD COLUMN IF NOT EXISTS phase_marker text;
 
 CREATE OR REPLACE FUNCTION notice.fail(p_code text, p_detail text DEFAULT NULL)
 RETURNS void
@@ -2674,39 +2723,47 @@ $$;
 -- ============================================================
 -- RLS (staff read by role, System Admin writes, self dismissals)
 -- ============================================================
+DROP POLICY IF EXISTS releases_staff_read ON platform.releases;
 CREATE POLICY releases_staff_read ON platform.releases
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('SuperAdmin')
          OR core.has_role('AcademicDirector') OR core.has_role('DataProtectionOfficer'));
 
+DROP POLICY IF EXISTS releases_admin_write ON platform.releases;
 CREATE POLICY releases_admin_write ON platform.releases
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('SuperAdmin'))
   WITH CHECK (core.has_role('SystemAdmin') OR core.has_role('SuperAdmin'));
 
+DROP POLICY IF EXISTS components_public_read ON notice.components;
 CREATE POLICY components_public_read ON notice.components
   FOR SELECT TO anon USING (status = 'active');
 
+DROP POLICY IF EXISTS components_read ON notice.components;
 CREATE POLICY components_read ON notice.components
   FOR SELECT TO authenticated
   USING (status = 'active' OR core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS components_admin_write ON notice.components;
 CREATE POLICY components_admin_write ON notice.components
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS rules_staff_read ON notice.protected_period_rules;
 CREATE POLICY rules_staff_read ON notice.protected_period_rules
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector')
          OR core.has_role('Registrar') OR core.has_role('FinanceOfficer')
          OR core.has_role('AdmissionOfficer'));
 
+DROP POLICY IF EXISTS rules_admin_write ON notice.protected_period_rules;
 CREATE POLICY rules_admin_write ON notice.protected_period_rules
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS windows_staff_read ON notice.windows;
 CREATE POLICY windows_staff_read ON notice.windows
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector')
@@ -2714,22 +2771,26 @@ CREATE POLICY windows_staff_read ON notice.windows
          OR core.has_role('AdmissionOfficer') OR core.has_role('ExaminationOfficer')
          OR core.has_role('DataProtectionOfficer'));
 
+DROP POLICY IF EXISTS windows_admin_write ON notice.windows;
 CREATE POLICY windows_admin_write ON notice.windows
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS window_components_staff_read ON notice.window_components;
 CREATE POLICY window_components_staff_read ON notice.window_components
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector')
          OR core.has_role('Registrar') OR core.has_role('FinanceOfficer')
          OR core.has_role('AdmissionOfficer'));
 
+DROP POLICY IF EXISTS window_components_admin_write ON notice.window_components;
 CREATE POLICY window_components_admin_write ON notice.window_components
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS notices_staff_read ON notice.notices;
 CREATE POLICY notices_staff_read ON notice.notices
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector')
@@ -2738,11 +2799,13 @@ CREATE POLICY notices_staff_read ON notice.notices
          OR core.has_role('AlumniCommsOfficer') OR core.has_role('Support')
          OR core.has_role('DataProtectionOfficer'));
 
+DROP POLICY IF EXISTS notices_admin_write ON notice.notices;
 CREATE POLICY notices_admin_write ON notice.notices
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS audiences_staff_read ON notice.audiences;
 CREATE POLICY audiences_staff_read ON notice.audiences
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector')
@@ -2750,32 +2813,38 @@ CREATE POLICY audiences_staff_read ON notice.audiences
          OR core.has_role('AdmissionOfficer') OR core.has_role('ExaminationOfficer')
          OR core.has_role('AlumniCommsOfficer'));
 
+DROP POLICY IF EXISTS audiences_admin_write ON notice.audiences;
 CREATE POLICY audiences_admin_write ON notice.audiences
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS notice_components_staff_read ON notice.notice_components;
 CREATE POLICY notice_components_staff_read ON notice.notice_components
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector')
          OR core.has_role('Registrar') OR core.has_role('FinanceOfficer')
          OR core.has_role('AdmissionOfficer') OR core.has_role('ExaminationOfficer'));
 
+DROP POLICY IF EXISTS notice_components_admin_write ON notice.notice_components;
 CREATE POLICY notice_components_admin_write ON notice.notice_components
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS notice_slots_staff_read ON notice.notice_slots;
 CREATE POLICY notice_slots_staff_read ON notice.notice_slots
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector')
          OR core.has_role('ExaminationOfficer'));
 
+DROP POLICY IF EXISTS notice_slots_admin_write ON notice.notice_slots;
 CREATE POLICY notice_slots_admin_write ON notice.notice_slots
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS updates_staff_read ON notice.updates;
 CREATE POLICY updates_staff_read ON notice.updates
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector')
@@ -2783,71 +2852,85 @@ CREATE POLICY updates_staff_read ON notice.updates
          OR core.has_role('AdmissionOfficer') OR core.has_role('ExaminationOfficer')
          OR core.has_role('AlumniCommsOfficer'));
 
+DROP POLICY IF EXISTS updates_admin_write ON notice.updates;
 CREATE POLICY updates_admin_write ON notice.updates
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS overrides_staff_read ON notice.overrides;
 CREATE POLICY overrides_staff_read ON notice.overrides
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector')
          OR core.has_role('Registrar') OR core.has_role('FinanceOfficer')
          OR core.has_role('AdmissionOfficer'));
 
+DROP POLICY IF EXISTS overrides_admin_write ON notice.overrides;
 CREATE POLICY overrides_admin_write ON notice.overrides
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS dismissals_self ON notice.dismissals;
 CREATE POLICY dismissals_self ON notice.dismissals
   FOR ALL TO authenticated
   USING (user_id = auth.uid())
   WITH CHECK (user_id = auth.uid());
 
+DROP POLICY IF EXISTS dismissals_admin_read ON notice.dismissals;
 CREATE POLICY dismissals_admin_read ON notice.dismissals
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS templates_staff_read ON notice.templates;
 CREATE POLICY templates_staff_read ON notice.templates
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector')
          OR core.has_role('AlumniCommsOfficer'));
 
+DROP POLICY IF EXISTS templates_comms_write ON notice.templates;
 CREATE POLICY templates_comms_write ON notice.templates
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AlumniCommsOfficer'))
   WITH CHECK (core.has_role('SystemAdmin') OR core.has_role('AlumniCommsOfficer'));
 
+DROP POLICY IF EXISTS jobs_staff_read ON notice.scheduled_jobs;
 CREATE POLICY jobs_staff_read ON notice.scheduled_jobs
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS jobs_admin_write ON notice.scheduled_jobs;
 CREATE POLICY jobs_admin_write ON notice.scheduled_jobs
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS window_jobs_staff_read ON notice.window_jobs;
 CREATE POLICY window_jobs_staff_read ON notice.window_jobs
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector')
          OR core.has_role('Registrar') OR core.has_role('FinanceOfficer'));
 
+DROP POLICY IF EXISTS window_jobs_admin_write ON notice.window_jobs;
 CREATE POLICY window_jobs_admin_write ON notice.window_jobs
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS deadline_impacts_staff_read ON notice.deadline_impacts;
 CREATE POLICY deadline_impacts_staff_read ON notice.deadline_impacts
   FOR SELECT TO authenticated
   USING (core.has_role('SystemAdmin') OR core.has_role('AcademicDirector')
          OR core.has_role('Registrar') OR core.has_role('FinanceOfficer')
          OR core.has_role('AdmissionOfficer'));
 
+DROP POLICY IF EXISTS deadline_impacts_admin_write ON notice.deadline_impacts;
 CREATE POLICY deadline_impacts_admin_write ON notice.deadline_impacts
   FOR ALL TO authenticated
   USING (core.has_role('SystemAdmin'))
   WITH CHECK (core.has_role('SystemAdmin'));
 
+DROP POLICY IF EXISTS snapshots_public_read ON notice.snapshots;
 CREATE POLICY snapshots_public_read ON notice.snapshots
   FOR SELECT TO anon, authenticated USING (true);
 

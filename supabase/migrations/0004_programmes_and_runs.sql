@@ -20,38 +20,150 @@ GRANT USAGE ON SCHEMA api TO anon, authenticated, service_role;
 -- ============================================================
 -- ENUMS
 -- ============================================================
-CREATE TYPE academic.level AS ENUM ('beginner', 'intermediate', 'advanced');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.level AS ENUM ('beginner', 'intermediate', 'advanced');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE academic.cohort_status AS ENUM ('draft', 'active', 'archived');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.cohort_status AS ENUM ('draft', 'active', 'archived');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE academic.run_status AS ENUM (
-  'planned', 'counted', 'consolidated', 'content_confirmed',
-  'finance_cleared', 'approved', 'activated', 'postponed', 'completed'
-);
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.run_status AS ENUM (
+        'planned', 'counted', 'consolidated', 'content_confirmed',
+        'finance_cleared', 'approved', 'activated', 'postponed', 'completed'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE academic.run_kind AS ENUM (
-  'new_beginner', 'continuity', 'repeat', 'direct_entry'
-);
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.run_kind AS ENUM (
+        'new_beginner', 'continuity', 'repeat', 'direct_entry'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE academic.section_status AS ENUM ('planned', 'open', 'full', 'closed');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.section_status AS ENUM ('planned', 'open', 'full', 'closed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE academic.progress_result AS ENUM ('in_progress', 'passed', 'failed', 'provisional');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.progress_result AS ENUM ('in_progress', 'passed', 'failed', 'provisional');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE academic.progress_status AS ENUM ('active', 'waiting_for_next_run', 'completed');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.progress_status AS ENUM ('active', 'waiting_for_next_run', 'completed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE academic.access_state AS ENUM ('restricted', 'fee_cleared', 'full');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.access_state AS ENUM ('restricted', 'fee_cleared', 'full');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE academic.run_week_kind AS ENUM ('regular', 'test', 'review', 'results');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.run_week_kind AS ENUM ('regular', 'test', 'review', 'results');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE academic.run_list_status AS ENUM ('draft', 'counted', 'in_review', 'approved');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.run_list_status AS ENUM ('draft', 'counted', 'in_review', 'approved');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE academic.run_decision AS ENUM ('go', 'consolidate', 'postpone', 'keep_light');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.run_decision AS ENUM ('go', 'consolidate', 'postpone', 'keep_light');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE academic.offer_answer AS ENUM ('accept', 'defer', 'refund', 'none');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.offer_answer AS ENUM ('accept', 'defer', 'refund', 'none');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE academic.offer_resolved AS ENUM ('moved', 'deferred', 'refunded', 'deferred_by_silence');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.offer_resolved AS ENUM ('moved', 'deferred', 'refunded', 'deferred_by_silence');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
-CREATE TYPE academic.engagement_basis AS ENUM ('live', 'recordings_80pct', 'milestone', 'none');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE academic.engagement_basis AS ENUM ('live', 'recordings_80pct', 'milestone', 'none');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
 -- ============================================================
 -- SETTING HELPERS
@@ -125,7 +237,7 @@ $$;
 -- The generic org.units tree remains the scope backbone. These tables carry
 -- the academic attributes and point at the matching org.units row.
 -- ============================================================
-CREATE TABLE org.domains (
+CREATE TABLE IF NOT EXISTS org.domains (
   id uuid PRIMARY KEY REFERENCES org.units (id) ON DELETE CASCADE,
   code text NOT NULL UNIQUE,
   name text NOT NULL,
@@ -134,7 +246,7 @@ CREATE TABLE org.domains (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE org.programme_families (
+CREATE TABLE IF NOT EXISTS org.programme_families (
   id uuid PRIMARY KEY REFERENCES org.units (id) ON DELETE CASCADE,
   code text NOT NULL UNIQUE,
   name text NOT NULL,
@@ -144,9 +256,9 @@ CREATE TABLE org.programme_families (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_programme_families_domain ON org.programme_families (domain_id, status);
+CREATE INDEX IF NOT EXISTS idx_programme_families_domain ON org.programme_families (domain_id, status);
 
-CREATE TABLE org.programmes (
+CREATE TABLE IF NOT EXISTS org.programmes (
   id uuid PRIMARY KEY REFERENCES org.units (id) ON DELETE CASCADE,
   family_id uuid NOT NULL REFERENCES org.programme_families (id),
   duration_months int NOT NULL DEFAULT 9 CHECK (duration_months > 0),
@@ -155,9 +267,9 @@ CREATE TABLE org.programmes (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_programmes_family ON org.programmes (family_id, status);
+CREATE INDEX IF NOT EXISTS idx_programmes_family ON org.programmes (family_id, status);
 
-CREATE TABLE org.levels (
+CREATE TABLE IF NOT EXISTS org.levels (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   programme_id uuid NOT NULL REFERENCES org.programmes (id) ON DELETE CASCADE,
   level academic.level NOT NULL,
@@ -175,7 +287,7 @@ CREATE TABLE org.levels (
 
 -- A level holds at least two course slots. Course records are owned by Group D;
 -- this table is B's attachment and hours contract so publication can be checked.
-CREATE TABLE academic.level_course_slots (
+CREATE TABLE IF NOT EXISTS academic.level_course_slots (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_id uuid NOT NULL REFERENCES org.levels (id) ON DELETE CASCADE,
   course_ref uuid NOT NULL,
@@ -189,7 +301,7 @@ CREATE TABLE academic.level_course_slots (
 -- ============================================================
 -- INTAKES, COHORTS, RUNS, SECTIONS
 -- ============================================================
-CREATE TABLE academic.intakes (
+CREATE TABLE IF NOT EXISTS academic.intakes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   label text NOT NULL UNIQUE,
   starts_on date NOT NULL,
@@ -199,7 +311,7 @@ CREATE TABLE academic.intakes (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE academic.cohorts (
+CREATE TABLE IF NOT EXISTS academic.cohorts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   programme_id uuid NOT NULL REFERENCES org.programmes (id),
   intake_id uuid NOT NULL REFERENCES academic.intakes (id),
@@ -210,13 +322,13 @@ CREATE TABLE academic.cohorts (
 );
 
 -- One active cohort per programme per intake.
-CREATE UNIQUE INDEX uq_cohort_active_programme_intake
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cohort_active_programme_intake
   ON academic.cohorts (programme_id, intake_id)
   WHERE status = 'active';
 
-CREATE INDEX idx_cohorts_intake ON academic.cohorts (intake_id, status);
+CREATE INDEX IF NOT EXISTS idx_cohorts_intake ON academic.cohorts (intake_id, status);
 
-CREATE TABLE academic.level_runs (
+CREATE TABLE IF NOT EXISTS academic.level_runs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   cohort_id uuid NOT NULL REFERENCES academic.cohorts (id) ON DELETE CASCADE,
   family_id uuid NOT NULL REFERENCES org.programme_families (id),
@@ -234,11 +346,11 @@ CREATE TABLE academic.level_runs (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_level_runs_intake ON academic.level_runs (intake_id, status);
-CREATE INDEX idx_level_runs_family ON academic.level_runs (family_id, level, status);
-CREATE INDEX idx_level_runs_start ON academic.level_runs (starts_on);
+CREATE INDEX IF NOT EXISTS idx_level_runs_intake ON academic.level_runs (intake_id, status);
+CREATE INDEX IF NOT EXISTS idx_level_runs_family ON academic.level_runs (family_id, level, status);
+CREATE INDEX IF NOT EXISTS idx_level_runs_start ON academic.level_runs (starts_on);
 
-CREATE TABLE academic.sections (
+CREATE TABLE IF NOT EXISTS academic.sections (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   label text NOT NULL,
@@ -253,7 +365,7 @@ CREATE TABLE academic.sections (
 -- ============================================================
 -- PROGRESS AND ACCESS
 -- ============================================================
-CREATE TABLE academic.student_level_progress (
+CREATE TABLE IF NOT EXISTS academic.student_level_progress (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   programme_id uuid NOT NULL REFERENCES org.programmes (id),
@@ -270,10 +382,10 @@ CREATE TABLE academic.student_level_progress (
   UNIQUE (student_id, programme_id, level, attempt_number)
 );
 
-CREATE INDEX idx_progress_student ON academic.student_level_progress (student_id, programme_id);
-CREATE INDEX idx_progress_run ON academic.student_level_progress (level_run_id);
+CREATE INDEX IF NOT EXISTS idx_progress_student ON academic.student_level_progress (student_id, programme_id);
+CREATE INDEX IF NOT EXISTS idx_progress_run ON academic.student_level_progress (level_run_id);
 
-CREATE TABLE academic.programme_endings (
+CREATE TABLE IF NOT EXISTS academic.programme_endings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   programme_id uuid NOT NULL REFERENCES org.programmes (id),
@@ -285,7 +397,7 @@ CREATE TABLE academic.programme_endings (
 -- ============================================================
 -- CALENDAR
 -- ============================================================
-CREATE TABLE academic.calendar_templates (
+CREATE TABLE IF NOT EXISTS academic.calendar_templates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   code text NOT NULL UNIQUE,
   weeks jsonb NOT NULL,
@@ -293,7 +405,7 @@ CREATE TABLE academic.calendar_templates (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE academic.calendar_breaks (
+CREATE TABLE IF NOT EXISTS academic.calendar_breaks (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   cohort_id uuid REFERENCES academic.cohorts (id) ON DELETE CASCADE,
   academic_year int,
@@ -305,14 +417,14 @@ CREATE TABLE academic.calendar_breaks (
   CHECK (cohort_id IS NOT NULL OR academic_year IS NOT NULL)
 );
 
-CREATE TABLE academic.public_holidays (
+CREATE TABLE IF NOT EXISTS academic.public_holidays (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   holiday_on date NOT NULL UNIQUE,
   name text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE academic.run_weeks (
+CREATE TABLE IF NOT EXISTS academic.run_weeks (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   week_no int NOT NULL CHECK (week_no BETWEEN 1 AND 13),
@@ -323,12 +435,12 @@ CREATE TABLE academic.run_weeks (
   UNIQUE (level_run_id, week_no)
 );
 
-CREATE INDEX idx_run_weeks_start ON academic.run_weeks (starts_on);
+CREATE INDEX IF NOT EXISTS idx_run_weeks_start ON academic.run_weeks (starts_on);
 
 -- ============================================================
 -- CAPACITY AND SEAT PRIORITY
 -- ============================================================
-CREATE TABLE academic.seat_allocations (
+CREATE TABLE IF NOT EXISTS academic.seat_allocations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -339,10 +451,10 @@ CREATE TABLE academic.seat_allocations (
   UNIQUE (level_run_id, student_id)
 );
 
-CREATE INDEX idx_seat_allocations_active ON academic.seat_allocations (level_run_id)
+CREATE INDEX IF NOT EXISTS idx_seat_allocations_active ON academic.seat_allocations (level_run_id)
   WHERE released_at IS NULL;
 
-CREATE TABLE academic.waitlist (
+CREATE TABLE IF NOT EXISTS academic.waitlist (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -352,14 +464,14 @@ CREATE TABLE academic.waitlist (
   UNIQUE (level_run_id, student_id)
 );
 
-CREATE INDEX idx_waitlist_order ON academic.waitlist (level_run_id, status, priority, requested_at);
+CREATE INDEX IF NOT EXISTS idx_waitlist_order ON academic.waitlist (level_run_id, status, priority, requested_at);
 
 -- ============================================================
 -- CONSOLIDATION (D94)
 -- ============================================================
 -- Integration point: Groups C and F record an accepted offer or a paid
 -- installment here. B counts commitments; it never reads C/F tables directly.
-CREATE TABLE academic.commitments (
+CREATE TABLE IF NOT EXISTS academic.commitments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   intake_id uuid NOT NULL REFERENCES academic.intakes (id) ON DELETE CASCADE,
@@ -370,9 +482,9 @@ CREATE TABLE academic.commitments (
   UNIQUE (student_id, intake_id, family_id, kind)
 );
 
-CREATE INDEX idx_commitments_count ON academic.commitments (intake_id, family_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_commitments_count ON academic.commitments (intake_id, family_id, student_id);
 
-CREATE TABLE academic.nearest_family_map (
+CREATE TABLE IF NOT EXISTS academic.nearest_family_map (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   family_id uuid NOT NULL REFERENCES org.programme_families (id) ON DELETE CASCADE,
   rank int NOT NULL CHECK (rank BETWEEN 1 AND 3),
@@ -386,7 +498,7 @@ CREATE TABLE academic.nearest_family_map (
   CHECK (family_id <> receiving_family_id)
 );
 
-CREATE TABLE academic.relationship_notes (
+CREATE TABLE IF NOT EXISTS academic.relationship_notes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   family_id uuid NOT NULL REFERENCES org.programme_families (id) ON DELETE CASCADE,
   receiving_family_id uuid NOT NULL REFERENCES org.programme_families (id),
@@ -399,7 +511,7 @@ CREATE TABLE academic.relationship_notes (
   UNIQUE (family_id, receiving_family_id, version)
 );
 
-CREATE TABLE academic.consolidation_rounds (
+CREATE TABLE IF NOT EXISTS academic.consolidation_rounds (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   intake_id uuid NOT NULL UNIQUE REFERENCES academic.intakes (id) ON DELETE CASCADE,
   ran_at timestamptz NOT NULL DEFAULT now(),
@@ -409,7 +521,7 @@ CREATE TABLE academic.consolidation_rounds (
   log jsonb NOT NULL DEFAULT '[]'::jsonb
 );
 
-CREATE TABLE academic.consolidation_offers (
+CREATE TABLE IF NOT EXISTS academic.consolidation_offers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   round_id uuid NOT NULL REFERENCES academic.consolidation_rounds (id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -425,16 +537,16 @@ CREATE TABLE academic.consolidation_offers (
   UNIQUE (round_id, student_id)
 );
 
-CREATE INDEX idx_offers_student ON academic.consolidation_offers (student_id, answer);
+CREATE INDEX IF NOT EXISTS idx_offers_student ON academic.consolidation_offers (student_id, answer);
 
-CREATE TABLE academic.admission_sequences (
+CREATE TABLE IF NOT EXISTS academic.admission_sequences (
   family_id uuid NOT NULL REFERENCES org.programme_families (id) ON DELETE CASCADE,
   intake_year int NOT NULL,
   last_value int NOT NULL DEFAULT 0,
   PRIMARY KEY (family_id, intake_year)
 );
 
-CREATE TABLE academic.admission_numbers (
+CREATE TABLE IF NOT EXISTS academic.admission_numbers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   family_id uuid NOT NULL REFERENCES org.programme_families (id),
@@ -446,10 +558,10 @@ CREATE TABLE academic.admission_numbers (
   UNIQUE (student_id, family_id, intake_year, sequence)
 );
 
-CREATE INDEX idx_admission_numbers_student ON academic.admission_numbers (student_id)
+CREATE INDEX IF NOT EXISTS idx_admission_numbers_student ON academic.admission_numbers (student_id)
   WHERE superseded_at IS NULL;
 
-CREATE TABLE academic.student_moves (
+CREATE TABLE IF NOT EXISTS academic.student_moves (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   from_family_id uuid NOT NULL REFERENCES org.programme_families (id),
@@ -465,7 +577,7 @@ CREATE TABLE academic.student_moves (
 -- ============================================================
 -- RUN APPROVAL LIST (D95)
 -- ============================================================
-CREATE TABLE academic.run_lists (
+CREATE TABLE IF NOT EXISTS academic.run_lists (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   intake_id uuid NOT NULL UNIQUE REFERENCES academic.intakes (id) ON DELETE CASCADE,
   status academic.run_list_status NOT NULL DEFAULT 'draft',
@@ -475,7 +587,7 @@ CREATE TABLE academic.run_lists (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE academic.run_list_items (
+CREATE TABLE IF NOT EXISTS academic.run_list_items (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   run_list_id uuid NOT NULL REFERENCES academic.run_lists (id) ON DELETE CASCADE,
   level_run_id uuid NOT NULL UNIQUE REFERENCES academic.level_runs (id) ON DELETE CASCADE,
@@ -498,7 +610,7 @@ CREATE TABLE academic.run_list_items (
 -- ============================================================
 -- Integration point: Groups D and E write the weekly evidence through the
 -- views/rows below. B computes engagement and raises at-risk alerts.
-CREATE TABLE academic.engagement_evidence (
+CREATE TABLE IF NOT EXISTS academic.engagement_evidence (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
@@ -510,7 +622,7 @@ CREATE TABLE academic.engagement_evidence (
   UNIQUE (student_id, level_run_id, week_no)
 );
 
-CREATE TABLE academic.engagement_weeks (
+CREATE TABLE IF NOT EXISTS academic.engagement_weeks (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
@@ -521,7 +633,7 @@ CREATE TABLE academic.engagement_weeks (
   UNIQUE (student_id, level_run_id, week_no)
 );
 
-CREATE TABLE academic.at_risk_alerts (
+CREATE TABLE IF NOT EXISTS academic.at_risk_alerts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
@@ -613,6 +725,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_level_runs_set_dates ON academic.level_runs;
 CREATE TRIGGER trg_level_runs_set_dates
   BEFORE INSERT OR UPDATE ON academic.level_runs
   FOR EACH ROW EXECUTE FUNCTION academic.set_run_dates();
@@ -704,6 +817,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_progress_rules ON academic.student_level_progress;
 CREATE TRIGGER trg_progress_rules
   BEFORE INSERT OR UPDATE ON academic.student_level_progress
   FOR EACH ROW EXECUTE FUNCTION academic.enforce_progress_rules();
@@ -1768,6 +1882,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_level_runs_activation ON academic.level_runs;
 CREATE TRIGGER trg_level_runs_activation
   BEFORE INSERT OR UPDATE ON academic.level_runs
   FOR EACH ROW EXECUTE FUNCTION academic.enforce_run_activation();
@@ -1982,43 +2097,56 @@ ALTER TABLE academic.engagement_weeks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE academic.at_risk_alerts ENABLE ROW LEVEL SECURITY;
 
 -- Public catalogue (no personal data)
+DROP POLICY IF EXISTS org_units_public_read ON org.units;
 CREATE POLICY org_units_public_read ON org.units
   FOR SELECT TO anon, authenticated
   USING (status = 'active' AND unit_type IN ('Domain', 'ProgrammeFamily', 'Programme'));
 
+DROP POLICY IF EXISTS domains_public_read ON org.domains;
 CREATE POLICY domains_public_read ON org.domains
   FOR SELECT TO anon, authenticated USING (status = 'active');
 
+DROP POLICY IF EXISTS families_public_read ON org.programme_families;
 CREATE POLICY families_public_read ON org.programme_families
   FOR SELECT TO anon, authenticated USING (status = 'active');
 
+DROP POLICY IF EXISTS programmes_public_read ON org.programmes;
 CREATE POLICY programmes_public_read ON org.programmes
   FOR SELECT TO anon, authenticated USING (status = 'active');
 
+DROP POLICY IF EXISTS levels_public_read ON org.levels;
 CREATE POLICY levels_public_read ON org.levels
   FOR SELECT TO anon, authenticated USING (status IN ('published', 'draft'));
 
+DROP POLICY IF EXISTS intakes_public_read ON academic.intakes;
 CREATE POLICY intakes_public_read ON academic.intakes
   FOR SELECT TO anon, authenticated USING (status IN ('draft', 'open', 'closed'));
 
+DROP POLICY IF EXISTS runs_public_read ON academic.level_runs;
 CREATE POLICY runs_public_read ON academic.level_runs
   FOR SELECT TO authenticated USING (true);
 
+DROP POLICY IF EXISTS sections_public_read ON academic.sections;
 CREATE POLICY sections_public_read ON academic.sections
   FOR SELECT TO authenticated USING (true);
 
+DROP POLICY IF EXISTS calendar_templates_read ON academic.calendar_templates;
 CREATE POLICY calendar_templates_read ON academic.calendar_templates
   FOR SELECT TO authenticated USING (true);
 
+DROP POLICY IF EXISTS calendar_breaks_read ON academic.calendar_breaks;
 CREATE POLICY calendar_breaks_read ON academic.calendar_breaks
   FOR SELECT TO authenticated USING (true);
 
+DROP POLICY IF EXISTS public_holidays_read ON academic.public_holidays;
 CREATE POLICY public_holidays_read ON academic.public_holidays
   FOR SELECT TO anon, authenticated USING (true);
 
+DROP POLICY IF EXISTS run_weeks_read ON academic.run_weeks;
 CREATE POLICY run_weeks_read ON academic.run_weeks
   FOR SELECT TO authenticated USING (true);
 
+DROP POLICY IF EXISTS level_course_slots_read ON academic.level_course_slots;
 CREATE POLICY level_course_slots_read ON academic.level_course_slots
   FOR SELECT TO authenticated
   USING (core.in_scope('ProgrammeFamily', (
@@ -2028,36 +2156,43 @@ CREATE POLICY level_course_slots_read ON academic.level_course_slots
   )));
 
 -- Staff catalogue writes
+DROP POLICY IF EXISTS families_staff_write ON org.programme_families;
 CREATE POLICY families_staff_write ON org.programme_families
   FOR ALL TO authenticated
   USING (core.has_role('AcademicDirector') OR core.has_role('Registrar'))
   WITH CHECK (core.has_role('AcademicDirector') OR core.has_role('Registrar'));
 
+DROP POLICY IF EXISTS programmes_staff_write ON org.programmes;
 CREATE POLICY programmes_staff_write ON org.programmes
   FOR ALL TO authenticated
   USING (core.has_role('AcademicDirector') OR core.has_role('Registrar'))
   WITH CHECK (core.has_role('AcademicDirector') OR core.has_role('Registrar'));
 
+DROP POLICY IF EXISTS levels_staff_write ON org.levels;
 CREATE POLICY levels_staff_write ON org.levels
   FOR ALL TO authenticated
   USING (core.has_role('AcademicDirector') OR core.has_role('CurriculumQualityLead'))
   WITH CHECK (core.has_role('AcademicDirector') OR core.has_role('CurriculumQualityLead'));
 
+DROP POLICY IF EXISTS level_course_slots_staff_write ON academic.level_course_slots;
 CREATE POLICY level_course_slots_staff_write ON academic.level_course_slots
   FOR ALL TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('CurriculumQualityLead') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('ProgrammeLead') OR core.has_role('CurriculumQualityLead') OR core.has_role('AcademicDirector'));
 
 -- Progress: student self, staff in scope
+DROP POLICY IF EXISTS progress_self_read ON academic.student_level_progress;
 CREATE POLICY progress_self_read ON academic.student_level_progress
   FOR SELECT TO authenticated USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS progress_staff_read ON academic.student_level_progress;
 CREATE POLICY progress_staff_read ON academic.student_level_progress
   FOR SELECT TO authenticated
   USING (core.in_scope('ProgrammeFamily', family_id)
          OR core.has_role('Registrar')
          OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS progress_staff_write ON academic.student_level_progress;
 CREATE POLICY progress_staff_write ON academic.student_level_progress
   FOR ALL TO authenticated
   USING (core.in_scope('ProgrammeFamily', family_id)
@@ -2067,26 +2202,32 @@ CREATE POLICY progress_staff_write ON academic.student_level_progress
               OR core.has_role('Registrar')
               OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS programme_endings_self_read ON academic.programme_endings;
 CREATE POLICY programme_endings_self_read ON academic.programme_endings
   FOR SELECT TO authenticated USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS programme_endings_staff_read ON academic.programme_endings;
 CREATE POLICY programme_endings_staff_read ON academic.programme_endings
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector'));
 
 -- Seats
+DROP POLICY IF EXISTS seat_allocations_self_read ON academic.seat_allocations;
 CREATE POLICY seat_allocations_self_read ON academic.seat_allocations
   FOR SELECT TO authenticated USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS seat_allocations_staff_read ON academic.seat_allocations;
 CREATE POLICY seat_allocations_staff_read ON academic.seat_allocations
   FOR SELECT TO authenticated
   USING (core.in_scope('ProgrammeFamily', academic.run_family(level_run_id))
          OR core.has_role('Registrar')
          OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS waitlist_self_read ON academic.waitlist;
 CREATE POLICY waitlist_self_read ON academic.waitlist
   FOR SELECT TO authenticated USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS waitlist_staff_read ON academic.waitlist;
 CREATE POLICY waitlist_staff_read ON academic.waitlist
   FOR SELECT TO authenticated
   USING (core.in_scope('ProgrammeFamily', academic.run_family(level_run_id))
@@ -2094,9 +2235,11 @@ CREATE POLICY waitlist_staff_read ON academic.waitlist
          OR core.has_role('AcademicDirector'));
 
 -- Commitments
+DROP POLICY IF EXISTS commitments_self_read ON academic.commitments;
 CREATE POLICY commitments_self_read ON academic.commitments
   FOR SELECT TO authenticated USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS commitments_staff_read ON academic.commitments;
 CREATE POLICY commitments_staff_read ON academic.commitments
   FOR SELECT TO authenticated
   USING (core.in_scope('ProgrammeFamily', family_id)
@@ -2105,52 +2248,64 @@ CREATE POLICY commitments_staff_read ON academic.commitments
          OR core.has_role('FinanceOfficer')
          OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS commitments_staff_write ON academic.commitments;
 CREATE POLICY commitments_staff_write ON academic.commitments
   FOR ALL TO authenticated
   USING (core.has_role('AdmissionOfficer') OR core.has_role('FinanceOfficer') OR core.has_role('Registrar'))
   WITH CHECK (core.has_role('AdmissionOfficer') OR core.has_role('FinanceOfficer') OR core.has_role('Registrar'));
 
 -- Consolidation
+DROP POLICY IF EXISTS map_read ON academic.nearest_family_map;
 CREATE POLICY map_read ON academic.nearest_family_map
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector') OR core.has_role('ProgrammeLead'));
 
+DROP POLICY IF EXISTS notes_read ON academic.relationship_notes;
 CREATE POLICY notes_read ON academic.relationship_notes
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector') OR core.has_role('ProgrammeLead'));
 
+DROP POLICY IF EXISTS rounds_read ON academic.consolidation_rounds;
 CREATE POLICY rounds_read ON academic.consolidation_rounds
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS offers_self_read ON academic.consolidation_offers;
 CREATE POLICY offers_self_read ON academic.consolidation_offers
   FOR SELECT TO authenticated USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS offers_staff_read ON academic.consolidation_offers;
 CREATE POLICY offers_staff_read ON academic.consolidation_offers
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector') OR core.has_role('AdmissionOfficer'));
 
+DROP POLICY IF EXISTS admission_numbers_self_read ON academic.admission_numbers;
 CREATE POLICY admission_numbers_self_read ON academic.admission_numbers
   FOR SELECT TO authenticated USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS admission_numbers_staff_read ON academic.admission_numbers;
 CREATE POLICY admission_numbers_staff_read ON academic.admission_numbers
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AdmissionOfficer') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS moves_self_read ON academic.student_moves;
 CREATE POLICY moves_self_read ON academic.student_moves
   FOR SELECT TO authenticated USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS moves_staff_read ON academic.student_moves;
 CREATE POLICY moves_staff_read ON academic.student_moves
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector'));
 
 -- Run lists
+DROP POLICY IF EXISTS run_lists_staff_read ON academic.run_lists;
 CREATE POLICY run_lists_staff_read ON academic.run_lists
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector')
          OR core.has_role('ProgrammeLead') OR core.has_role('FinanceOfficer')
          OR core.has_role('CurriculumQualityLead'));
 
+DROP POLICY IF EXISTS run_list_items_staff_read ON academic.run_list_items;
 CREATE POLICY run_list_items_staff_read ON academic.run_list_items
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector')
@@ -2158,36 +2313,44 @@ CREATE POLICY run_list_items_staff_read ON academic.run_list_items
          OR core.has_role('CurriculumQualityLead'));
 
 -- Engagement
+DROP POLICY IF EXISTS engagement_evidence_self_read ON academic.engagement_evidence;
 CREATE POLICY engagement_evidence_self_read ON academic.engagement_evidence
   FOR SELECT TO authenticated USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS engagement_evidence_staff_read ON academic.engagement_evidence;
 CREATE POLICY engagement_evidence_staff_read ON academic.engagement_evidence
   FOR SELECT TO authenticated
   USING (core.in_scope('ProgrammeFamily', academic.run_family(level_run_id))
          OR core.has_role('Registrar') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS engagement_weeks_self_read ON academic.engagement_weeks;
 CREATE POLICY engagement_weeks_self_read ON academic.engagement_weeks
   FOR SELECT TO authenticated USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS engagement_weeks_staff_read ON academic.engagement_weeks;
 CREATE POLICY engagement_weeks_staff_read ON academic.engagement_weeks
   FOR SELECT TO authenticated
   USING (core.in_scope('ProgrammeFamily', academic.run_family(level_run_id))
          OR core.has_role('Registrar') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS at_risk_self_read ON academic.at_risk_alerts;
 CREATE POLICY at_risk_self_read ON academic.at_risk_alerts
   FOR SELECT TO authenticated USING (student_id = auth.uid());
 
+DROP POLICY IF EXISTS at_risk_staff_read ON academic.at_risk_alerts;
 CREATE POLICY at_risk_staff_read ON academic.at_risk_alerts
   FOR SELECT TO authenticated
   USING (core.in_scope('ProgrammeFamily', academic.run_family(level_run_id))
          OR core.has_role('Registrar') OR core.has_role('AcademicDirector'));
 
 -- Cohorts: staff read/write
+DROP POLICY IF EXISTS cohorts_staff_read ON academic.cohorts;
 CREATE POLICY cohorts_staff_read ON academic.cohorts
   FOR SELECT TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector')
          OR core.has_role('ProgrammeLead'));
 
+DROP POLICY IF EXISTS cohorts_staff_write ON academic.cohorts;
 CREATE POLICY cohorts_staff_write ON academic.cohorts
   FOR ALL TO authenticated
   USING (core.has_role('Registrar') OR core.has_role('AcademicDirector'))

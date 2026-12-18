@@ -7,12 +7,20 @@
 
 CREATE SCHEMA IF NOT EXISTS org AUTHORIZATION postgres;
 
-CREATE TYPE org.unit_type AS ENUM (
-  'Academy', 'Domain', 'ProgrammeFamily', 'Programme', 'Course', 'Cohort', 'Section'
-);
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE org.unit_type AS ENUM (
+        'Academy', 'Domain', 'ProgrammeFamily', 'Programme', 'Course', 'Cohort', 'Section'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
 -- Org units table (populated by Group B)
-CREATE TABLE org.units (
+CREATE TABLE IF NOT EXISTS org.units (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   unit_type org.unit_type NOT NULL,
   code text NOT NULL,
@@ -26,12 +34,12 @@ CREATE TABLE org.units (
   UNIQUE (unit_type, code)
 );
 
-CREATE INDEX idx_org_units_parent ON org.units(parent_type, parent_id);
-CREATE INDEX idx_org_units_type_status ON org.units(unit_type, status);
+CREATE INDEX IF NOT EXISTS idx_org_units_parent ON org.units(parent_type, parent_id);
+CREATE INDEX IF NOT EXISTS idx_org_units_type_status ON org.units(unit_type, status);
 
 -- Materialized closure table for fast ancestry queries
 -- Refreshed by Group B when org units change
-CREATE TABLE org.unit_closure (
+CREATE TABLE IF NOT EXISTS org.unit_closure (
   ancestor_type org.unit_type NOT NULL,
   ancestor_id uuid NOT NULL,
   descendant_type org.unit_type NOT NULL,
@@ -41,8 +49,8 @@ CREATE TABLE org.unit_closure (
   PRIMARY KEY (ancestor_type, ancestor_id, descendant_type, descendant_id)
 );
 
-CREATE INDEX idx_unit_closure_descendant ON org.unit_closure(descendant_type, descendant_id);
-CREATE INDEX idx_unit_closure_ancestor ON org.unit_closure(ancestor_type, ancestor_id);
+CREATE INDEX IF NOT EXISTS idx_unit_closure_descendant ON org.unit_closure(descendant_type, descendant_id);
+CREATE INDEX IF NOT EXISTS idx_unit_closure_ancestor ON org.unit_closure(ancestor_type, ancestor_id);
 
 -- Function to refresh unit_closure (called by Group B after org unit changes)
 CREATE OR REPLACE FUNCTION org.refresh_unit_closure()
@@ -412,6 +420,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_check_forbidden_pairs ON core.role_assignments;
 CREATE CONSTRAINT TRIGGER trg_check_forbidden_pairs
   AFTER INSERT OR UPDATE ON core.role_assignments
   FOR EACH ROW
@@ -992,11 +1001,12 @@ CREATE TABLE IF NOT EXISTS platform.outbox (
   last_error text
 );
 
-CREATE INDEX idx_outbox_unprocessed ON platform.outbox(processed_at) WHERE processed_at IS NULL;
-CREATE INDEX idx_outbox_event_type ON platform.outbox(event_type);
+CREATE INDEX IF NOT EXISTS idx_outbox_unprocessed ON platform.outbox(processed_at) WHERE processed_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_outbox_event_type ON platform.outbox(event_type);
 
 ALTER TABLE platform.outbox ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS outbox_service_role ON platform.outbox;
 CREATE POLICY outbox_service_role ON platform.outbox
   FOR ALL TO service_role
   USING (true) WITH CHECK (true);

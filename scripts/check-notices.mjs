@@ -77,7 +77,7 @@ const tables = [
   'snapshots',
 ];
 for (const table of tables) {
-  if (!migration.includes(`CREATE TABLE notice.${table} (`)) {
+  if (!new RegExp(`CREATE TABLE (?:IF NOT EXISTS )?notice\\.${table}\\s*\\(`).test(migration)) {
     problems.push(`missing table notice.${table}`);
   } else if (!migration.includes(`ALTER TABLE notice.${table} ENABLE ROW LEVEL SECURITY;`)) {
     problems.push(`notice.${table} does not enable row level security`);

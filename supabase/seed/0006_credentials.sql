@@ -27,11 +27,20 @@ VALUES
 ON CONFLICT (user_id) DO NOTHING;
 
 INSERT INTO core.role_assignments (user_id, role_type, org_unit_type, org_unit_id, scope_start_date, assigned_by)
-VALUES
-  ('00000000-0000-0000-0000-000000000001','SuperAdmin',NULL,NULL,CURRENT_DATE,'00000000-0000-0000-0000-000000000001'),
-  ('00000000-0000-0000-0000-0000000000c1','Registrar',NULL,NULL,CURRENT_DATE,'00000000-0000-0000-0000-000000000001'),
-  ('00000000-0000-0000-0000-0000000000c2','AcademicDirector',NULL,NULL,CURRENT_DATE,'00000000-0000-0000-0000-000000000001')
-ON CONFLICT DO NOTHING;
+SELECT v.user_id, v.role_type, NULL, NULL, CURRENT_DATE, '00000000-0000-0000-0000-000000000001'::uuid
+FROM (VALUES
+  ('00000000-0000-0000-0000-000000000001'::uuid, 'SuperAdmin'::core.role_type),
+  ('00000000-0000-0000-0000-0000000000c1'::uuid, 'Registrar'::core.role_type),
+  ('00000000-0000-0000-0000-0000000000c2'::uuid, 'AcademicDirector'::core.role_type)
+) AS v(user_id, role_type)
+WHERE NOT EXISTS (
+  SELECT 1 FROM core.role_assignments ra
+  WHERE ra.user_id = v.user_id
+    AND ra.role_type = v.role_type
+    AND ra.org_unit_type IS NULL
+    AND ra.org_unit_id IS NULL
+    AND ra.status = 'active'
+);
 
 -- ============================================================
 -- SETTINGS
@@ -160,9 +169,34 @@ SELECT set_config('request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-000000000001","staff":true,"mfa_verified":true,"aal":"aal2","amr":["webauthn"]}',
   false);
 
-SELECT credentials.record_asset('seal', 'brand/academy-seal-colour.png', NULL, 'Seal master, raster supplied');
-SELECT credentials.record_asset('logo', 'brand/innovasci-emblem-colour.svg', NULL, 'Powered by InnovaSci emblem');
-SELECT credentials.record_asset('watermark', 'brand/academy-seal-watermark.png', NULL, 'Document watermark');
-SELECT credentials.record_asset('letterhead', 'brand/letterhead.html', NULL, 'Blank letterhead template');
+-- Guarded so re-running the seed does not add a new asset version each time.
+DO $seed_assets$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM credentials.vault_assets
+    WHERE storage_path = 'brand/academy-seal-colour.png'
+  ) THEN
+    PERFORM credentials.record_asset('seal', 'brand/academy-seal-colour.png', NULL, 'Seal master, raster supplied');
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM credentials.vault_assets
+    WHERE storage_path = 'brand/innovasci-emblem-colour.svg'
+  ) THEN
+    PERFORM credentials.record_asset('logo', 'brand/innovasci-emblem-colour.svg', NULL, 'Powered by InnovaSci emblem');
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM credentials.vault_assets
+    WHERE storage_path = 'brand/academy-seal-watermark.png'
+  ) THEN
+    PERFORM credentials.record_asset('watermark', 'brand/academy-seal-watermark.png', NULL, 'Document watermark');
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM credentials.vault_assets
+    WHERE storage_path = 'brand/letterhead.html'
+  ) THEN
+    PERFORM credentials.record_asset('letterhead', 'brand/letterhead.html', NULL, 'Blank letterhead template');
+  END IF;
+END
+$seed_assets$;
 
 SELECT set_config('request.jwt.claims', '', false);

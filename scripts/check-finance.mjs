@@ -54,7 +54,7 @@ const requiredTables = [
   'rate_card', 'run_costs', 'payout_batches', 'payout_lines',
   'payout_statements', 'reconciliation_items',
 ];
-const missingTables = requiredTables.filter((t) => !new RegExp(`CREATE TABLE finance\\.${t}\\b`).test(migration));
+const missingTables = requiredTables.filter((t) => !new RegExp(`CREATE TABLE (?:IF NOT EXISTS )?finance\\.${t}\\b`).test(migration));
 
 const requiredSettings = [
   'finance.currency.base',

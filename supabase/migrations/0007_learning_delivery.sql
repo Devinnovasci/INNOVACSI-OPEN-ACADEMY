@@ -7,27 +7,139 @@ CREATE SCHEMA IF NOT EXISTS delivery;
 -- ============================================================
 -- ENUMS
 -- ============================================================
-CREATE TYPE delivery.course_version_status AS ENUM (
-  'draft', 'submitted', 'in_quality_review', 'approved', 'published', 'retired'
-);
-CREATE TYPE delivery.lesson_kind AS ENUM ('recorded', 'reading_links', 'live_ref');
-CREATE TYPE delivery.caption_status AS ENUM ('missing', 'uploaded', 'reviewed');
-CREATE TYPE delivery.review_step AS ENUM ('quality_review', 'pl_approval', 'ad_approval');
-CREATE TYPE delivery.review_decision AS ENUM ('approved', 'rejected');
-CREATE TYPE delivery.pool_role AS ENUM ('instructor', 'mentor', 'associate_moderator');
-CREATE TYPE delivery.pool_status AS ENUM ('applicant', 'vetted', 'onboarding', 'probation', 'listed', 'suspended');
-CREATE TYPE delivery.assignment_role AS ENUM ('instructor', 'mentor', 'marker', 'backup');
-CREATE TYPE delivery.assignment_status AS ENUM ('proposed', 'accepted', 'declined', 'confirmed', 'released');
-CREATE TYPE delivery.session_kind AS ENUM ('weekly', 'review', 'makeup', 'replacement');
-CREATE TYPE delivery.session_status AS ENUM ('scheduled', 'live', 'completed', 'cancelled', 'lost');
-CREATE TYPE delivery.report_status AS ENUM ('open', 'acknowledged', 'closed');
-CREATE TYPE delivery.evaluation_status AS ENUM ('draft', 'open', 'closed');
-CREATE TYPE delivery.demand_status AS ENUM ('draft', 'built', 'approved');
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.course_version_status AS ENUM (
+        'draft', 'submitted', 'in_quality_review', 'approved', 'published', 'retired'
+      );
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.lesson_kind AS ENUM ('recorded', 'reading_links', 'live_ref');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.caption_status AS ENUM ('missing', 'uploaded', 'reviewed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.review_step AS ENUM ('quality_review', 'pl_approval', 'ad_approval');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.review_decision AS ENUM ('approved', 'rejected');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.pool_role AS ENUM ('instructor', 'mentor', 'associate_moderator');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.pool_status AS ENUM ('applicant', 'vetted', 'onboarding', 'probation', 'listed', 'suspended');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.assignment_role AS ENUM ('instructor', 'mentor', 'marker', 'backup');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.assignment_status AS ENUM ('proposed', 'accepted', 'declined', 'confirmed', 'released');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.session_kind AS ENUM ('weekly', 'review', 'makeup', 'replacement');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.session_status AS ENUM ('scheduled', 'live', 'completed', 'cancelled', 'lost');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.report_status AS ENUM ('open', 'acknowledged', 'closed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.evaluation_status AS ENUM ('draft', 'open', 'closed');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
+DO $idem_type$
+BEGIN
+  EXECUTE $idem_ddl$
+      CREATE TYPE delivery.demand_status AS ENUM ('draft', 'built', 'approved');
+$idem_ddl$;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$idem_type$;
 
 -- ============================================================
 -- COURSES, VERSIONS, MODULES, LESSONS
 -- ============================================================
-CREATE TABLE delivery.courses (
+CREATE TABLE IF NOT EXISTS delivery.courses (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   code text NOT NULL UNIQUE,
   title text NOT NULL,
@@ -43,10 +155,10 @@ CREATE TABLE delivery.courses (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_courses_domain ON delivery.courses (domain_id, status);
-CREATE INDEX idx_courses_owner ON delivery.courses (owner_id);
+CREATE INDEX IF NOT EXISTS idx_courses_domain ON delivery.courses (domain_id, status);
+CREATE INDEX IF NOT EXISTS idx_courses_owner ON delivery.courses (owner_id);
 
-CREATE TABLE delivery.course_versions (
+CREATE TABLE IF NOT EXISTS delivery.course_versions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   course_id uuid NOT NULL REFERENCES delivery.courses (id) ON DELETE CASCADE,
   version_no int NOT NULL CHECK (version_no > 0),
@@ -69,9 +181,9 @@ CREATE TABLE delivery.course_versions (
   UNIQUE (course_id, version_no)
 );
 
-CREATE INDEX idx_course_versions_course ON delivery.course_versions (course_id, status);
+CREATE INDEX IF NOT EXISTS idx_course_versions_course ON delivery.course_versions (course_id, status);
 
-CREATE TABLE delivery.modules (
+CREATE TABLE IF NOT EXISTS delivery.modules (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   course_version_id uuid NOT NULL REFERENCES delivery.course_versions (id) ON DELETE CASCADE,
   title text NOT NULL,
@@ -80,7 +192,7 @@ CREATE TABLE delivery.modules (
   UNIQUE (course_version_id, position)
 );
 
-CREATE TABLE delivery.lessons (
+CREATE TABLE IF NOT EXISTS delivery.lessons (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   module_id uuid NOT NULL REFERENCES delivery.modules (id) ON DELETE CASCADE,
   title text NOT NULL,
@@ -93,9 +205,9 @@ CREATE TABLE delivery.lessons (
   UNIQUE (module_id, position)
 );
 
-CREATE INDEX idx_lessons_module ON delivery.lessons (module_id, position);
+CREATE INDEX IF NOT EXISTS idx_lessons_module ON delivery.lessons (module_id, position);
 
-CREATE TABLE delivery.lesson_assets (
+CREATE TABLE IF NOT EXISTS delivery.lesson_assets (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   lesson_id uuid NOT NULL REFERENCES delivery.lessons (id) ON DELETE CASCADE,
   stream_uid text,
@@ -107,9 +219,9 @@ CREATE TABLE delivery.lesson_assets (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_lesson_assets_lesson ON delivery.lesson_assets (lesson_id);
+CREATE INDEX IF NOT EXISTS idx_lesson_assets_lesson ON delivery.lesson_assets (lesson_id);
 
-CREATE TABLE delivery.course_licences (
+CREATE TABLE IF NOT EXISTS delivery.course_licences (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   course_version_id uuid NOT NULL REFERENCES delivery.course_versions (id) ON DELETE CASCADE,
   item_ref text NOT NULL,
@@ -118,7 +230,7 @@ CREATE TABLE delivery.course_licences (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE delivery.course_links (
+CREATE TABLE IF NOT EXISTS delivery.course_links (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   course_version_id uuid NOT NULL REFERENCES delivery.course_versions (id) ON DELETE CASCADE,
   url text NOT NULL,
@@ -127,7 +239,7 @@ CREATE TABLE delivery.course_links (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE delivery.course_reviews (
+CREATE TABLE IF NOT EXISTS delivery.course_reviews (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   course_version_id uuid NOT NULL REFERENCES delivery.course_versions (id) ON DELETE CASCADE,
   step delivery.review_step NOT NULL,
@@ -139,9 +251,9 @@ CREATE TABLE delivery.course_reviews (
   notes text
 );
 
-CREATE INDEX idx_course_reviews_version ON delivery.course_reviews (course_version_id, step);
+CREATE INDEX IF NOT EXISTS idx_course_reviews_version ON delivery.course_reviews (course_version_id, step);
 
-CREATE TABLE delivery.takedown_cases (
+CREATE TABLE IF NOT EXISTS delivery.takedown_cases (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   complaint_ref text NOT NULL,
   material_ref text NOT NULL,
@@ -153,7 +265,7 @@ CREATE TABLE delivery.takedown_cases (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE delivery.annual_reviews (
+CREATE TABLE IF NOT EXISTS delivery.annual_reviews (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   course_id uuid NOT NULL REFERENCES delivery.courses (id) ON DELETE CASCADE,
   due_on date NOT NULL,
@@ -167,7 +279,7 @@ CREATE TABLE delivery.annual_reviews (
 -- ============================================================
 -- QUALIFICATIONS, POOL AND ONBOARDING
 -- ============================================================
-CREATE TABLE delivery.qualifications (
+CREATE TABLE IF NOT EXISTS delivery.qualifications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   course_id uuid NOT NULL REFERENCES delivery.courses (id) ON DELETE CASCADE,
@@ -180,7 +292,7 @@ CREATE TABLE delivery.qualifications (
   UNIQUE (user_id, course_id)
 );
 
-CREATE TABLE delivery.pool_members (
+CREATE TABLE IF NOT EXISTS delivery.pool_members (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   role_type delivery.pool_role NOT NULL,
@@ -196,9 +308,9 @@ CREATE TABLE delivery.pool_members (
   UNIQUE (user_id, role_type, domain_id)
 );
 
-CREATE INDEX idx_pool_members_status ON delivery.pool_members (role_type, status);
+CREATE INDEX IF NOT EXISTS idx_pool_members_status ON delivery.pool_members (role_type, status);
 
-CREATE TABLE delivery.pool_applications (
+CREATE TABLE IF NOT EXISTS delivery.pool_applications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   role_type delivery.pool_role NOT NULL,
@@ -214,7 +326,7 @@ CREATE TABLE delivery.pool_applications (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE delivery.onboarding_completions (
+CREATE TABLE IF NOT EXISTS delivery.onboarding_completions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   module text NOT NULL,
@@ -225,7 +337,7 @@ CREATE TABLE delivery.onboarding_completions (
 -- ============================================================
 -- DEMAND SHEETS AND ASSIGNMENTS (D96)
 -- ============================================================
-CREATE TABLE delivery.demand_sheets (
+CREATE TABLE IF NOT EXISTS delivery.demand_sheets (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   intake_id uuid NOT NULL REFERENCES academic.intakes (id) ON DELETE CASCADE,
   run_list_id uuid NOT NULL REFERENCES academic.run_lists (id) ON DELETE CASCADE,
@@ -239,7 +351,7 @@ CREATE TABLE delivery.demand_sheets (
   UNIQUE (intake_id, run_list_id)
 );
 
-CREATE TABLE delivery.demand_lines (
+CREATE TABLE IF NOT EXISTS delivery.demand_lines (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   sheet_id uuid NOT NULL REFERENCES delivery.demand_sheets (id) ON DELETE CASCADE,
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
@@ -253,9 +365,9 @@ CREATE TABLE delivery.demand_lines (
   UNIQUE (sheet_id, level_run_id, course_id)
 );
 
-CREATE INDEX idx_demand_lines_sheet ON delivery.demand_lines (sheet_id);
+CREATE INDEX IF NOT EXISTS idx_demand_lines_sheet ON delivery.demand_lines (sheet_id);
 
-CREATE TABLE delivery.assignments (
+CREATE TABLE IF NOT EXISTS delivery.assignments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   role delivery.assignment_role NOT NULL,
@@ -276,10 +388,10 @@ CREATE TABLE delivery.assignments (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_assignments_user ON delivery.assignments (user_id, status);
-CREATE INDEX idx_assignments_run ON delivery.assignments (level_run_id, course_id, section_id);
+CREATE INDEX IF NOT EXISTS idx_assignments_user ON delivery.assignments (user_id, status);
+CREATE INDEX IF NOT EXISTS idx_assignments_run ON delivery.assignments (level_run_id, course_id, section_id);
 
-CREATE TABLE delivery.premium_log (
+CREATE TABLE IF NOT EXISTS delivery.premium_log (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   assignment_id uuid NOT NULL REFERENCES delivery.assignments (id) ON DELETE CASCADE,
   premium_pct numeric NOT NULL CHECK (premium_pct > 0),
@@ -293,7 +405,7 @@ CREATE TABLE delivery.premium_log (
 -- ============================================================
 -- LIVE SESSIONS, ATTENDANCE, WATCH PROGRESS
 -- ============================================================
-CREATE TABLE delivery.live_sessions (
+CREATE TABLE IF NOT EXISTS delivery.live_sessions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   course_id uuid NOT NULL REFERENCES delivery.courses (id) ON DELETE CASCADE,
@@ -313,10 +425,10 @@ CREATE TABLE delivery.live_sessions (
   CHECK (ends_at > starts_at)
 );
 
-CREATE INDEX idx_live_sessions_run ON delivery.live_sessions (level_run_id, starts_at);
-CREATE INDEX idx_live_sessions_instructor ON delivery.live_sessions (instructor_id, starts_at, ends_at);
+CREATE INDEX IF NOT EXISTS idx_live_sessions_run ON delivery.live_sessions (level_run_id, starts_at);
+CREATE INDEX IF NOT EXISTS idx_live_sessions_instructor ON delivery.live_sessions (instructor_id, starts_at, ends_at);
 
-CREATE TABLE delivery.attendance_events (
+CREATE TABLE IF NOT EXISTS delivery.attendance_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   session_id uuid NOT NULL REFERENCES delivery.live_sessions (id) ON DELETE CASCADE,
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -327,9 +439,9 @@ CREATE TABLE delivery.attendance_events (
   UNIQUE (session_id, user_id, joined_at)
 );
 
-CREATE INDEX idx_attendance_user ON delivery.attendance_events (user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_attendance_user ON delivery.attendance_events (user_id, created_at);
 
-CREATE TABLE delivery.watch_progress (
+CREATE TABLE IF NOT EXISTS delivery.watch_progress (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   lesson_id uuid NOT NULL REFERENCES delivery.lessons (id) ON DELETE CASCADE,
@@ -341,9 +453,9 @@ CREATE TABLE delivery.watch_progress (
   UNIQUE (user_id, lesson_id)
 );
 
-CREATE INDEX idx_watch_progress_user ON delivery.watch_progress (user_id, updated_at);
+CREATE INDEX IF NOT EXISTS idx_watch_progress_user ON delivery.watch_progress (user_id, updated_at);
 
-CREATE TABLE delivery.session_recordings (
+CREATE TABLE IF NOT EXISTS delivery.session_recordings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   session_id uuid NOT NULL REFERENCES delivery.live_sessions (id) ON DELETE CASCADE,
   storage_path text NOT NULL,
@@ -352,7 +464,7 @@ CREATE TABLE delivery.session_recordings (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE delivery.playback_tokens (
+CREATE TABLE IF NOT EXISTS delivery.playback_tokens (
   token uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   lesson_id uuid NOT NULL REFERENCES delivery.lessons (id) ON DELETE CASCADE,
@@ -361,12 +473,12 @@ CREATE TABLE delivery.playback_tokens (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_playback_tokens_user ON delivery.playback_tokens (user_id, expires_at);
+CREATE INDEX IF NOT EXISTS idx_playback_tokens_user ON delivery.playback_tokens (user_id, expires_at);
 
 -- ============================================================
 -- FORUM, COMMUNITY, ANNOUNCEMENTS, EVALUATION
 -- ============================================================
-CREATE TABLE delivery.forum_threads (
+CREATE TABLE IF NOT EXISTS delivery.forum_threads (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   course_id uuid NOT NULL REFERENCES delivery.courses (id) ON DELETE CASCADE,
@@ -377,7 +489,7 @@ CREATE TABLE delivery.forum_threads (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE delivery.forum_posts (
+CREATE TABLE IF NOT EXISTS delivery.forum_posts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   thread_id uuid NOT NULL REFERENCES delivery.forum_threads (id) ON DELETE CASCADE,
   author_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -386,9 +498,9 @@ CREATE TABLE delivery.forum_posts (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_forum_posts_thread ON delivery.forum_posts (thread_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_forum_posts_thread ON delivery.forum_posts (thread_id, created_at);
 
-CREATE TABLE delivery.announcements (
+CREATE TABLE IF NOT EXISTS delivery.announcements (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   course_id uuid REFERENCES delivery.courses (id) ON DELETE CASCADE,
@@ -399,7 +511,7 @@ CREATE TABLE delivery.announcements (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE delivery.community_spaces (
+CREATE TABLE IF NOT EXISTS delivery.community_spaces (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL UNIQUE REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   mentor_id uuid REFERENCES auth.users (id),
@@ -407,7 +519,7 @@ CREATE TABLE delivery.community_spaces (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE delivery.community_reports (
+CREATE TABLE IF NOT EXISTS delivery.community_reports (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   space_id uuid NOT NULL REFERENCES delivery.community_spaces (id) ON DELETE CASCADE,
   post_id uuid REFERENCES delivery.forum_posts (id) ON DELETE SET NULL,
@@ -423,9 +535,9 @@ CREATE TABLE delivery.community_reports (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_community_reports_status ON delivery.community_reports (status, created_at);
+CREATE INDEX IF NOT EXISTS idx_community_reports_status ON delivery.community_reports (status, created_at);
 
-CREATE TABLE delivery.evaluation_forms (
+CREATE TABLE IF NOT EXISTS delivery.evaluation_forms (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   course_id uuid NOT NULL REFERENCES delivery.courses (id) ON DELETE CASCADE,
@@ -437,7 +549,7 @@ CREATE TABLE delivery.evaluation_forms (
   CHECK (closes_at > opens_at)
 );
 
-CREATE TABLE delivery.evaluation_submissions (
+CREATE TABLE IF NOT EXISTS delivery.evaluation_submissions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   form_id uuid NOT NULL REFERENCES delivery.evaluation_forms (id) ON DELETE CASCADE,
   user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -445,7 +557,7 @@ CREATE TABLE delivery.evaluation_submissions (
   UNIQUE (form_id, user_id)
 );
 
-CREATE TABLE delivery.evaluation_responses (
+CREATE TABLE IF NOT EXISTS delivery.evaluation_responses (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   form_id uuid NOT NULL REFERENCES delivery.evaluation_forms (id) ON DELETE CASCADE,
   course_id uuid NOT NULL REFERENCES delivery.courses (id) ON DELETE CASCADE,
@@ -455,9 +567,9 @@ CREATE TABLE delivery.evaluation_responses (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_evaluation_responses_course ON delivery.evaluation_responses (course_id, instructor_id);
+CREATE INDEX IF NOT EXISTS idx_evaluation_responses_course ON delivery.evaluation_responses (course_id, instructor_id);
 
-CREATE TABLE delivery.offline_packages (
+CREATE TABLE IF NOT EXISTS delivery.offline_packages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   level_run_id uuid NOT NULL REFERENCES academic.level_runs (id) ON DELETE CASCADE,
   course_id uuid NOT NULL REFERENCES delivery.courses (id) ON DELETE CASCADE,
@@ -2234,49 +2346,64 @@ $$;
 -- ============================================================
 -- TRIGGERS
 -- ============================================================
+DROP TRIGGER IF EXISTS touch_delivery_courses ON delivery.courses;
 CREATE TRIGGER touch_delivery_courses
   BEFORE UPDATE ON delivery.courses
   FOR EACH ROW EXECUTE FUNCTION delivery.touch_updated_at();
+DROP TRIGGER IF EXISTS touch_delivery_course_versions ON delivery.course_versions;
 CREATE TRIGGER touch_delivery_course_versions
   BEFORE UPDATE ON delivery.course_versions
   FOR EACH ROW EXECUTE FUNCTION delivery.touch_updated_at();
+DROP TRIGGER IF EXISTS touch_delivery_pool_members ON delivery.pool_members;
 CREATE TRIGGER touch_delivery_pool_members
   BEFORE UPDATE ON delivery.pool_members
   FOR EACH ROW EXECUTE FUNCTION delivery.touch_updated_at();
+DROP TRIGGER IF EXISTS touch_delivery_assignments ON delivery.assignments;
 CREATE TRIGGER touch_delivery_assignments
   BEFORE UPDATE ON delivery.assignments
   FOR EACH ROW EXECUTE FUNCTION delivery.touch_updated_at();
+DROP TRIGGER IF EXISTS touch_delivery_demand_sheets ON delivery.demand_sheets;
 CREATE TRIGGER touch_delivery_demand_sheets
   BEFORE UPDATE ON delivery.demand_sheets
   FOR EACH ROW EXECUTE FUNCTION delivery.touch_updated_at();
 
+DROP TRIGGER IF EXISTS audit_delivery_courses ON delivery.courses;
 CREATE TRIGGER audit_delivery_courses
   AFTER INSERT OR UPDATE OR DELETE ON delivery.courses
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_delivery_course_versions ON delivery.course_versions;
 CREATE TRIGGER audit_delivery_course_versions
   AFTER INSERT OR UPDATE OR DELETE ON delivery.course_versions
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_delivery_course_reviews ON delivery.course_reviews;
 CREATE TRIGGER audit_delivery_course_reviews
   AFTER INSERT OR UPDATE OR DELETE ON delivery.course_reviews
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_delivery_qualifications ON delivery.qualifications;
 CREATE TRIGGER audit_delivery_qualifications
   AFTER INSERT OR UPDATE OR DELETE ON delivery.qualifications
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_delivery_pool_members ON delivery.pool_members;
 CREATE TRIGGER audit_delivery_pool_members
   AFTER INSERT OR UPDATE OR DELETE ON delivery.pool_members
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_delivery_assignments ON delivery.assignments;
 CREATE TRIGGER audit_delivery_assignments
   AFTER INSERT OR UPDATE OR DELETE ON delivery.assignments
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_delivery_demand_sheets ON delivery.demand_sheets;
 CREATE TRIGGER audit_delivery_demand_sheets
   AFTER INSERT OR UPDATE OR DELETE ON delivery.demand_sheets
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_delivery_live_sessions ON delivery.live_sessions;
 CREATE TRIGGER audit_delivery_live_sessions
   AFTER INSERT OR UPDATE OR DELETE ON delivery.live_sessions
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_delivery_community_reports ON delivery.community_reports;
 CREATE TRIGGER audit_delivery_community_reports
   AFTER INSERT OR UPDATE OR DELETE ON delivery.community_reports
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
+DROP TRIGGER IF EXISTS audit_delivery_evaluation_forms ON delivery.evaluation_forms;
 CREATE TRIGGER audit_delivery_evaluation_forms
   AFTER INSERT OR UPDATE OR DELETE ON delivery.evaluation_forms
   FOR EACH ROW EXECUTE FUNCTION core.audit_trigger();
@@ -2353,33 +2480,41 @@ ALTER TABLE delivery.evaluation_submissions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE delivery.evaluation_responses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE delivery.offline_packages ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS courses_read ON delivery.courses;
 CREATE POLICY courses_read ON delivery.courses
   FOR SELECT TO authenticated USING (delivery.can_read_course(auth.uid(), id));
+DROP POLICY IF EXISTS courses_manage ON delivery.courses;
 CREATE POLICY courses_manage ON delivery.courses
   FOR ALL TO authenticated
   USING (delivery.can_manage_course(auth.uid(), id))
   WITH CHECK (delivery.can_manage_course(auth.uid(), id));
 
+DROP POLICY IF EXISTS course_versions_read ON delivery.course_versions;
 CREATE POLICY course_versions_read ON delivery.course_versions
   FOR SELECT TO authenticated USING (delivery.can_read_course_version(auth.uid(), id));
+DROP POLICY IF EXISTS course_versions_manage ON delivery.course_versions;
 CREATE POLICY course_versions_manage ON delivery.course_versions
   FOR ALL TO authenticated
   USING (delivery.can_manage_course_version(auth.uid(), id))
   WITH CHECK (delivery.can_manage_course_version(auth.uid(), id));
 
+DROP POLICY IF EXISTS modules_read ON delivery.modules;
 CREATE POLICY modules_read ON delivery.modules
   FOR SELECT TO authenticated USING (delivery.can_read_course_version(auth.uid(), course_version_id));
+DROP POLICY IF EXISTS modules_manage ON delivery.modules;
 CREATE POLICY modules_manage ON delivery.modules
   FOR ALL TO authenticated
   USING (delivery.can_manage_course_version(auth.uid(), course_version_id))
   WITH CHECK (delivery.can_manage_course_version(auth.uid(), course_version_id));
 
+DROP POLICY IF EXISTS lessons_read ON delivery.lessons;
 CREATE POLICY lessons_read ON delivery.lessons
   FOR SELECT TO authenticated
   USING (EXISTS (
     SELECT 1 FROM delivery.modules m
     WHERE m.id = module_id AND delivery.can_read_course_version(auth.uid(), m.course_version_id)
   ));
+DROP POLICY IF EXISTS lessons_manage ON delivery.lessons;
 CREATE POLICY lessons_manage ON delivery.lessons
   FOR ALL TO authenticated
   USING (EXISTS (
@@ -2391,6 +2526,7 @@ CREATE POLICY lessons_manage ON delivery.lessons
     WHERE m.id = module_id AND delivery.can_manage_course_version(auth.uid(), m.course_version_id)
   ));
 
+DROP POLICY IF EXISTS lesson_assets_staff ON delivery.lesson_assets;
 CREATE POLICY lesson_assets_staff ON delivery.lesson_assets
   FOR ALL TO authenticated
   USING (EXISTS (
@@ -2403,6 +2539,7 @@ CREATE POLICY lesson_assets_staff ON delivery.lesson_assets
     JOIN delivery.modules m ON m.id = le.module_id
     WHERE le.id = lesson_id AND delivery.can_manage_course_version(auth.uid(), m.course_version_id)
   ));
+DROP POLICY IF EXISTS lesson_assets_read ON delivery.lesson_assets;
 CREATE POLICY lesson_assets_read ON delivery.lesson_assets
   FOR SELECT TO authenticated
   USING (EXISTS (
@@ -2411,50 +2548,63 @@ CREATE POLICY lesson_assets_read ON delivery.lesson_assets
     WHERE le.id = lesson_id AND delivery.can_read_course_version(auth.uid(), m.course_version_id)
   ));
 
+DROP POLICY IF EXISTS course_licences_read ON delivery.course_licences;
 CREATE POLICY course_licences_read ON delivery.course_licences
   FOR SELECT TO authenticated USING (delivery.can_read_course_version(auth.uid(), course_version_id));
+DROP POLICY IF EXISTS course_licences_manage ON delivery.course_licences;
 CREATE POLICY course_licences_manage ON delivery.course_licences
   FOR ALL TO authenticated
   USING (core.has_role('CurriculumQualityLead') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('CurriculumQualityLead') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS course_links_read ON delivery.course_links;
 CREATE POLICY course_links_read ON delivery.course_links
   FOR SELECT TO authenticated USING (delivery.can_read_course_version(auth.uid(), course_version_id));
+DROP POLICY IF EXISTS course_links_manage ON delivery.course_links;
 CREATE POLICY course_links_manage ON delivery.course_links
   FOR ALL TO authenticated
   USING (core.has_role('CurriculumQualityLead') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('CurriculumQualityLead') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS course_reviews_read ON delivery.course_reviews;
 CREATE POLICY course_reviews_read ON delivery.course_reviews
   FOR SELECT TO authenticated USING (delivery.can_read_course_version(auth.uid(), course_version_id));
+DROP POLICY IF EXISTS course_reviews_manage ON delivery.course_reviews;
 CREATE POLICY course_reviews_manage ON delivery.course_reviews
   FOR ALL TO authenticated
   USING (core.has_role('CurriculumQualityLead') OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('CurriculumQualityLead') OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS takedown_cases_staff ON delivery.takedown_cases;
 CREATE POLICY takedown_cases_staff ON delivery.takedown_cases
   FOR ALL TO authenticated
   USING (core.has_role('CurriculumQualityLead') OR core.has_role('AcademicDirector') OR core.has_role('ProgrammeLead'))
   WITH CHECK (core.has_role('CurriculumQualityLead') OR core.has_role('AcademicDirector') OR core.has_role('ProgrammeLead'));
 
+DROP POLICY IF EXISTS annual_reviews_staff ON delivery.annual_reviews;
 CREATE POLICY annual_reviews_staff ON delivery.annual_reviews
   FOR ALL TO authenticated
   USING (core.has_role('CurriculumQualityLead') OR core.has_role('AcademicDirector') OR core.has_role('ProgrammeLead'))
   WITH CHECK (core.has_role('CurriculumQualityLead') OR core.has_role('AcademicDirector') OR core.has_role('ProgrammeLead'));
 
+DROP POLICY IF EXISTS qualifications_self_read ON delivery.qualifications;
 CREATE POLICY qualifications_self_read ON delivery.qualifications
   FOR SELECT TO authenticated USING (user_id = auth.uid());
+DROP POLICY IF EXISTS qualifications_staff_read ON delivery.qualifications;
 CREATE POLICY qualifications_staff_read ON delivery.qualifications
   FOR SELECT TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('CurriculumQualityLead')
          OR core.has_role('AcademicDirector') OR core.has_role('AdmissionOfficer'));
+DROP POLICY IF EXISTS qualifications_staff_write ON delivery.qualifications;
 CREATE POLICY qualifications_staff_write ON delivery.qualifications
   FOR ALL TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('CurriculumQualityLead') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('ProgrammeLead') OR core.has_role('CurriculumQualityLead') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS pool_members_self_read ON delivery.pool_members;
 CREATE POLICY pool_members_self_read ON delivery.pool_members
   FOR SELECT TO authenticated USING (user_id = auth.uid());
+DROP POLICY IF EXISTS pool_members_staff ON delivery.pool_members;
 CREATE POLICY pool_members_staff ON delivery.pool_members
   FOR ALL TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('CurriculumQualityLead')
@@ -2462,8 +2612,10 @@ CREATE POLICY pool_members_staff ON delivery.pool_members
   WITH CHECK (core.has_role('ProgrammeLead') OR core.has_role('CurriculumQualityLead')
          OR core.has_role('AcademicDirector') OR core.has_role('AdmissionOfficer'));
 
+DROP POLICY IF EXISTS pool_applications_self_read ON delivery.pool_applications;
 CREATE POLICY pool_applications_self_read ON delivery.pool_applications
   FOR SELECT TO authenticated USING (user_id = auth.uid());
+DROP POLICY IF EXISTS pool_applications_staff ON delivery.pool_applications;
 CREATE POLICY pool_applications_staff ON delivery.pool_applications
   FOR ALL TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('CurriculumQualityLead')
@@ -2471,8 +2623,10 @@ CREATE POLICY pool_applications_staff ON delivery.pool_applications
   WITH CHECK (core.has_role('ProgrammeLead') OR core.has_role('CurriculumQualityLead')
          OR core.has_role('AcademicDirector') OR core.has_role('AdmissionOfficer'));
 
+DROP POLICY IF EXISTS onboarding_self_read ON delivery.onboarding_completions;
 CREATE POLICY onboarding_self_read ON delivery.onboarding_completions
   FOR SELECT TO authenticated USING (user_id = auth.uid());
+DROP POLICY IF EXISTS onboarding_staff ON delivery.onboarding_completions;
 CREATE POLICY onboarding_staff ON delivery.onboarding_completions
   FOR ALL TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('CurriculumQualityLead')
@@ -2480,12 +2634,14 @@ CREATE POLICY onboarding_staff ON delivery.onboarding_completions
   WITH CHECK (core.has_role('ProgrammeLead') OR core.has_role('CurriculumQualityLead')
          OR core.has_role('AcademicDirector') OR core.has_role('AdmissionOfficer'));
 
+DROP POLICY IF EXISTS demand_sheets_staff ON delivery.demand_sheets;
 CREATE POLICY demand_sheets_staff ON delivery.demand_sheets
   FOR ALL TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
          OR core.has_role('Registrar') OR core.has_role('FinanceOfficer'))
   WITH CHECK (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS demand_lines_staff ON delivery.demand_lines;
 CREATE POLICY demand_lines_staff ON delivery.demand_lines
   FOR ALL TO authenticated
   USING (EXISTS (
@@ -2500,20 +2656,25 @@ CREATE POLICY demand_lines_staff ON delivery.demand_lines
       AND (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'))
   ));
 
+DROP POLICY IF EXISTS assignments_self_read ON delivery.assignments;
 CREATE POLICY assignments_self_read ON delivery.assignments
   FOR SELECT TO authenticated USING (user_id = auth.uid());
+DROP POLICY IF EXISTS assignments_staff ON delivery.assignments;
 CREATE POLICY assignments_staff ON delivery.assignments
   FOR ALL TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
          OR core.has_role('Registrar') OR core.has_role('FinanceOfficer'))
   WITH CHECK (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS premium_log_read ON delivery.premium_log;
 CREATE POLICY premium_log_read ON delivery.premium_log
   FOR SELECT TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector') OR core.has_role('FinanceOfficer'));
 
+DROP POLICY IF EXISTS live_sessions_read ON delivery.live_sessions;
 CREATE POLICY live_sessions_read ON delivery.live_sessions
   FOR SELECT TO authenticated USING (delivery.can_read_run(auth.uid(), level_run_id));
+DROP POLICY IF EXISTS live_sessions_write ON delivery.live_sessions;
 CREATE POLICY live_sessions_write ON delivery.live_sessions
   FOR ALL TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
@@ -2521,14 +2682,17 @@ CREATE POLICY live_sessions_write ON delivery.live_sessions
   WITH CHECK (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
          OR delivery.assigned_to_run(auth.uid(), level_run_id));
 
+DROP POLICY IF EXISTS attendance_self_read ON delivery.attendance_events;
 CREATE POLICY attendance_self_read ON delivery.attendance_events
   FOR SELECT TO authenticated USING (user_id = auth.uid());
+DROP POLICY IF EXISTS attendance_staff_read ON delivery.attendance_events;
 CREATE POLICY attendance_staff_read ON delivery.attendance_events
   FOR SELECT TO authenticated
   USING (EXISTS (
     SELECT 1 FROM delivery.live_sessions s
     WHERE s.id = session_id AND delivery.can_read_run(auth.uid(), s.level_run_id)
   ));
+DROP POLICY IF EXISTS attendance_staff_write ON delivery.attendance_events;
 CREATE POLICY attendance_staff_write ON delivery.attendance_events
   FOR ALL TO authenticated
   USING (core.has_role('ExaminationOfficer') OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
@@ -2542,10 +2706,12 @@ CREATE POLICY attendance_staff_write ON delivery.attendance_events
            WHERE s.id = session_id AND delivery.assigned_to_run(auth.uid(), s.level_run_id)
          ));
 
+DROP POLICY IF EXISTS watch_progress_self ON delivery.watch_progress;
 CREATE POLICY watch_progress_self ON delivery.watch_progress
   FOR ALL TO authenticated
   USING (user_id = auth.uid())
   WITH CHECK (user_id = auth.uid());
+DROP POLICY IF EXISTS watch_progress_staff_read ON delivery.watch_progress;
 CREATE POLICY watch_progress_staff_read ON delivery.watch_progress
   FOR SELECT TO authenticated
   USING (EXISTS (
@@ -2558,12 +2724,14 @@ CREATE POLICY watch_progress_staff_read ON delivery.watch_progress
            OR delivery.assigned_to_course(auth.uid(), cv.course_id))
   ));
 
+DROP POLICY IF EXISTS session_recordings_staff_read ON delivery.session_recordings;
 CREATE POLICY session_recordings_staff_read ON delivery.session_recordings
   FOR SELECT TO authenticated
   USING (EXISTS (
     SELECT 1 FROM delivery.live_sessions s
     WHERE s.id = session_id AND delivery.can_read_run(auth.uid(), s.level_run_id)
   ));
+DROP POLICY IF EXISTS session_recordings_write ON delivery.session_recordings;
 CREATE POLICY session_recordings_write ON delivery.session_recordings
   FOR ALL TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
@@ -2577,13 +2745,16 @@ CREATE POLICY session_recordings_write ON delivery.session_recordings
            WHERE s.id = session_id AND delivery.assigned_to_run(auth.uid(), s.level_run_id)
          ));
 
+DROP POLICY IF EXISTS forum_threads_read ON delivery.forum_threads;
 CREATE POLICY forum_threads_read ON delivery.forum_threads
   FOR SELECT TO authenticated USING (delivery.can_read_run(auth.uid(), level_run_id));
+DROP POLICY IF EXISTS forum_threads_insert ON delivery.forum_threads;
 CREATE POLICY forum_threads_insert ON delivery.forum_threads
   FOR INSERT TO authenticated
   WITH CHECK (delivery.student_has_course_access(auth.uid(), course_id)
               OR delivery.assigned_to_run(auth.uid(), level_run_id)
               OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS forum_threads_manage ON delivery.forum_threads;
 CREATE POLICY forum_threads_manage ON delivery.forum_threads
   FOR UPDATE TO authenticated
   USING (created_by = auth.uid() OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
@@ -2591,12 +2762,14 @@ CREATE POLICY forum_threads_manage ON delivery.forum_threads
   WITH CHECK (created_by = auth.uid() OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
          OR delivery.assigned_to_run(auth.uid(), level_run_id));
 
+DROP POLICY IF EXISTS forum_posts_read ON delivery.forum_posts;
 CREATE POLICY forum_posts_read ON delivery.forum_posts
   FOR SELECT TO authenticated
   USING (EXISTS (
     SELECT 1 FROM delivery.forum_threads t
     WHERE t.id = thread_id AND delivery.can_read_run(auth.uid(), t.level_run_id)
   ));
+DROP POLICY IF EXISTS forum_posts_insert ON delivery.forum_posts;
 CREATE POLICY forum_posts_insert ON delivery.forum_posts
   FOR INSERT TO authenticated
   WITH CHECK (EXISTS (
@@ -2606,6 +2779,7 @@ CREATE POLICY forum_posts_insert ON delivery.forum_posts
            OR delivery.assigned_to_run(auth.uid(), t.level_run_id)
            OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'))
   ));
+DROP POLICY IF EXISTS forum_posts_manage ON delivery.forum_posts;
 CREATE POLICY forum_posts_manage ON delivery.forum_posts
   FOR UPDATE TO authenticated
   USING (author_id = auth.uid() OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
@@ -2619,8 +2793,10 @@ CREATE POLICY forum_posts_manage ON delivery.forum_posts
            WHERE t.id = thread_id AND delivery.assigned_to_run(auth.uid(), t.level_run_id)
          ));
 
+DROP POLICY IF EXISTS announcements_read ON delivery.announcements;
 CREATE POLICY announcements_read ON delivery.announcements
   FOR SELECT TO authenticated USING (delivery.can_read_run(auth.uid(), level_run_id));
+DROP POLICY IF EXISTS announcements_write ON delivery.announcements;
 CREATE POLICY announcements_write ON delivery.announcements
   FOR ALL TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
@@ -2628,24 +2804,30 @@ CREATE POLICY announcements_write ON delivery.announcements
   WITH CHECK (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
          OR delivery.assigned_to_run(auth.uid(), level_run_id));
 
+DROP POLICY IF EXISTS community_spaces_read ON delivery.community_spaces;
 CREATE POLICY community_spaces_read ON delivery.community_spaces
   FOR SELECT TO authenticated USING (delivery.can_read_run(auth.uid(), level_run_id));
+DROP POLICY IF EXISTS community_spaces_write ON delivery.community_spaces;
 CREATE POLICY community_spaces_write ON delivery.community_spaces
   FOR ALL TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS community_reports_reporter_read ON delivery.community_reports;
 CREATE POLICY community_reports_reporter_read ON delivery.community_reports
   FOR SELECT TO authenticated USING (reporter_id = auth.uid());
+DROP POLICY IF EXISTS community_reports_staff_read ON delivery.community_reports;
 CREATE POLICY community_reports_staff_read ON delivery.community_reports
   FOR SELECT TO authenticated
   USING ((core.has_role('Support') OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'))
          AND accused_user_id IS DISTINCT FROM auth.uid()
          AND NOT core.is_recused(auth.uid(), 'report:' || id::text));
+DROP POLICY IF EXISTS community_reports_insert ON delivery.community_reports;
 CREATE POLICY community_reports_insert ON delivery.community_reports
   FOR INSERT TO authenticated
   WITH CHECK (reporter_id = auth.uid()
               OR core.has_role('Support') OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'));
+DROP POLICY IF EXISTS community_reports_staff_update ON delivery.community_reports;
 CREATE POLICY community_reports_staff_update ON delivery.community_reports
   FOR UPDATE TO authenticated
   USING ((core.has_role('Support') OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'))
@@ -2653,23 +2835,28 @@ CREATE POLICY community_reports_staff_update ON delivery.community_reports
   WITH CHECK ((core.has_role('Support') OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'))
          AND accused_user_id IS DISTINCT FROM auth.uid());
 
+DROP POLICY IF EXISTS evaluation_forms_read ON delivery.evaluation_forms;
 CREATE POLICY evaluation_forms_read ON delivery.evaluation_forms
   FOR SELECT TO authenticated
   USING ((status = 'open' AND delivery.student_has_course_access(auth.uid(), course_id))
          OR core.has_role('CurriculumQualityLead') OR core.has_role('ProgrammeLead')
          OR core.has_role('AcademicDirector') OR delivery.assigned_to_course(auth.uid(), course_id));
+DROP POLICY IF EXISTS evaluation_forms_write ON delivery.evaluation_forms;
 CREATE POLICY evaluation_forms_write ON delivery.evaluation_forms
   FOR ALL TO authenticated
   USING (core.has_role('CurriculumQualityLead') OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'))
   WITH CHECK (core.has_role('CurriculumQualityLead') OR core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector'));
 
+DROP POLICY IF EXISTS evaluation_submissions_self ON delivery.evaluation_submissions;
 CREATE POLICY evaluation_submissions_self ON delivery.evaluation_submissions
   FOR ALL TO authenticated
   USING (user_id = auth.uid())
   WITH CHECK (user_id = auth.uid());
 
+DROP POLICY IF EXISTS offline_packages_read ON delivery.offline_packages;
 CREATE POLICY offline_packages_read ON delivery.offline_packages
   FOR SELECT TO authenticated USING (delivery.can_read_run(auth.uid(), level_run_id));
+DROP POLICY IF EXISTS offline_packages_write ON delivery.offline_packages;
 CREATE POLICY offline_packages_write ON delivery.offline_packages
   FOR ALL TO authenticated
   USING (core.has_role('ProgrammeLead') OR core.has_role('AcademicDirector')
