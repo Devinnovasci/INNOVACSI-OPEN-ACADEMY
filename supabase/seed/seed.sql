@@ -2,47 +2,54 @@
 -- Only synthetic people - no real personal data
 -- Run after migrations: supabase db seed
 -- ============================================================
--- SYNTHETIC FOUNDER
--- platform.settings.set_by references auth.users, so the seeding identity must
--- exist before the settings rows below.
+-- SUPER ADMIN BOOTSTRAP — edit v_email and v_legal_name before seeding.
+-- They are stored as platform.settings so 0003_admissions.sql,
+-- 0006_credentials.sql and 0008_finance.sql can read the same values.
 -- ============================================================
-INSERT INTO
-  auth.users (
-    id,
-    instance_id,
-    aud,
-    role,
-    email,
-    email_confirmed_at,
-    raw_app_meta_data,
-    raw_user_meta_data,
-    created_at,
-    updated_at
-  )
-VALUES
-  (
-    '00000000-0000-0000-0000-000000000001',
-    '00000000-0000-0000-0000-000000000000',
-    'authenticated',
-    'authenticated',
-    'founder@seed.innovasci.test',
-    NOW (),
-    '{"provider": "email", "providers": ["email"]}',
-    '{"legal_name": "Seed Founder", "is_staff": true}',
-    NOW (),
-    NOW ()
-  )
-ON CONFLICT (id) DO NOTHING;
+DO $$
+DECLARE
+  v_email citext := 'admin@innovasci.edu';
+  v_legal_name text := 'Academy Super Admin';
+BEGIN
+  INSERT INTO
+    auth.users (
+      id,
+      instance_id,
+      aud,
+      role,
+      email,
+      email_confirmed_at,
+      raw_app_meta_data,
+      raw_user_meta_data,
+      created_at,
+      updated_at
+    )
+  VALUES
+    (
+      '00000000-0000-0000-0000-000000000001',
+      '00000000-0000-0000-0000-000000000000',
+      'authenticated',
+      'authenticated',
+      v_email,
+      NOW (),
+      '{"provider": "email", "providers": ["email"]}',
+      jsonb_build_object('legal_name', v_legal_name, 'is_staff', true),
+      NOW (),
+      NOW ()
+    )
+  ON CONFLICT (id) DO NOTHING;
 
--- Audit triggers read auth.uid(); seed as the synthetic founder so the
--- core.audit_log.actor_user_id NOT NULL constraint is satisfied.
-SELECT
-  set_config (
-    'request.jwt.claim.sub',
-    '00000000-0000-0000-0000-000000000001',
-    FALSE
-  ),
-  set_config ('request.jwt.claim.role', 'authenticated', FALSE);
+  -- Audit triggers read auth.uid(); seed as the founder so the
+  -- core.audit_log.actor_user_id NOT NULL constraint is satisfied.
+  PERFORM set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', FALSE);
+  PERFORM set_config('request.jwt.claim.role', 'authenticated', FALSE);
+
+  INSERT INTO platform.settings (key, value, scope_type, scope_id, effective_from, set_by, reason)
+  VALUES
+    ('super_admin.email', to_jsonb(v_email::text), NULL, NULL, now(), '00000000-0000-0000-0000-000000000001', 'SuperAdmin bootstrap'),
+    ('super_admin.legal_name', to_jsonb(v_legal_name), NULL, NULL, now(), '00000000-0000-0000-0000-000000000001', 'SuperAdmin bootstrap')
+  ON CONFLICT DO NOTHING;
+END $$;
 
 -- ============================================================
 -- ORG UNITS (Academy structure)

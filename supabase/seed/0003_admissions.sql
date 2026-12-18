@@ -19,10 +19,10 @@ VALUES (
   '00000000-0000-0000-0000-000000000000',
   'authenticated',
   'authenticated',
-  'founder@seed.innovasci.test',
+  platform.settings_get('super_admin.email') #>> '{}',
   now(),
   '{"provider": "email", "providers": ["email"]}',
-  '{"legal_name": "Seed Founder", "is_staff": true}',
+  jsonb_build_object('legal_name', platform.settings_get('super_admin.legal_name') #>> '{}', 'is_staff', true),
   now(),
   now()
 )

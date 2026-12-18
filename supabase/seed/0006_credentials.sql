@@ -15,6 +15,7 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO core.profiles (user_id, legal_name, display_name, kind, status, country_code)
 VALUES
+  ('00000000-0000-0000-0000-000000000001', platform.settings_get('super_admin.legal_name') #>> '{}', platform.settings_get('super_admin.legal_name') #>> '{}', 'staff', 'active', 'NG'),
   ('00000000-0000-0000-0000-0000000000c1','Seed Registrar','Seed Registrar','staff','active','NG'),
   ('00000000-0000-0000-0000-0000000000c2','Seed Academic Director','Seed Academic Director','staff','active','NG')
 ON CONFLICT (user_id) DO NOTHING;
