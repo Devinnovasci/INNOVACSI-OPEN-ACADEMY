@@ -79,10 +79,10 @@ SELECT ok(EXISTS (
 -- ============================================================
 -- ACTIVATION
 -- ============================================================
-INSERT INTO auth.mfa_factors (user_id, factor_type, status, friendly_name)
-SELECT c.user_id, 'totp', 'verified', 'Test authenticator' FROM created_staff c;
-INSERT INTO auth.mfa_factors (user_id, factor_type, status, friendly_name)
-SELECT c.user_id, 'webauthn', 'verified', 'Test passkey' FROM created_staff c;
+INSERT INTO auth.mfa_factors (id, user_id, factor_type, status, friendly_name)
+SELECT gen_random_uuid(), c.user_id, 'totp', 'verified', 'Test authenticator' FROM created_staff c;
+INSERT INTO auth.mfa_factors (id, user_id, factor_type, status, friendly_name)
+SELECT gen_random_uuid(), c.user_id, 'webauthn', 'verified', 'Test passkey' FROM created_staff c;
 
 SELECT pg_temp.as_user((SELECT user_id FROM created_staff));
 SELECT lives_ok('SELECT api.complete_staff_onboarding()',
