@@ -32,7 +32,9 @@ export function createClient(): SupabaseClient {
     throw new Error('Missing Supabase environment variables');
   }
 
-  browserClient = createBrowserClient(supabaseUrl, supabasePublishableKey);
+  browserClient = createBrowserClient(supabaseUrl, supabasePublishableKey, {
+    db: { schema: 'api' },
+  });
   return browserClient;
 }
 
@@ -63,7 +65,7 @@ export async function getUser(): Promise<User | null> {
 export async function getProfile(userId: string): Promise<Profile | null> {
   const supabase = getClient();
   const { data, error } = await supabase
-    .from('api.my_profile')
+    .from('my_profile')
     .select('*')
     .eq('user_id', userId)
     .single();
@@ -75,7 +77,7 @@ export async function getProfile(userId: string): Promise<Profile | null> {
 export async function getRoleAssignments(userId: string): Promise<RoleAssignment[]> {
   const supabase = getClient();
   const { data, error } = await supabase
-    .from('api.my_role_assignments')
+    .from('my_role_assignments')
     .select('*')
     .eq('user_id', userId)
     .eq('status', 'active')
@@ -89,7 +91,7 @@ export async function getRoleAssignments(userId: string): Promise<RoleAssignment
 export async function getStaffAccount(userId: string): Promise<StaffAccount | null> {
   const supabase = getClient();
   const { data, error } = await supabase
-    .from('api.my_staff_account')
+    .from('my_staff_account')
     .select('*')
     .eq('user_id', userId)
     .single();
@@ -280,7 +282,7 @@ export async function createStaffAccount(data: {
   org_unit_id?: string;
   scope_start_date?: string;
   scope_end_date?: string;
-}): Promise<{ data: { user_id: string; staff_id: string } | null; error: Error | null }> {
+}): Promise<{ data: { user_id: string; message: string } | null; error: Error | null }> {
   const supabase = getClient();
   return supabase.functions.invoke('admin-create-staff', { body: data });
 }
@@ -288,7 +290,7 @@ export async function createStaffAccount(data: {
 export async function revokeRole(
   assignmentId: string,
   reason: string
-): Promise<{ data: { revoked: boolean } | null; error: Error | null }> {
+): Promise<{ data: { message: string } | null; error: Error | null }> {
   const supabase = getClient();
   return supabase.functions.invoke('admin-revoke-role', {
     body: { assignment_id: assignmentId, reason },

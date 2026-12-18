@@ -27,6 +27,7 @@ export function createServerSupabaseClient(): SupabaseClient {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      db: { schema: 'api' },
       cookies: {
         get(name: string) {
           return cookieStore.get(name)?.value;
@@ -63,6 +64,7 @@ export function getServiceClient(): SupabaseClient {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SECRET_KEY!,
     {
+      db: { schema: 'api' },
       auth: { persistSession: false },
       cookies: {
         get() {
@@ -100,7 +102,7 @@ export async function getServerUser(): Promise<User | null> {
 export async function getServerProfile(userId: string): Promise<Profile | null> {
   const supabase = createServerSupabaseClient();
   const { data, error } = await supabase
-    .from('api.my_profile')
+    .from('my_profile')
     .select('*')
     .eq('user_id', userId)
     .single();
@@ -112,7 +114,7 @@ export async function getServerProfile(userId: string): Promise<Profile | null> 
 export async function getServerRoleAssignments(userId: string): Promise<RoleAssignment[]> {
   const supabase = createServerSupabaseClient();
   const { data, error } = await supabase
-    .from('api.my_role_assignments')
+    .from('my_role_assignments')
     .select('*')
     .eq('user_id', userId)
     .eq('status', 'active')
@@ -126,7 +128,7 @@ export async function getServerRoleAssignments(userId: string): Promise<RoleAssi
 export async function getServerStaffAccount(userId: string): Promise<StaffAccount | null> {
   const supabase = createServerSupabaseClient();
   const { data, error } = await supabase
-    .from('api.my_staff_account')
+    .from('my_staff_account')
     .select('*')
     .eq('user_id', userId)
     .single();
@@ -233,8 +235,8 @@ export async function adminCreateStaffAccount(data: {
   scope_start_date?: string;
   scope_end_date?: string;
 }) {
-  const supabase = getServiceClient();
-  return supabase.rpc('core.create_staff_account', {
+  const supabase = createServerSupabaseClient();
+  return supabase.rpc('create_staff_account', {
     p_email: data.email,
     p_legal_name: data.legal_name,
     p_display_name: data.display_name || data.legal_name,
@@ -247,8 +249,8 @@ export async function adminCreateStaffAccount(data: {
 }
 
 export async function adminRevokeRole(assignmentId: string, reason: string) {
-  const supabase = getServiceClient();
-  return supabase.rpc('core.revoke_role', {
+  const supabase = createServerSupabaseClient();
+  return supabase.rpc('revoke_role', {
     p_assignment_id: assignmentId,
     p_reason: reason,
   });

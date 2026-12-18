@@ -72,9 +72,9 @@ export default function StaffSignInPage() {
     }
 
     const [profileResult, rolesResult, staffResult] = await Promise.all([
-      supabase.from('api.my_profile').select('*').eq('user_id', user.id).single(),
-      supabase.from('api.my_role_assignments').select('*').eq('status', 'active'),
-      supabase.from('api.my_staff_account').select('*').eq('user_id', user.id).single(),
+      supabase.from('my_profile').select('*').eq('user_id', user.id).single(),
+      supabase.from('my_role_assignments').select('*').eq('status', 'active'),
+      supabase.from('my_staff_account').select('*').eq('user_id', user.id).single(),
     ]);
 
     if (profileResult.error || !profileResult.data) {
@@ -115,6 +115,21 @@ export default function StaffSignInPage() {
       const supabase = getClient();
       const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       if (signInError) throw signInError;
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (user) {
+        const { data: staffAccount } = await supabase
+          .from('my_staff_account')
+          .select('status')
+          .eq('user_id', user.id)
+          .single();
+        if (staffAccount?.status === 'pending') {
+          router.replace('/onboarding');
+          return;
+        }
+      }
 
       const { data: level, error: levelError } =
         await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
