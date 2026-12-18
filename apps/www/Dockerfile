@@ -1,42 +1,25 @@
-# Dockerfile for www (Public Website)
+# Dockerfile for www
 FROM node:20-alpine AS base
 
-# Install pnpm
 RUN npm install -g pnpm@9.1.0
-
-# Set working directory
 WORKDIR /app
 
-# Copy package files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY apps/www/package.json ./apps/www/
-COPY packages/ui/package.json ./packages/ui/
-COPY packages/auth/package.json ./packages/auth/
-COPY packages/schema-types/package.json ./packages/schema-types/
-COPY packages/config/package.json ./packages/config/
-
-# Install dependencies
-RUN pnpm install --frozen-lockfile
-
-# Copy source code
+# Copy the workspace so pnpm can resolve every importer in the lockfile
 COPY . .
-
-# Build all packages
+RUN pnpm install --frozen-lockfile
 RUN pnpm --filter @innovasci/www... build
 
-# Production stage
 FROM node:20-alpine AS runner
-WORKDIR /app
-
+WORKDIR /app/apps/www
 ENV NODE_ENV=production
 
-# Copy built files
 COPY --from=base /app/apps/www/.next ./.next
 COPY --from=base /app/apps/www/package.json ./package.json
 COPY --from=base /app/apps/www/next.config.js ./next.config.js
 COPY --from=base /app/apps/www/public ./public
-COPY --from=base /app/node_modules ./node_modules
+COPY --from=base /app/apps/www/node_modules ./node_modules
+COPY --from=base /app/node_modules /app/node_modules
+COPY --from=base /app/packages /app/packages
 
 EXPOSE 3000
-
 CMD ["node", "node_modules/next/dist/bin/next", "start", "-p", "3000"]

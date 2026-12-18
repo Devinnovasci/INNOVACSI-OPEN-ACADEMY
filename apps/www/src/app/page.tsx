@@ -229,7 +229,7 @@ export default function HomePage() {
                         display: 'flex',
                         alignItems: 'center',
                         gap: '0.75rem',
-                        color: 'var(--colour-cyan)',
+                        color: 'var(--colour-deep-blue)',
                       }}
                     >
                       <svg
@@ -450,7 +450,7 @@ export default function HomePage() {
                 <ButtonLink href="/apply" variant="light">
                   Apply Now
                 </ButtonLink>
-                <ButtonLink href="/programmes" variant="outline">
+                <ButtonLink href="/programmes" variant="light">
                   View Programmes
                 </ButtonLink>
               </Stack>
