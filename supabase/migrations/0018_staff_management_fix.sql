@@ -99,8 +99,8 @@ CREATE OR REPLACE FUNCTION api.create_staff_account(
   p_role_type text,
   p_org_unit_type text,
   p_org_unit_id uuid,
-  p_scope_start_date date,
-  p_scope_end_date date
+  p_scope_start_date date DEFAULT CURRENT_DATE,
+  p_scope_end_date date DEFAULT NULL
 )
 RETURNS uuid
 LANGUAGE plpgsql
