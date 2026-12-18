@@ -24,16 +24,32 @@
   },
   "rewrites": [
     {
+      "source": "/apply",
+      "destination": { "service": "apply" }
+    },
+    {
       "source": "/apply/(.*)",
       "destination": { "service": "apply" }
+    },
+    {
+      "source": "/learn",
+      "destination": { "service": "learn" }
     },
     {
       "source": "/learn/(.*)",
       "destination": { "service": "learn" }
     },
     {
+      "source": "/staff",
+      "destination": { "service": "staff" }
+    },
+    {
       "source": "/staff/(.*)",
       "destination": { "service": "staff" }
+    },
+    {
+      "source": "/verify",
+      "destination": { "service": "verify" }
     },
     {
       "source": "/verify/(.*)",

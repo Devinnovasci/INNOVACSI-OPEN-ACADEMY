@@ -54,6 +54,7 @@
 - An app with a `basePath` redirects `/` to that basePath, so standalone deployments do not 404 at the domain root.
 - Every public page is data-rendered: the nine www routes read `api.public_page_blocks`, and each block names an approved `content.data_keys` value. A page that shows fees, dates or catalogue data refuses editorial copy.
 - The deployment origin comes from `getSiteUrl()`: `NEXT_PUBLIC_APP_URL`, then `VERCEL_PROJECT_PRODUCTION_URL`, then `VERCEL_URL`. No custom domain is hard-coded; DNS delegation follows `docs/runbooks/deployment-domains.md`.
+- In the combined Vercel project, every service needs both `/app` and `/app/(.*)` rewrites; the `(.*)` form alone does not match the bare base path, so the app root 404s.
 - The staff notice desk signs in with Supabase Auth, requires AAL2 and an active staff account, and shows creation only to a System Admin. Approval needs a different person; publishing and every state change are rechecked by the database.
 - A repeat of a failed level pays `finance.repeat.fee_pct` of the level fee; a `provisional_prepay` credit is applied to the repeat invoice.
 - The course build fee is paid once, to the course owner, on the first completed run of a course.
