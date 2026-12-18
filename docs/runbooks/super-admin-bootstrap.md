@@ -22,7 +22,7 @@ Then reset and seed:
 npx supabase db reset
 ```
 
-The seed creates the founder user `00000000-0000-0000-0000-000000000001` with that email and legal name, an active `core.staff_accounts` row, the `SuperAdmin` role and a `core.profiles` row. The two values are stored as `platform.settings` keys `super_admin.email` and `super_admin.legal_name`; `0003_admissions.sql`, `0006_credentials.sql` and `0008_finance.sql` read them with `platform.setting_text`.
+The seed creates the founder user `00000000-0000-0000-0000-000000000001` with that email and legal name, an active `core.staff_accounts` row, the `SuperAdmin` role and a `core.profiles` row. The two values are stored as `platform.settings` keys `super_admin.email` and `super_admin.legal_name`; `0003_admissions.sql`, `0006_credentials.sql` and `0008_finance.sql` read them with `platform.settings_get`.
 
 ## 2. Set the first password
 

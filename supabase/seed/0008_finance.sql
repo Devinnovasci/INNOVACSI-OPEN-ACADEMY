@@ -17,10 +17,10 @@ VALUES (
   '00000000-0000-0000-0000-000000000000',
   'authenticated',
   'authenticated',
-  platform.setting_text('super_admin.email'),
+  platform.settings_get('super_admin.email') #>> '{}',
   now(),
   '{"provider": "email", "providers": ["email"]}',
-  jsonb_build_object('legal_name', platform.setting_text('super_admin.legal_name'), 'is_staff', true),
+  jsonb_build_object('legal_name', platform.settings_get('super_admin.legal_name') #>> '{}', 'is_staff', true),
   now(),
   now()
 )
