@@ -14,6 +14,8 @@ BEGIN
 END;
 $$;
 
+SELECT pg_temp.as_user('b0000000-0000-0000-0000-000000000001');
+
 -- A SuperAdmin actor.
 INSERT INTO auth.users (id, instance_id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 VALUES
@@ -34,8 +36,6 @@ INSERT INTO core.role_assignments (user_id, role_type, org_unit_type, org_unit_i
 VALUES
   ('b0000000-0000-0000-0000-000000000001','SuperAdmin',NULL,NULL,CURRENT_DATE,NULL,'b0000000-0000-0000-0000-000000000001')
 ON CONFLICT DO NOTHING;
-
-SELECT pg_temp.as_user('b0000000-0000-0000-0000-000000000001');
 
 -- ============================================================
 -- CREATE AND INVITE

@@ -235,7 +235,7 @@ SELECT alumni.record_match_hash('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0015','email','
 -- ============================================================
 -- H: NOTIFICATION PIPELINE
 -- ============================================================
-SELECT is((SELECT count(*) FROM comms.templates WHERE status='approved'), 23::bigint,
+SELECT is((SELECT count(*) FROM comms.templates WHERE status='approved'), 24::bigint,
   'H: the approved notification template library is seeded');
 
 SELECT pg_temp.as_user('00000000-0000-0000-0000-000000000001', true, true);

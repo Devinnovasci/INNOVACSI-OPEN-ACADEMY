@@ -79,11 +79,28 @@ const bodyStyle: React.CSSProperties = {
   opacity: 0.8,
 };
 
+function ClientOnly({ children }: { children: React.ReactNode }) {
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+  if (!mounted) {
+    return (
+      <Section variant="default" size="lg">
+        <Container size="md">
+          <p style={bodyStyle}>Loading your staff access…</p>
+        </Container>
+      </Section>
+    );
+  }
+  return <>{children}</>;
+}
+
 export default function TeamPage() {
   return (
-    <AuthProvider>
-      <TeamContent />
-    </AuthProvider>
+    <ClientOnly>
+      <AuthProvider>
+        <TeamContent />
+      </AuthProvider>
+    </ClientOnly>
   );
 }
 

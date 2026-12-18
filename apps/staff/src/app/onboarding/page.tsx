@@ -44,7 +44,30 @@ function errorMessage(value: unknown): string {
   return value instanceof Error ? value.message : String(value);
 }
 
+function ClientOnly({ children }: { children: React.ReactNode }) {
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+  if (!mounted) {
+    return (
+      <Section variant="default" size="lg">
+        <Container size="sm">
+          <p style={bodyStyle}>Preparing your staff onboarding…</p>
+        </Container>
+      </Section>
+    );
+  }
+  return <>{children}</>;
+}
+
 export default function OnboardingPage() {
+  return (
+    <ClientOnly>
+      <OnboardingContent />
+    </ClientOnly>
+  );
+}
+
+function OnboardingContent() {
   const router = useRouter();
   const supabase = getClient();
   const { enrollTOTP, verifyTOTP, enrollWebAuthn } = useMFA();
