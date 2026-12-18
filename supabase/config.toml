@@ -103,12 +103,12 @@ policy = "per_worker"
 import_map = "supabase/functions/import_map.json"
 
 [edge_runtime.policies]
-admin-create-staff = { verify_jwt = true, secrets = ["SUPABASE_SERVICE_ROLE_KEY", "POSTMARK_API_KEY", "TERMII_API_KEY"] }
-admin-revoke-role = { verify_jwt = true, secrets = ["SUPABASE_SERVICE_ROLE_KEY"] }
-admin-reset-factor = { verify_jwt = true, secrets = ["SUPABASE_SERVICE_ROLE_KEY"] }
+admin-create-staff = { verify_jwt = true, secrets = ["SUPABASE_SECRET_KEY", "POSTMARK_API_KEY", "TERMII_API_KEY"] }
+admin-revoke-role = { verify_jwt = true, secrets = ["SUPABASE_SECRET_KEY"] }
+admin-reset-factor = { verify_jwt = true, secrets = ["SUPABASE_SECRET_KEY"] }
 stepup-issue = { verify_jwt = true, secrets = ["POSTMARK_API_KEY"] }
 stepup-verify = { verify_jwt = true }
-auth-hook-access-token = { verify_jwt = false, secrets = ["SUPABASE_SERVICE_ROLE_KEY"] }
+auth-hook-access-token = { verify_jwt = false, secrets = ["SUPABASE_SECRET_KEY"] }
 
 [db.pg_tap]
 enabled = true

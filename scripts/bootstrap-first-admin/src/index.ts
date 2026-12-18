@@ -258,15 +258,15 @@ program
   )
   .option(
     '-k, --service-role-key <key>',
-    'Service role key (default: SUPABASE_SERVICE_ROLE_KEY env)',
-    process.env.SUPABASE_SERVICE_ROLE_KEY
+    'Secret key (default: SUPABASE_SECRET_KEY env)',
+    process.env.SUPABASE_SECRET_KEY
   )
   .option('--dry-run', 'Check prerequisites without making changes')
   .action(async options => {
     if (!options.supabaseUrl || !options.serviceRoleKey) {
-      console.error('❌ Supabase URL and Service Role Key are required');
+      console.error('❌ Supabase URL and Secret Key are required');
       console.error(
-        '   Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY environment variables or use --supabase-url/--service-role-key'
+        '   Set SUPABASE_URL and SUPABASE_SECRET_KEY environment variables or use --supabase-url/--service-role-key'
       );
       process.exit(1);
     }

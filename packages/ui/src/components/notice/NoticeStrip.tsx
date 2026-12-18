@@ -177,7 +177,7 @@ export function NoticeStrip({
   const resolvedApiUrl = apiUrl ?? supabaseBase;
   const resolvedApiKey =
     apiKey ??
-    (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY : undefined);
+    (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY : undefined);
 
   React.useEffect(() => {
     setDismissed(readStorage(signedIn ? LOCAL_DISMISS_KEY : SESSION_DISMISS_KEY, !signedIn));
