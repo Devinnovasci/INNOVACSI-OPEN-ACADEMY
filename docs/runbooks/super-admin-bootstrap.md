@@ -9,7 +9,7 @@ Edit the two values in the bootstrap block at the top of `supabase/seed/seed.sql
 ```sql
 DO $$
 DECLARE
-  v_email citext := 'you@your-domain.example';
+  v_email citext := 'abdulmalikmusba@gmail.com';
   v_legal_name text := 'Your Full Name';
 BEGIN
   ...
@@ -60,7 +60,7 @@ SELECT set_config(
 );
 
 UPDATE auth.users
-SET email = 'you@your-domain.example', email_confirmed_at = now(), updated_at = now()
+SET email = 'abdulmalikmusba@gmail.com', email_confirmed_at = now(), updated_at = now()
 WHERE id = '00000000-0000-0000-0000-000000000001';
 
 UPDATE core.profiles
