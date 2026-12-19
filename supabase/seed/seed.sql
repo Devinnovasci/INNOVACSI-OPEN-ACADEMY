@@ -8,7 +8,7 @@
 -- ============================================================
 DO $$
 DECLARE
-  v_email citext := 'admin@innovasci.edu';
+  v_email citext := 'abdulmalikmusba@gmail.com';
   v_legal_name text := 'Academy Super Admin';
 BEGIN
   INSERT INTO
