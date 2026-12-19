@@ -101,7 +101,16 @@ jobs:
           version: 3.5.0
 
       - name: Start local Supabase stack (database on 127.0.0.1:54322)
-        run: supabase start
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if supabase start; then
+              exit 0
+            fi
+            echo "supabase start failed on attempt ${attempt}; retrying in 30s"
+            supabase stop --no-backup || true
+            sleep 30
+          done
+          exit 1
 
       - name: Apply migrations and seed data
         run: supabase db reset
