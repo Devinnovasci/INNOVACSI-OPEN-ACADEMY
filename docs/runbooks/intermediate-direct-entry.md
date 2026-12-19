@@ -4,7 +4,7 @@ The direct-entry entry-level lock is **opt-in per run**. Existing runs default t
 
 ## Enable it on the run
 
-```sql
+```text
 UPDATE academic.level_runs
 SET kind = 'direct_entry',
     level = 'intermediate',
