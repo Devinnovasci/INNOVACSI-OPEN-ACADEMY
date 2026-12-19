@@ -73,6 +73,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <a href="#main-content" className="skip-link">
             Skip to main content
           </a>
+          <nav
+            aria-label="Staff"
+            style={{
+              display: 'flex',
+              gap: 16,
+              padding: '12px 24px',
+              borderBottom: '1px solid #E5E7EB',
+            }}
+          >
+            <a href={`${basePath}/notices`}>Notices</a>
+            <a href={`${basePath}/team`}>Team</a>
+            <a href={`${basePath}/admissions`}>Admissions</a>
+            <a href={`${basePath}/finance`}>Finance</a>
+          </nav>
         </header>
         <NoticeStrip portal="staff" component="staff_portal" />
         <main id="main-content">{children}</main>

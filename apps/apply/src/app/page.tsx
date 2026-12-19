@@ -1,8 +1,10 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { Container, Section, Stack, Card, Button, Input, Seal, Tagline } from '@innovasci/ui';
 
 export default function ApplyPage() {
+  const router = useRouter();
   return (
     <>
       <Section variant="default" size="lg">
@@ -59,7 +61,7 @@ export default function ApplyPage() {
                   placeholder="you@example.com"
                   hint="We'll send a confirmation link to this email"
                 />
-                <Button fullWidth size="lg" variant="primary">
+                <Button fullWidth size="lg" variant="primary" onClick={() => router.push('/form')}>
                   Continue
                 </Button>
               </Stack>

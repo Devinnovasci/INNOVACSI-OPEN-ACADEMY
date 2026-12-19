@@ -17,5 +17,6 @@
   "0016_api_service_reads.sql": "aab653c075616a4fcb0ca1703367bd3ac4aac5c76e87ffa053235b9cce27fba6",
   "0017_staff_management.sql": "68c499352269819e0d3ed963a2ec1b666bc33b82400ad15398c4cfd2fc77c027",
   "0018_staff_management_fix.sql": "107225a7d6aa0ecb91346cb75b3f248aac23a4568153355df47f811badf08377",
-  "0019_intermediate_direct_entry.sql": "0f7b2b1e26291444b7bc50473423d93dbe1ceb324c96ce9b0c53556555569d28"
+  "0019_intermediate_direct_entry.sql": "0f7b2b1e26291444b7bc50473423d93dbe1ceb324c96ce9b0c53556555569d28",
+  "0020_admissions_finance_api.sql": "fb18c9bb17c65833e3406b3ddd5f4b28d464bcfa682190785d81a78c2b61ff66"
 }
