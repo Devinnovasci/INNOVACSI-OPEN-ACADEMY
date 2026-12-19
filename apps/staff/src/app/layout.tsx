@@ -79,7 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               display: 'flex',
               gap: 16,
               padding: '12px 24px',
-              borderBottom: '1px solid #E5E7EB',
+              borderBottom: '1px solid var(--colour-primary)',
             }}
           >
             <a href={`${basePath}/notices`}>Notices</a>
