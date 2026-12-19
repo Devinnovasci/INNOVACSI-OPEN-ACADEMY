@@ -127,23 +127,24 @@ export default function ApplyFormPage() {
                     value={runId}
                     onChange={event => setRunId(event.target.value)}
                     required
-                  >
-                    <option value="">Choose a run</option>
-                    {runs.map(run => (
-                      <option key={run.level_run_id} value={run.level_run_id}>
-                        {run.family_name} · {run.intake_label} · {run.level}
-                      </option>
-                    ))}
-                  </Select>
+                    options={[
+                      { value: '', label: 'Choose a run' },
+                      ...runs.map(run => ({
+                        value: run.level_run_id,
+                        label: `${run.family_name} · ${run.intake_label} · ${run.level}`,
+                      })),
+                    ]}
+                  />
                   <Select
                     label="Entry level"
                     value={entryLevel}
                     onChange={event => setEntryLevel(event.target.value)}
-                  >
-                    <option value="beginner">Beginner</option>
-                    <option value="intermediate">Intermediate (direct entry)</option>
-                    <option value="advanced">Advanced (direct entry)</option>
-                  </Select>
+                    options={[
+                      { value: 'beginner', label: 'Beginner' },
+                      { value: 'intermediate', label: 'Intermediate (direct entry)' },
+                      { value: 'advanced', label: 'Advanced (direct entry)' },
+                    ]}
+                  />
                   <Input
                     label="Date of birth"
                     type="date"

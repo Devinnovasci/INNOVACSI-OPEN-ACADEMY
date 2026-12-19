@@ -132,19 +132,21 @@ export default function FinanceClient({ userId }: { userId: string }) {
                   label="Level"
                   value={fee.level}
                   onChange={event => setFee({ ...fee, level: event.target.value })}
-                >
-                  <option value="beginner">Beginner</option>
-                  <option value="intermediate">Intermediate</option>
-                  <option value="advanced">Advanced</option>
-                </Select>
+                  options={[
+                    { value: 'beginner', label: 'Beginner' },
+                    { value: 'intermediate', label: 'Intermediate' },
+                    { value: 'advanced', label: 'Advanced' },
+                  ]}
+                />
                 <Select
                   label="Currency"
                   value={fee.currency}
                   onChange={event => setFee({ ...fee, currency: event.target.value })}
-                >
-                  <option value="NGN">NGN</option>
-                  <option value="USD">USD</option>
-                </Select>
+                  options={[
+                    { value: 'NGN', label: 'NGN' },
+                    { value: 'USD', label: 'USD' },
+                  ]}
+                />
                 <Input
                   label="Amount"
                   type="number"
@@ -178,10 +180,11 @@ export default function FinanceClient({ userId }: { userId: string }) {
                   label="Currency"
                   value={retainer.currency}
                   onChange={event => setRetainer({ ...retainer, currency: event.target.value })}
-                >
-                  <option value="NGN">NGN</option>
-                  <option value="USD">USD</option>
-                </Select>
+                  options={[
+                    { value: 'NGN', label: 'NGN' },
+                    { value: 'USD', label: 'USD' },
+                  ]}
+                />
                 <Button type="submit">Set retainer</Button>
               </Stack>
             </form>

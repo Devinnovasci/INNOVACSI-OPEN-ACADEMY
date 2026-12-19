@@ -89,11 +89,12 @@ export default function AdmissionClient({ userId }: { userId: string }) {
                   label="Decision"
                   value={choices[row.application_id]?.decision ?? 'admitted'}
                   onChange={event => update(row.application_id, { decision: event.target.value })}
-                >
-                  <option value="admitted">Admitted</option>
-                  <option value="waitlisted">Waitlisted</option>
-                  <option value="rejected">Rejected</option>
-                </Select>
+                  options={[
+                    { value: 'admitted', label: 'Admitted' },
+                    { value: 'waitlisted', label: 'Waitlisted' },
+                    { value: 'rejected', label: 'Rejected' },
+                  ]}
+                />
                 <Textarea
                   label="Reason"
                   value={choices[row.application_id]?.reason ?? ''}
