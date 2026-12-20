@@ -1,0 +1,346 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { createServerSupabase } from '@innovasci/auth/server';
+import { factorResetRequestSchema, panelSchema } from '@innovasci/schema-types';
+
+function back(path: string, message: string, kind: 'ok' | 'error' = 'ok'): never {
+  redirect(`${path}?${kind}=${encodeURIComponent(message)}`);
+}
+
+function errorMessage(error: { message?: string; details?: string; hint?: string } | null): string {
+  if (!error) return 'Unknown error';
+  return [error.message, error.details].filter(Boolean).join(' — ');
+}
+
+/** Reads the caller's own profile and roles so an action can refuse early with a clear message. */
+async function context() {
+  const client = createServerSupabase();
+  const { data: auth } = await client.auth.getUser();
+  if (!auth.user) redirect('/sign-in');
+
+  const { data: roles } = await client.schema('core').rpc('current_roles');
+  const roleTypes = (roles ?? []).map((r: { role_type: string }) => r.role_type);
+  return { client, user: auth.user, roles: roleTypes as string[] };
+}
+
+function has(roles: string[], ...needed: string[]): boolean {
+  return needed.some((role) => roles.includes(role));
+}
+
+// Sign-in ---------------------------------------------------------------------------
+
+export async function signIn(formData: FormData) {
+  const client = createServerSupabase();
+  const email = String(formData.get('email') ?? '').trim();
+  const password = String(formData.get('password') ?? '');
+
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  if (error) back('/sign-in', error.message, 'error');
+
+  const { data: assurance } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (assurance?.nextLevel === 'aal2') redirect('/sign-in/mfa');
+  redirect('/');
+}
+
+export async function signOut() {
+  const client = createServerSupabase();
+  await client.auth.signOut();
+  redirect('/sign-in');
+}
+
+// Accounts --------------------------------------------------------------------------
+
+export async function inviteStaff(formData: FormData) {
+  const { client, roles } = await context();
+  if (!has(roles, 'SuperAdmin')) back('/accounts', 'Only the Super Admin invites staff', 'error');
+
+  const payload = {
+    email: String(formData.get('email') ?? ''),
+    displayName: String(formData.get('displayName') ?? ''),
+    roleType: String(formData.get('roleType') ?? ''),
+    orgUnitType: String(formData.get('orgUnitType') ?? ''),
+    orgUnitId: String(formData.get('orgUnitId') ?? ''),
+    scopeEndDate: String(formData.get('scopeEndDate') ?? ''),
+    reason: String(formData.get('reason') ?? ''),
+  };
+
+  const { data, error } = await client.functions.invoke('staff-invite', { body: payload });
+  if (error) back('/accounts', errorMessage(error), 'error');
+  if (data?.error) back('/accounts', String(data.error), 'error');
+
+  revalidatePath('/accounts');
+  back('/accounts', `Invitation sent to ${payload.email}. They enrol a second factor before the account activates.`);
+}
+
+export async function assignRole(formData: FormData) {
+  const { client, roles } = await context();
+  if (!has(roles, 'SuperAdmin')) back('/accounts', 'Only the Super Admin assigns a role', 'error');
+
+  const start = String(formData.get('scopeStartDate') ?? '');
+  const end = String(formData.get('scopeEndDate') ?? '');
+  const args: Record<string, unknown> = {
+    p_user_id: String(formData.get('userId') ?? ''),
+    p_role_type: String(formData.get('roleType') ?? ''),
+    p_org_unit_type: String(formData.get('orgUnitType') ?? ''),
+    p_org_unit_id: String(formData.get('orgUnitId') ?? ''),
+    p_reason: String(formData.get('reason') ?? '') || null,
+  };
+  // Omitted rather than null: the function default is today, and the column is NOT NULL.
+  if (start) args.p_scope_start_date = start;
+  if (end) args.p_scope_end_date = end;
+
+  const { error } = await client.schema('core').rpc('assign_role', args);
+  if (error) back('/accounts', errorMessage(error), 'error');
+
+  revalidatePath('/accounts');
+  back('/accounts', 'Role assigned. The change is audit-logged.');
+}
+
+export async function revokeRole(formData: FormData) {
+  const { client, roles } = await context();
+  if (!has(roles, 'SuperAdmin')) back('/accounts', 'Only the Super Admin revokes a role', 'error');
+
+  const { error } = await client.schema('core').rpc('revoke_role', {
+    p_assignment_id: String(formData.get('assignmentId') ?? ''),
+    p_reason: String(formData.get('reason') ?? '') || null,
+  });
+  if (error) back('/accounts', errorMessage(error), 'error');
+
+  revalidatePath('/accounts');
+  back('/accounts', 'Role revoked.');
+}
+
+// Governance: panels, recusal, delegation -------------------------------------------
+
+export async function createPanel(formData: FormData) {
+  const { client, roles } = await context();
+  if (!has(roles, 'AcademicDirector', 'SuperAdmin')) {
+    back('/governance', 'Only the Academic Director creates a panel', 'error');
+  }
+
+  const parsed = panelSchema.safeParse({
+    panelType: String(formData.get('panelType') ?? ''),
+    caseRef: String(formData.get('caseRef') ?? ''),
+    chairId: String(formData.get('chairId') ?? ''),
+    memberIds: [String(formData.get('member1') ?? ''), String(formData.get('member2') ?? '')],
+  });
+  if (!parsed.success) back('/governance', parsed.error.issues[0]?.message ?? 'Check the panel details', 'error');
+
+  const { error } = await client.schema('core').rpc('create_panel', {
+    p_panel_type: parsed.data.panelType,
+    p_case_ref: parsed.data.caseRef,
+    p_chair: parsed.data.chairId,
+    p_members: parsed.data.memberIds,
+  });
+  if (error) back('/governance', errorMessage(error), 'error');
+
+  revalidatePath('/governance');
+  back('/governance', 'Panel created.');
+}
+
+export async function declareRecusal(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('core').rpc('declare_recusal', {
+    p_case_ref: String(formData.get('caseRef') ?? ''),
+    p_reason: String(formData.get('reason') ?? 'personal_interest'),
+    p_user: String(formData.get('userId') ?? '') || null,
+  });
+  if (error) back('/governance', errorMessage(error), 'error');
+
+  revalidatePath('/governance');
+  back('/governance', 'Recusal recorded. That person cannot sit on the panel.');
+}
+
+export async function decidePanel(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('core').rpc('decide_panel', {
+    p_panel_id: String(formData.get('panelId') ?? ''),
+    p_outcome: String(formData.get('outcome') ?? ''),
+    p_notes: String(formData.get('notes') ?? '') || null,
+  });
+  if (error) back('/governance', errorMessage(error), 'error');
+
+  revalidatePath('/governance');
+  back('/governance', 'Decision recorded and audit-logged.');
+}
+
+export async function createDelegation(formData: FormData) {
+  const { client, roles } = await context();
+  if (!has(roles, 'AcademicDirector')) back('/governance', 'Only the Academic Director delegates', 'error');
+
+  const { error } = await client.schema('core').rpc('create_delegation', {
+    p_decision_type: String(formData.get('decisionType') ?? ''),
+    p_to_user: String(formData.get('toUser') ?? ''),
+    p_starts_on: String(formData.get('startsOn') ?? ''),
+    p_ends_on: String(formData.get('endsOn') ?? ''),
+    p_reason: String(formData.get('reason') ?? ''),
+  });
+  if (error) back('/governance', errorMessage(error), 'error');
+
+  revalidatePath('/governance');
+  back('/governance', 'Delegation recorded.');
+}
+
+export async function endDelegation(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('core').rpc('end_delegation', {
+    p_delegation_id: String(formData.get('delegationId') ?? ''),
+    p_reason: String(formData.get('reason') ?? 'ended'),
+  });
+  if (error) back('/governance', errorMessage(error), 'error');
+
+  revalidatePath('/governance');
+  back('/governance', 'Delegation ended.');
+}
+
+// Backups, acting cover and on-call -------------------------------------------------
+
+export async function setRoleBackup(formData: FormData) {
+  const { client, roles } = await context();
+  if (!has(roles, 'SuperAdmin')) back('/backups', 'Only the Super Admin records a backup', 'error');
+
+  const { error } = await client.schema('core').rpc('set_role_backup', {
+    p_role_type: String(formData.get('roleType') ?? ''),
+    p_org_unit_type: String(formData.get('orgUnitType') ?? ''),
+    p_org_unit_id: String(formData.get('orgUnitId') ?? ''),
+    p_primary_user: String(formData.get('primaryUser') ?? ''),
+    p_backup_user: String(formData.get('backupUser') ?? ''),
+  });
+  if (error) back('/backups', errorMessage(error), 'error');
+
+  revalidatePath('/backups');
+  back('/backups', 'Backup holder recorded.');
+}
+
+export async function startActing(formData: FormData) {
+  const { client, roles } = await context();
+  const roleType = String(formData.get('roleType') ?? '');
+  const allowed = roleType === 'SuperAdmin' ? has(roles, 'SystemAdmin') : has(roles, 'SuperAdmin');
+  if (!allowed) back('/backups', 'That acting assignment is issued by another role (D101)', 'error');
+
+  const { error } = await client.schema('core').rpc('start_acting', {
+    p_backup_user: String(formData.get('backupUser') ?? ''),
+    p_role_type: roleType,
+    p_org_unit_type: String(formData.get('orgUnitType') ?? ''),
+    p_org_unit_id: String(formData.get('orgUnitId') ?? ''),
+    p_starts_on: String(formData.get('startsOn') ?? ''),
+    p_ends_on: String(formData.get('endsOn') ?? ''),
+    p_reason: String(formData.get('reason') ?? ''),
+    p_approval_ref: String(formData.get('approvalRef') ?? '') || null,
+  });
+  if (error) back('/backups', errorMessage(error), 'error');
+
+  revalidatePath('/backups');
+  back('/backups', 'Acting cover issued and logged with its start, end and reason.');
+}
+
+export async function endActing(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('core').rpc('end_acting', {
+    p_assignment_id: String(formData.get('assignmentId') ?? ''),
+    p_reason: String(formData.get('reason') ?? 'returned'),
+  });
+  if (error) back('/backups', errorMessage(error), 'error');
+
+  revalidatePath('/backups');
+  back('/backups', 'Acting cover ended.');
+}
+
+export async function setOnCall(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('core').rpc('set_on_call', {
+    p_starts_at: String(formData.get('startsAt') ?? ''),
+    p_ends_at: String(formData.get('endsAt') ?? ''),
+    p_primary_user: String(formData.get('primaryUser') ?? ''),
+    p_backup_user: String(formData.get('backupUser') ?? ''),
+  });
+  if (error) back('/backups', errorMessage(error), 'error');
+
+  revalidatePath('/backups');
+  back('/backups', 'On-call rota updated.');
+}
+
+// Capacity ---------------------------------------------------------------------------
+
+export async function recordCapacity(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('core').rpc('evaluate_capacity', {
+    p_role_type: String(formData.get('roleType') ?? ''),
+    p_measure_key: String(formData.get('measureKey') ?? ''),
+    p_value: Number(formData.get('value') ?? 0),
+    p_intake_ref: String(formData.get('intakeRef') ?? '') || null,
+    p_notes: String(formData.get('notes') ?? '') || null,
+  });
+  if (error) back('/capacity', errorMessage(error), 'error');
+
+  revalidatePath('/capacity');
+  back('/capacity', 'Measure recorded. A met trigger raises the tasks for the Academic Director and the Finance Officer.');
+}
+
+// Settings ---------------------------------------------------------------------------
+
+export async function updateSetting(formData: FormData) {
+  const { client } = await context();
+  const raw = String(formData.get('value') ?? '').trim();
+  let value: unknown = raw;
+  if (raw === 'true' || raw === 'false') value = raw === 'true';
+  else if (raw !== '' && !Number.isNaN(Number(raw))) value = Number(raw);
+
+  const { error } = await client.schema('core').rpc('set_setting', {
+    p_key: String(formData.get('key') ?? ''),
+    p_value: value,
+    p_reason: String(formData.get('reason') ?? '') || null,
+  });
+  if (error) back('/settings', errorMessage(error), 'error');
+
+  revalidatePath('/settings');
+  back('/settings', 'Setting updated. It takes effect at once, without a deployment.');
+}
+
+// Student recovery --------------------------------------------------------------------
+
+export async function requestFactorReset(formData: FormData) {
+  const { client } = await context();
+  const parsed = factorResetRequestSchema.safeParse({
+    subjectUserId: String(formData.get('subjectUserId') ?? ''),
+    identityCheck: String(formData.get('identityCheck') ?? 'video'),
+    note: String(formData.get('note') ?? ''),
+  });
+  if (!parsed.success) back('/recovery', parsed.error.issues[0]?.message ?? 'Check the details', 'error');
+
+  const { error } = await client.schema('core').rpc('request_factor_reset', {
+    p_subject_user: parsed.data.subjectUserId,
+    p_identity_check: parsed.data.identityCheck,
+    p_note: parsed.data.note || null,
+  });
+  if (error) back('/recovery', errorMessage(error), 'error');
+
+  revalidatePath('/recovery');
+  back('/recovery', 'Identity check recorded. A second Support officer must approve the reset.');
+}
+
+export async function approveFactorReset(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('core').rpc('approve_factor_reset', {
+    p_reset_id: String(formData.get('resetId') ?? ''),
+    p_note: String(formData.get('note') ?? '') || null,
+  });
+  if (error) back('/recovery', errorMessage(error), 'error');
+
+  revalidatePath('/recovery');
+  back('/recovery', 'Reset approved. The student re-enrols a factor at next sign-in.');
+}
+
+export async function refuseFactorReset(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('core').rpc('refuse_factor_reset', {
+    p_reset_id: String(formData.get('resetId') ?? ''),
+    p_note: String(formData.get('note') ?? 'refused'),
+  });
+  if (error) back('/recovery', errorMessage(error), 'error');
+
+  revalidatePath('/recovery');
+  back('/recovery', 'Reset refused and logged.');
+}

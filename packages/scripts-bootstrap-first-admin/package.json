@@ -1,0 +1,11 @@
+{
+  "name": "@innovasci/scripts-bootstrap-first-admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": { "bootstrap-first-admin": "./src/index.mjs" },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "typecheck": "echo 'plain node script'"
+  }
+}
