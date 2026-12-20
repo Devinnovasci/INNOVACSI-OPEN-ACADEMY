@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database:
+    name: Migrations and pgTAP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start the local stack
+        run: supabase start -x studio,inbucket,realtime,storage-api,imgproxy,edge-runtime,logflare,vector,supavisor
+      - name: Apply migrations and seed
+        run: supabase db reset --debug
+      - name: Run the Foundation suite
+        run: supabase test db --debug
+      - name: Stop the stack
+        if: always()
+        run: supabase stop --no-backup
+
+  node:
+    name: Lint, typecheck and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.1.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @innovasci/schema-types typecheck
+      - run: pnpm --filter @innovasci/config typecheck
+      - run: pnpm --filter @innovasci/auth typecheck
+      - run: pnpm --filter @innovasci/staff typecheck
+      - run: pnpm --filter @innovasci/staff lint
+      - run: pnpm --filter @innovasci/staff build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key

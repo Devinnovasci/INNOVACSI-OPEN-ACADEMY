@@ -1,0 +1,12 @@
+{
+  "name": "@innovasci/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "supabase test db",
+    "migrate": "supabase db push",
+    "reset": "supabase db reset",
+    "seed": "supabase db reset --db-url \"$SUPABASE_DB_URL\""
+  }
+}
