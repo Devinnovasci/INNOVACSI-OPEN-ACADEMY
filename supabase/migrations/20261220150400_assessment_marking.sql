@@ -1,6 +1,6 @@
 -- E4: marking, the rolling moderation queue, the sample, the tolerance and the demand sheet (D70, D106).
 
-create table assessment.marks (
+create table if not exists assessment.marks (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
@@ -19,11 +19,11 @@ create table assessment.marks (
 comment on table assessment.marks is
   'Every mark is by a named person; no mark is automatic (CF5). One marker marks at most one section per run (D89, D106).';
 
-create unique index marks_project_idx on assessment.marks (project_id) where project_id is not null;
-create unique index marks_instance_idx on assessment.marks (instance_id) where instance_id is not null;
-create index marks_run_component_idx on assessment.marks (level_run_id, component);
+create unique index if not exists marks_project_idx on assessment.marks (project_id) where project_id is not null;
+create unique index if not exists marks_instance_idx on assessment.marks (instance_id) where instance_id is not null;
+create index if not exists marks_run_component_idx on assessment.marks (level_run_id, component);
 
-create table assessment.moderation_queue (
+create table if not exists assessment.moderation_queue (
   id uuid primary key default gen_random_uuid(),
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   project_id uuid not null references assessment.projects(id) on delete cascade,
@@ -43,7 +43,7 @@ create table assessment.moderation_queue (
 comment on table assessment.moderation_queue is
   'D106: each marked project enters the queue at once. Moderators work from day 1 of week 12 to day 3 of week 13.';
 
-create table assessment.moderator_assignments (
+create table if not exists assessment.moderator_assignments (
   id uuid primary key default gen_random_uuid(),
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   moderator_id uuid not null references core.profiles(user_id) on delete cascade,
@@ -53,7 +53,7 @@ create table assessment.moderator_assignments (
   unique (level_run_id, moderator_id)
 );
 
-create table assessment.moderation_demand (
+create table if not exists assessment.moderation_demand (
   id uuid primary key default gen_random_uuid(),
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   projects integer not null,
@@ -65,7 +65,7 @@ create table assessment.moderation_demand (
   unique (level_run_id)
 );
 
-create table assessment.moderation_signoffs (
+create table if not exists assessment.moderation_signoffs (
   id uuid primary key default gen_random_uuid(),
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   signed_by uuid not null references core.profiles(user_id),

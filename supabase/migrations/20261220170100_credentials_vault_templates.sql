@@ -1,6 +1,6 @@
 -- G1: the Institutional Asset Vault, the brand tokens read from data, and the template registry (D98, D99).
 
-create table credentials.vault_assets (
+create table if not exists credentials.vault_assets (
   id uuid primary key default gen_random_uuid(),
   kind credentials.asset_kind not null,
   code text not null,
@@ -19,7 +19,7 @@ comment on table credentials.vault_assets is
 comment on column credentials.vault_assets.is_public_copy is
   'A read-only copy the public Media and Brand Kit may serve; the Vault itself stays closed (CF20).';
 
-create table credentials.brand_tokens (
+create table if not exists credentials.brand_tokens (
   token_key text primary key,
   value text not null,
   kind text not null,
@@ -31,7 +31,7 @@ create table credentials.brand_tokens (
 comment on table credentials.brand_tokens is
   'Brand tokens (seven colours, Inter/Inter Display/Lora, sizes) come from data, never code constants (D86, D98).';
 
-create table credentials.stamps (
+create table if not exists credentials.stamps (
   code text primary key,
   kind credentials.stamp_kind not null,
   label text not null,
@@ -43,7 +43,7 @@ create table credentials.stamps (
 comment on table credentials.stamps is
   'The 29 stamps: 11 officer and office, 3 Programme Lead by Domain, 15 functional (D99).';
 
-create table credentials.templates (
+create table if not exists credentials.templates (
   id uuid primary key default gen_random_uuid(),
   code text not null,
   document_type credentials.document_type not null,
@@ -61,7 +61,7 @@ create table credentials.templates (
 comment on table credentials.templates is
   'One engine, one template per document type; the merge fields are data (D99, CF16).';
 
-create table credentials.document_marks (
+create table if not exists credentials.document_marks (
   document_type credentials.document_type primary key,
   label text not null,
   prefix text not null unique,
@@ -78,7 +78,7 @@ comment on table credentials.document_marks is
 comment on column credentials.document_marks.prefix is
   'The reference prefix for this document type, e.g. CERT gives ISOA-CERT-2027-000001.';
 
-create table credentials.number_sequences (
+create table if not exists credentials.number_sequences (
   document_type credentials.document_type not null,
   year integer not null,
   last_no integer not null default 0,

@@ -2,7 +2,7 @@
 
 create sequence if not exists admissions.student_id_seq start 100000;
 
-create table admissions.persons (
+create table if not exists admissions.persons (
   student_id text primary key,
   user_id uuid unique references auth.users(id) on delete set null,
   full_name text,
@@ -15,7 +15,7 @@ create table admissions.persons (
 comment on table admissions.persons is
   'A lifetime Student ID per person (D50); the account is linked when one exists, and survives it.';
 
-create table admissions.leads (
+create table if not exists admissions.leads (
   id uuid primary key default gen_random_uuid(),
   contact text not null,
   phone text,
@@ -29,9 +29,9 @@ create table admissions.leads (
   updated_at timestamptz not null default now()
 );
 
-create index leads_contact_idx on admissions.leads (lower(contact));
+create index if not exists leads_contact_idx on admissions.leads (lower(contact));
 
-create table admissions.lead_events (
+create table if not exists admissions.lead_events (
   id uuid primary key default gen_random_uuid(),
   lead_id uuid not null references admissions.leads(id) on delete cascade,
   event admissions.lead_event_type not null,
@@ -39,7 +39,7 @@ create table admissions.lead_events (
   at timestamptz not null default now()
 );
 
-create table admissions.webinars (
+create table if not exists admissions.webinars (
   id uuid primary key default gen_random_uuid(),
   domain_id uuid not null references core.org_units(id),
   starts_at timestamptz not null,
@@ -48,7 +48,7 @@ create table admissions.webinars (
   created_at timestamptz not null default now()
 );
 
-create table admissions.interest_list (
+create table if not exists admissions.interest_list (
   id uuid primary key default gen_random_uuid(),
   contact text not null,
   reason admissions.interest_reason not null,
@@ -57,7 +57,7 @@ create table admissions.interest_list (
   created_at timestamptz not null default now()
 );
 
-create table admissions.readiness_results (
+create table if not exists admissions.readiness_results (
   id uuid primary key default gen_random_uuid(),
   lead_id uuid references admissions.leads(id) on delete cascade,
   application_id uuid,
@@ -73,7 +73,7 @@ create table admissions.readiness_results (
   created_at timestamptz not null default now()
 );
 
-create table admissions.applications (
+create table if not exists admissions.applications (
   id uuid primary key default gen_random_uuid(),
   person_id text not null references admissions.persons(student_id),
   user_id uuid references auth.users(id) on delete set null,
@@ -94,10 +94,10 @@ create table admissions.applications (
   updated_at timestamptz not null default now()
 );
 
-create index applications_queue_idx on admissions.applications (status, submitted_at);
-create index applications_person_idx on admissions.applications (person_id);
+create index if not exists applications_queue_idx on admissions.applications (status, submitted_at);
+create index if not exists applications_person_idx on admissions.applications (person_id);
 
-create table admissions.application_documents (
+create table if not exists admissions.application_documents (
   id uuid primary key default gen_random_uuid(),
   application_id uuid not null references admissions.applications(id) on delete cascade,
   doc_type admissions.document_type not null,
@@ -108,9 +108,9 @@ create table admissions.application_documents (
   created_at timestamptz not null default now()
 );
 
-create index documents_pending_idx on admissions.application_documents (verification_status);
+create index if not exists documents_pending_idx on admissions.application_documents (verification_status);
 
-create table admissions.verification_results (
+create table if not exists admissions.verification_results (
   id uuid primary key default gen_random_uuid(),
   document_id uuid not null references admissions.application_documents(id) on delete cascade,
   provider text not null,
@@ -123,7 +123,7 @@ create table admissions.verification_results (
 comment on table admissions.verification_results is
   'Adapter output only (CF22). The provider never decides: the Admission Officer records the decision.';
 
-create table admissions.direct_entry_signoffs (
+create table if not exists admissions.direct_entry_signoffs (
   application_id uuid primary key references admissions.applications(id) on delete cascade,
   programme_lead uuid not null references auth.users(id),
   decision admissions.signoff_decision not null,
@@ -131,7 +131,7 @@ create table admissions.direct_entry_signoffs (
   at timestamptz not null default now()
 );
 
-create table admissions.offers (
+create table if not exists admissions.offers (
   id uuid primary key default gen_random_uuid(),
   application_id uuid not null unique references admissions.applications(id) on delete cascade,
   sent_at timestamptz not null default now(),
@@ -142,7 +142,7 @@ create table admissions.offers (
   channel_sms boolean not null default true
 );
 
-create table admissions.level_payments (
+create table if not exists admissions.level_payments (
   id uuid primary key default gen_random_uuid(),
   application_id uuid not null references admissions.applications(id) on delete cascade,
   level catalogue.level_code not null,
@@ -155,14 +155,14 @@ create table admissions.level_payments (
 comment on table admissions.level_payments is
   'C records that F reported a paid installment. The money itself belongs to group F.';
 
-create table admissions.number_sequences (
+create table if not exists admissions.number_sequences (
   intake_year integer not null,
   programme_code text not null,
   last_value integer not null default 0,
   primary key (intake_year, programme_code)
 );
 
-create table admissions.enrolments (
+create table if not exists admissions.enrolments (
   id uuid primary key default gen_random_uuid(),
   person_id text not null references admissions.persons(student_id),
   application_id uuid references admissions.applications(id),
@@ -177,9 +177,9 @@ create table admissions.enrolments (
   created_at timestamptz not null default now()
 );
 
-create index enrolments_person_idx on admissions.enrolments (person_id);
+create index if not exists enrolments_person_idx on admissions.enrolments (person_id);
 
-create table admissions.waitlist (
+create table if not exists admissions.waitlist (
   id uuid primary key default gen_random_uuid(),
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   application_id uuid not null unique references admissions.applications(id) on delete cascade,
@@ -187,7 +187,7 @@ create table admissions.waitlist (
   since timestamptz not null default now()
 );
 
-create table admissions.country_controls (
+create table if not exists admissions.country_controls (
   country_code char(2) primary key,
   blocked boolean not null default true,
   reason text not null,
@@ -198,7 +198,7 @@ create table admissions.country_controls (
 comment on table admissions.country_controls is
   'D78: paid enrolment is open everywhere except a country the gateway or the law blocks. Empty at launch.';
 
-create table admissions.sponsor_accounts (
+create table if not exists admissions.sponsor_accounts (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   type admissions.sponsor_type not null,
@@ -208,7 +208,7 @@ create table admissions.sponsor_accounts (
   created_at timestamptz not null default now()
 );
 
-create table admissions.sponsor_seats (
+create table if not exists admissions.sponsor_seats (
   id uuid primary key default gen_random_uuid(),
   sponsor_id uuid not null references admissions.sponsor_accounts(id) on delete cascade,
   family_id uuid not null references catalogue.programme_families(id),
@@ -219,7 +219,7 @@ create table admissions.sponsor_seats (
   created_at timestamptz not null default now()
 );
 
-create table admissions.sponsor_nominations (
+create table if not exists admissions.sponsor_nominations (
   id uuid primary key default gen_random_uuid(),
   sponsor_id uuid not null references admissions.sponsor_accounts(id) on delete cascade,
   seat_id uuid references admissions.sponsor_seats(id) on delete set null,
@@ -229,7 +229,7 @@ create table admissions.sponsor_nominations (
   created_at timestamptz not null default now()
 );
 
-create table admissions.family_change_requests (
+create table if not exists admissions.family_change_requests (
   id uuid primary key default gen_random_uuid(),
   student uuid not null references auth.users(id),
   application_id uuid references admissions.applications(id),
@@ -245,7 +245,7 @@ create table admissions.family_change_requests (
   created_at timestamptz not null default now()
 );
 
-create table admissions.leave_records (
+create table if not exists admissions.leave_records (
   id uuid primary key default gen_random_uuid(),
   student uuid not null references auth.users(id),
   from_run uuid not null references catalogue.level_runs(id),
@@ -261,7 +261,7 @@ create table admissions.leave_records (
   created_at timestamptz not null default now()
 );
 
-create table admissions.readmissions (
+create table if not exists admissions.readmissions (
   id uuid primary key default gen_random_uuid(),
   person_id text not null references admissions.persons(student_id),
   prior_enrolment uuid references admissions.enrolments(id),
@@ -274,7 +274,7 @@ create table admissions.readmissions (
   created_at timestamptz not null default now()
 );
 
-create table admissions.appeals (
+create table if not exists admissions.appeals (
   id uuid primary key default gen_random_uuid(),
   application_id uuid not null references admissions.applications(id) on delete cascade,
   panel_id uuid references core.panels(id),
@@ -284,7 +284,7 @@ create table admissions.appeals (
   created_at timestamptz not null default now()
 );
 
-create table admissions.proof_requests (
+create table if not exists admissions.proof_requests (
   id uuid primary key default gen_random_uuid(),
   student uuid not null references auth.users(id),
   requested_at timestamptz not null default now(),
@@ -294,10 +294,10 @@ create table admissions.proof_requests (
   status admissions.proof_status not null default 'requested'
 );
 
-create index proof_requests_student_idx on admissions.proof_requests (student, requested_at);
+create index if not exists proof_requests_student_idx on admissions.proof_requests (student, requested_at);
 
 -- One row per reminder, so a job that runs twice still reminds once (CF10).
-create table admissions.reminders (
+create table if not exists admissions.reminders (
   id uuid primary key default gen_random_uuid(),
   application_id uuid not null references admissions.applications(id) on delete cascade,
   day integer not null,

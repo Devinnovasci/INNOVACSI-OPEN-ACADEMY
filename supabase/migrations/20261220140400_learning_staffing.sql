@@ -1,7 +1,7 @@
 -- D5: staffing on demand (D96) and the load rules (D89).
 -- Staff are assigned only to an approved run, only as the demand sheet requires and only inside the limits.
 
-create table learning.evaluations (
+create table if not exists learning.evaluations (
   id uuid primary key default gen_random_uuid(),
   instructor_id uuid not null references core.profiles(user_id) on delete cascade,
   course_id uuid references catalogue.courses(id) on delete set null,
@@ -14,7 +14,7 @@ create table learning.evaluations (
 comment on table learning.evaluations is
   'D55 results reach D as an average per course and run; E owns the survey and D uses the average for the load limits.';
 
-create table learning.conduct_outcomes (
+create table if not exists learning.conduct_outcomes (
   id uuid primary key default gen_random_uuid(),
   instructor_id uuid not null references core.profiles(user_id) on delete cascade,
   upheld boolean not null,
@@ -25,7 +25,7 @@ create table learning.conduct_outcomes (
 comment on table learning.conduct_outcomes is
   'CF12: an upheld complaint removes the person from the pool until cleared, and blocks the fourth delivery (D89).';
 
-create table learning.deliveries (
+create table if not exists learning.deliveries (
   id uuid primary key default gen_random_uuid(),
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   course_id uuid not null references catalogue.courses(id) on delete restrict,
@@ -45,7 +45,7 @@ create table learning.deliveries (
 comment on table learning.deliveries is
   'One course delivery to one section, with a named backup from the qualification list (D89). A shared or consolidated group gets one instructor.';
 
-create table learning.mentor_assignments (
+create table if not exists learning.mentor_assignments (
   id uuid primary key default gen_random_uuid(),
   section_id uuid not null references catalogue.sections(id) on delete cascade,
   mentor_id uuid not null references core.profiles(user_id),

@@ -1,6 +1,6 @@
 -- G2: documents, gap-free references, the one engine and the public verification page (D99, CF16).
 
-create table credentials.documents (
+create table if not exists credentials.documents (
   id uuid primary key default gen_random_uuid(),
   document_type credentials.document_type not null,
   person_id uuid references core.profiles (user_id) on delete set null,
@@ -28,15 +28,15 @@ create table credentials.documents (
   created_at timestamptz not null default now()
 );
 
-create index documents_person_idx on credentials.documents (person_id, document_type, status);
-create index documents_source_idx on credentials.documents (source_table, source_id);
+create index if not exists documents_person_idx on credentials.documents (person_id, document_type, status);
+create index if not exists documents_source_idx on credentials.documents (source_table, source_id);
 
 comment on table credentials.documents is
   'One row per rendered document. The data and marks are snapshotted at issue so verification survives erasure (D99, K).';
 comment on column credentials.documents.holder_name is
   'The name printed on the document, kept on the row so the verification page works after other data is erased (D99).';
 
-create table credentials.verification_lookups (
+create table if not exists credentials.verification_lookups (
   id bigserial primary key,
   reference text not null,
   found boolean not null,

@@ -13,7 +13,7 @@ $$;
 comment on function credentials.is_issuer is
   'G §11: the Registrar issues documents; the Super Admin may act everywhere in the group.';
 
-create table credentials.document_requests (
+create table if not exists credentials.document_requests (
   id uuid primary key default gen_random_uuid(),
   student uuid not null references core.profiles (user_id) on delete cascade,
   document_type credentials.document_type not null,
@@ -26,7 +26,7 @@ create table credentials.document_requests (
   handled_by uuid references core.profiles (user_id)
 );
 
-create index document_requests_student_idx on credentials.document_requests (student, document_type, requested_at);
+create index if not exists document_requests_student_idx on credentials.document_requests (student, document_type, requested_at);
 
 comment on table credentials.document_requests is
   'CF16: a student asks for a proof of enrolment or a certified copy; the Registrar fulfils it inside the SLA.';

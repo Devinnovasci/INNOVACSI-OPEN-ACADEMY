@@ -1,7 +1,7 @@
 -- H1: one shared notification pipeline for the whole platform (D42, D65, CF22).
 -- Email, SMS and in-portal alerts; classes kept apart; SMS is notices only and never a login factor.
 
-create table engage.message_templates (
+create table if not exists engage.message_templates (
   key text primary key,
   class engage.message_class not null,
   channel engage.message_channel not null,
@@ -14,7 +14,7 @@ create table engage.message_templates (
 
 -- Provider adapters sit behind a Launch Gate (CF22, S12); an adapter that has not
 -- passed its gate stays switched off and the pipeline falls back.
-create table engage.providers (
+create table if not exists engage.providers (
   name text primary key,
   channel engage.message_channel not null,
   launch_gate text not null,
@@ -23,7 +23,7 @@ create table engage.providers (
   created_at timestamptz not null default now()
 );
 
-create table engage.preferences (
+create table if not exists engage.preferences (
   user_id uuid primary key references core.profiles(user_id) on delete cascade,
   marketing_opt_out boolean not null default false,
   sms_opt_out boolean not null default false,
@@ -33,7 +33,7 @@ create table engage.preferences (
 );
 
 -- The subscriber list carries people with no account, so it holds its own token.
-create table engage.subscribers (
+create table if not exists engage.subscribers (
   id uuid primary key default gen_random_uuid(),
   email text not null,
   name text,
@@ -45,9 +45,9 @@ create table engage.subscribers (
   token text not null unique default replace(gen_random_uuid()::text, '-', ''),
   created_at timestamptz not null default now()
 );
-create unique index subscribers_email_key on engage.subscribers (lower(email));
+create unique index if not exists subscribers_email_key on engage.subscribers (lower(email));
 
-create table engage.messages (
+create table if not exists engage.messages (
   id uuid primary key default gen_random_uuid(),
   class engage.message_class not null,
   channel engage.message_channel not null,
@@ -69,8 +69,8 @@ create table engage.messages (
   dedupe_key text unique,
   created_at timestamptz not null default now()
 );
-create index messages_queue_idx on engage.messages (status, scheduled_at);
-create index messages_recipient_idx on engage.messages (recipient, created_at desc);
+create index if not exists messages_queue_idx on engage.messages (status, scheduled_at);
+create index if not exists messages_recipient_idx on engage.messages (recipient, created_at desc);
 
 -- §11: the three H offices, each on its own line.
 create or replace function engage.is_comms_staff()
@@ -458,7 +458,7 @@ begin
 end;
 $$;
 
-create view engage.v_inbox
+create or replace view engage.v_inbox
 with (security_invoker = true) as
   select m.id, m.class, m.subject, m.body, m.sent_at, m.created_at
     from engage.messages m

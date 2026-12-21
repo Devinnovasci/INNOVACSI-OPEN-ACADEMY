@@ -1,6 +1,6 @@
 -- A1: the settings registry every group uses (Master Prompt "Nothing hardcoded", Pack S8).
 
-create table core.settings (
+create table if not exists core.settings (
   key text primary key,
   value jsonb not null,
   value_type core.setting_value_type not null,
@@ -16,9 +16,9 @@ create table core.settings (
 comment on table core.settings is
   'Every value the Master Prompt marks (data): typed value, validation, owner role, default, description and history (Pack S8). Editable by the owner role without a deployment.';
 
-create index settings_owner_idx on core.settings (owner_role);
+create index if not exists settings_owner_idx on core.settings (owner_role);
 
-create table core.settings_history (
+create table if not exists core.settings_history (
   id bigserial primary key,
   key text not null,
   old_value jsonb,
@@ -30,7 +30,7 @@ create table core.settings_history (
 
 comment on table core.settings_history is 'Change log for every settings row (Pack S8).';
 
-create index settings_history_key_idx on core.settings_history (key, changed_at desc);
+create index if not exists settings_history_key_idx on core.settings_history (key, changed_at desc);
 
 create or replace function core.validate_setting_value(
   p_value jsonb,
@@ -194,7 +194,7 @@ begin
 end;
 $$;
 
-create view core.v_settings as
+create or replace view core.v_settings as
 select key, value, value_type, owner_role, default_value, validation, description,
        changed_by, changed_at,
        (value is distinct from default_value) as changed_from_default

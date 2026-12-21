@@ -1,7 +1,7 @@
 -- F2 and F3: invoices, receipts, credit notes, the gateway, manual proofs, disputes and reconciliation
 -- (D12, D85, CF7).
 
-create table finance.number_sequences (
+create table if not exists finance.number_sequences (
   kind text not null,
   fiscal_year integer not null,
   last_value integer not null default 0,
@@ -11,7 +11,7 @@ create table finance.number_sequences (
 comment on table finance.number_sequences is
   'CF7: invoices and receipts use gap-free sequences for each fiscal year; credit notes are separate.';
 
-create table finance.invoices (
+create table if not exists finance.invoices (
   id uuid primary key default gen_random_uuid(),
   student_id uuid references core.profiles(user_id) on delete cascade,
   sponsor_id uuid references admissions.sponsor_accounts(id) on delete set null,
@@ -44,10 +44,10 @@ create table finance.invoices (
 comment on table finance.invoices is
   'D12: an invoice snapshots the fee line it was made from, so a later fee change never moves it.';
 
-create index invoices_student_idx on finance.invoices (student_id, status);
-create index invoices_run_idx on finance.invoices (level_run_id, level);
+create index if not exists invoices_student_idx on finance.invoices (student_id, status);
+create index if not exists invoices_run_idx on finance.invoices (level_run_id, level);
 
-create table finance.invoice_lines (
+create table if not exists finance.invoice_lines (
   id uuid primary key default gen_random_uuid(),
   invoice_id uuid not null references finance.invoices(id) on delete cascade,
   fee_line_id uuid references finance.fee_lines(id),
@@ -60,7 +60,7 @@ create table finance.invoice_lines (
   discount numeric(12, 2) not null default 0
 );
 
-create table finance.receipts (
+create table if not exists finance.receipts (
   id uuid primary key default gen_random_uuid(),
   payment_id uuid not null unique,
   number text not null unique,
@@ -71,7 +71,7 @@ create table finance.receipts (
 comment on table finance.receipts is
   'CF7: every confirmed payment produces a receipt with its own gap-free number.';
 
-create table finance.credit_notes (
+create table if not exists finance.credit_notes (
   id uuid primary key default gen_random_uuid(),
   invoice_id uuid not null references finance.invoices(id) on delete cascade,
   number text not null unique,
@@ -82,7 +82,7 @@ create table finance.credit_notes (
   issued_at timestamptz not null default now()
 );
 
-create table finance.payments (
+create table if not exists finance.payments (
   id uuid primary key default gen_random_uuid(),
   invoice_id uuid not null references finance.invoices(id) on delete restrict,
   gateway finance.gateway not null,
@@ -101,9 +101,9 @@ create table finance.payments (
 comment on table finance.payments is
   'D85: card numbers never reach this table; the gateway reference is the only link to the provider.';
 
-create index payments_invoice_idx on finance.payments (invoice_id, status);
+create index if not exists payments_invoice_idx on finance.payments (invoice_id, status);
 
-create table finance.gateway_events (
+create table if not exists finance.gateway_events (
   id uuid primary key default gen_random_uuid(),
   gateway finance.gateway not null,
   event_id text not null,
@@ -117,7 +117,7 @@ create table finance.gateway_events (
 comment on table finance.gateway_events is
   'CF7: each gateway event is verified by signature and processed once by its idempotency key.';
 
-create table finance.manual_proofs (
+create table if not exists finance.manual_proofs (
   id uuid primary key default gen_random_uuid(),
   payment_id uuid not null unique references finance.payments(id) on delete cascade,
   file_ref text not null,
@@ -127,7 +127,7 @@ create table finance.manual_proofs (
   verified_at timestamptz
 );
 
-create table finance.disputes (
+create table if not exists finance.disputes (
   id uuid primary key default gen_random_uuid(),
   payment_id uuid not null references finance.payments(id) on delete cascade,
   opened_at timestamptz not null default now(),
@@ -138,7 +138,7 @@ create table finance.disputes (
   status finance.dispute_status not null default 'open'
 );
 
-create table finance.gateway_settlements (
+create table if not exists finance.gateway_settlements (
   id uuid primary key default gen_random_uuid(),
   gateway finance.gateway not null,
   day date not null,
@@ -148,7 +148,7 @@ create table finance.gateway_settlements (
   unique (gateway, day)
 );
 
-create table finance.reconciliation_cases (
+create table if not exists finance.reconciliation_cases (
   id uuid primary key default gen_random_uuid(),
   day date not null,
   gateway finance.gateway not null,

@@ -1,16 +1,22 @@
 -- Group K, part 2: rights cases, the three registers, retention and export registries, the breach
 -- log, incidents, alerts, cost reports and backup records (K §7, §8, §10, §12; D84, D109, CF15).
-create type ops.rights_kind as enum (
-  'access', 'rectification', 'erasure', 'portability', 'objection', 'restriction',
-  'withdrawal', 'complaint');
+do $idem$ begin
+  create type ops.rights_kind as enum (
+    'access', 'rectification', 'erasure', 'portability', 'objection', 'restriction',
+    'withdrawal', 'complaint');
+exception when duplicate_object then null; end $idem$;
 
-create type ops.rights_status as enum (
-  'open', 'identity_pending', 'in_progress', 'awaiting_person', 'closed', 'refused');
+do $idem$ begin
+  create type ops.rights_status as enum (
+    'open', 'identity_pending', 'in_progress', 'awaiting_person', 'closed', 'refused');
+exception when duplicate_object then null; end $idem$;
 
-create type ops.severity as enum ('P1', 'P2', 'P3', 'P4');
+do $idem$ begin
+  create type ops.severity as enum ('P1', 'P2', 'P3', 'P4');
+exception when duplicate_object then null; end $idem$;
 
 -- ---------------------------------------------------------------- rights cases (K §12, D84)
-create table ops.rights_cases (
+create table if not exists ops.rights_cases (
   id uuid primary key default gen_random_uuid(),
   person uuid not null,
   kind ops.rights_kind not null,
@@ -27,6 +33,7 @@ create table ops.rights_cases (
 );
 
 alter table ops.rights_cases enable row level security;
+drop policy if exists rights_cases_read on ops.rights_cases;
 create policy rights_cases_read on ops.rights_cases for select to authenticated
   using (person = core.current_actor()
          or core.has_any_role(array['DataProtectionOfficer', 'SuperAdmin']::core.role_type[]));
@@ -96,7 +103,7 @@ create or replace view ops.v_rights_due as
    where status not in ('closed', 'refused');
 
 -- ---------------------------------------------------------------- registers (K §12)
-create table ops.processing_register (
+create table if not exists ops.processing_register (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
   purpose text not null,
@@ -111,7 +118,7 @@ create table ops.processing_register (
   updated_at timestamptz not null default now()
 );
 
-create table ops.transfer_register (
+create table if not exists ops.transfer_register (
   id uuid primary key default gen_random_uuid(),
   processor text not null unique,
   country text not null,
@@ -124,7 +131,7 @@ create table ops.transfer_register (
   updated_at timestamptz not null default now()
 );
 
-create table ops.dpia_register (
+create table if not exists ops.dpia_register (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
   feature text not null,
@@ -141,10 +148,13 @@ alter table ops.processing_register enable row level security;
 alter table ops.transfer_register enable row level security;
 alter table ops.dpia_register enable row level security;
 
+drop policy if exists processing_register_read on ops.processing_register;
 create policy processing_register_read on ops.processing_register for select to authenticated
   using (core.has_any_role(array['DataProtectionOfficer', 'SuperAdmin', 'SystemAdmin']::core.role_type[]));
+drop policy if exists transfer_register_read on ops.transfer_register;
 create policy transfer_register_read on ops.transfer_register for select to authenticated
   using (core.has_any_role(array['DataProtectionOfficer', 'SuperAdmin', 'SystemAdmin']::core.role_type[]));
+drop policy if exists dpia_register_read on ops.dpia_register;
 create policy dpia_register_read on ops.dpia_register for select to authenticated
   using (core.has_any_role(array['DataProtectionOfficer', 'SuperAdmin', 'SystemAdmin']::core.role_type[]));
 
@@ -215,7 +225,7 @@ create or replace view ops.v_registers_due as
    where status <> 'retired' and coalesce(review_on, current_date) <= current_date + 30;
 
 -- ---------------------------------------------------------------- retention and export (K §12)
-create table ops.retention_rules (
+create table if not exists ops.retention_rules (
   id uuid primary key default gen_random_uuid(),
   data_class text not null,
   schema_name text not null,
@@ -230,7 +240,7 @@ create table ops.retention_rules (
   unique (schema_name, table_name, data_class)
 );
 
-create table ops.legal_holds (
+create table if not exists ops.legal_holds (
   id uuid primary key default gen_random_uuid(),
   subject_table text not null,
   subject_id text,
@@ -242,7 +252,7 @@ create table ops.legal_holds (
   closed_at timestamptz
 );
 
-create table ops.deletion_log (
+create table if not exists ops.deletion_log (
   id bigserial primary key,
   run_at timestamptz not null default now(),
   data_class text not null,
@@ -252,7 +262,7 @@ create table ops.deletion_log (
   dry_run boolean not null default false
 );
 
-create table ops.export_registry (
+create table if not exists ops.export_registry (
   schema_name text not null,
   table_name text not null,
   person_column text not null,
@@ -267,12 +277,16 @@ alter table ops.legal_holds enable row level security;
 alter table ops.deletion_log enable row level security;
 alter table ops.export_registry enable row level security;
 
+drop policy if exists retention_rules_read on ops.retention_rules;
 create policy retention_rules_read on ops.retention_rules for select to authenticated
   using (core.has_any_role(array['DataProtectionOfficer', 'SuperAdmin', 'SystemAdmin']::core.role_type[]));
+drop policy if exists legal_holds_read on ops.legal_holds;
 create policy legal_holds_read on ops.legal_holds for select to authenticated
   using (core.has_any_role(array['DataProtectionOfficer', 'SuperAdmin', 'SystemAdmin']::core.role_type[]));
+drop policy if exists deletion_log_read on ops.deletion_log;
 create policy deletion_log_read on ops.deletion_log for select to authenticated
   using (core.has_any_role(array['DataProtectionOfficer', 'SuperAdmin', 'SystemAdmin']::core.role_type[]));
+drop policy if exists export_registry_read on ops.export_registry;
 create policy export_registry_read on ops.export_registry for select to authenticated
   using (core.has_any_role(array['DataProtectionOfficer', 'SuperAdmin', 'SystemAdmin']::core.role_type[]));
 
@@ -369,7 +383,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------- breaches and incidents (K §8, §12)
-create table ops.breaches (
+create table if not exists ops.breaches (
   id uuid primary key default gen_random_uuid(),
   reference text not null unique,
   discovered_at timestamptz not null default now(),
@@ -384,7 +398,7 @@ create table ops.breaches (
   owner_role core.role_type not null default 'DataProtectionOfficer'
 );
 
-create table ops.incidents (
+create table if not exists ops.incidents (
   id uuid primary key default gen_random_uuid(),
   reference text not null unique,
   severity ops.severity not null,
@@ -401,8 +415,10 @@ create table ops.incidents (
 alter table ops.breaches enable row level security;
 alter table ops.incidents enable row level security;
 
+drop policy if exists breaches_read on ops.breaches;
 create policy breaches_read on ops.breaches for select to authenticated
   using (core.has_any_role(array['DataProtectionOfficer', 'SuperAdmin', 'SystemAdmin']::core.role_type[]));
+drop policy if exists incidents_read on ops.incidents;
 create policy incidents_read on ops.incidents for select to authenticated using (true);
 
 create or replace function ops.log_breach(
@@ -526,7 +542,7 @@ create or replace view ops.v_incidents_due as
    where status <> 'closed';
 
 -- ---------------------------------------------------------------- alerts, cost, backups (K §8, §10)
-create table ops.alert_rules (
+create table if not exists ops.alert_rules (
   code text primary key,
   metric text not null,
   threshold text not null,
@@ -536,7 +552,7 @@ create table ops.alert_rules (
   enabled boolean not null default true
 );
 
-create table ops.cost_reports (
+create table if not exists ops.cost_reports (
   id uuid primary key default gen_random_uuid(),
   period_start date not null,
   period_end date not null,
@@ -548,7 +564,7 @@ create table ops.cost_reports (
   unique (period_start, period_end, provider)
 );
 
-create table ops.backup_runs (
+create table if not exists ops.backup_runs (
   id uuid primary key default gen_random_uuid(),
   kind text not null check (kind in ('pitr_check', 'logical_dump', 'bucket_sync', 'video_copy', 'restore_drill')),
   started_at timestamptz not null default now(),
@@ -559,7 +575,7 @@ create table ops.backup_runs (
   evidence_ref text
 );
 
-create table ops.restore_drills (
+create table if not exists ops.restore_drills (
   id uuid primary key default gen_random_uuid(),
   ran_at timestamptz not null default now(),
   rto_minutes integer not null,
@@ -570,7 +586,7 @@ create table ops.restore_drills (
   note text
 );
 
-create table ops.job_heartbeats (
+create table if not exists ops.job_heartbeats (
   id bigserial primary key,
   job_code text not null,
   at timestamptz not null default now(),
@@ -584,14 +600,19 @@ alter table ops.backup_runs enable row level security;
 alter table ops.restore_drills enable row level security;
 alter table ops.job_heartbeats enable row level security;
 
+drop policy if exists alert_rules_read on ops.alert_rules;
 create policy alert_rules_read on ops.alert_rules for select to authenticated
   using (core.has_any_role(array['SystemAdmin', 'SuperAdmin']::core.role_type[]));
+drop policy if exists cost_reports_read on ops.cost_reports;
 create policy cost_reports_read on ops.cost_reports for select to authenticated
   using (core.has_any_role(array['FinanceOfficer', 'SuperAdmin']::core.role_type[]));
+drop policy if exists backup_runs_read on ops.backup_runs;
 create policy backup_runs_read on ops.backup_runs for select to authenticated
   using (core.has_any_role(array['SystemAdmin', 'SuperAdmin', 'DataProtectionOfficer']::core.role_type[]));
+drop policy if exists restore_drills_read on ops.restore_drills;
 create policy restore_drills_read on ops.restore_drills for select to authenticated
   using (core.has_any_role(array['SystemAdmin', 'SuperAdmin', 'DataProtectionOfficer']::core.role_type[]));
+drop policy if exists job_heartbeats_read on ops.job_heartbeats;
 create policy job_heartbeats_read on ops.job_heartbeats for select to authenticated
   using (core.has_any_role(array['SystemAdmin', 'SuperAdmin']::core.role_type[]));
 

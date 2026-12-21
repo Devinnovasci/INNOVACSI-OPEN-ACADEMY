@@ -1,6 +1,6 @@
 -- A5: panels, delegation and recusal (D79, Master Prompt §4).
 
-create table core.decision_types (
+create table if not exists core.decision_types (
   code text primary key,
   label text not null,
   delegable boolean not null default true,
@@ -18,9 +18,10 @@ values
   ('scholarship_award', 'Scholarship award', true, false, 'Scholarship Committee award; ratification stays with the Academic Director.'),
   ('expulsion', 'Expulsion or termination', false, true, 'Taken by the Academic Director personally (D79).'),
   ('programme_approval', 'Programme approval', false, true, 'Approved by the Academic Director; launch batches sampled by the Quality Lead.'),
-  ('panel_chair', 'Chair a panel', false, true, 'The Academic Director chairs, or the named acting Academic Director.');
+  ('panel_chair', 'Chair a panel', false, true, 'The Academic Director chairs, or the named acting Academic Director.')
+on conflict do nothing;
 
-create table core.delegations (
+create table if not exists core.delegations (
   id uuid primary key default gen_random_uuid(),
   decision_type text not null references core.decision_types(code),
   from_user uuid not null references core.profiles(user_id),
@@ -37,10 +38,10 @@ create table core.delegations (
 comment on table core.delegations is
   'A decision type delegated to a named Programme Lead from a different Domain for a set period (D79).';
 
-create index delegations_active_idx on core.delegations (decision_type, ends_on)
+create index if not exists delegations_active_idx on core.delegations (decision_type, ends_on)
   where status = 'active';
 
-create table core.panels (
+create table if not exists core.panels (
   id uuid primary key default gen_random_uuid(),
   panel_type core.panel_type not null,
   case_ref text not null,
@@ -57,7 +58,7 @@ create table core.panels (
 comment on table core.panels is
   'Malpractice and Conduct, Appeals and Scholarship panels (D79). One panel per case.';
 
-create table core.panel_members (
+create table if not exists core.panel_members (
   panel_id uuid not null references core.panels(id) on delete cascade,
   user_id uuid not null references core.profiles(user_id),
   role_in_panel core.panel_role not null,
@@ -84,7 +85,7 @@ $$;
 comment on function core.is_panel_member(uuid, uuid) is
   'Panel membership check used by RLS. SECURITY DEFINER so the policy cannot recurse.';
 
-create table core.recusals (
+create table if not exists core.recusals (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references core.profiles(user_id),
   case_ref text not null,
@@ -449,14 +450,14 @@ $$;
 comment on function core.has_delegation(text, uuid) is
   'True while a decision type is delegated to the user. Every delegated decision calls this.';
 
-create view core.v_panels as
+create or replace view core.v_panels as
 select p.id, p.panel_type, p.case_ref, p.status, p.outcome, p.created_at, p.decided_at,
        chair.display_name as chair_name,
        (select count(*) from core.panel_members m where m.panel_id = p.id) as member_count
 from core.panels p
 join core.profiles chair on chair.user_id = p.chair;
 
-create view core.v_delegations as
+create or replace view core.v_delegations as
 select d.id, d.decision_type, dt.label as decision_label, d.starts_on, d.ends_on, d.status,
        f.display_name as from_name, t.display_name as to_name, d.reason
 from core.delegations d

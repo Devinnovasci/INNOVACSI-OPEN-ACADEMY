@@ -1,6 +1,6 @@
 -- E7: the accommodations register, human-proctored sittings and the Invigilator roster (D57, CF24).
 
-create table assessment.accommodations (
+create table if not exists assessment.accommodations (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   kind assessment.accommodation_kind not null,
@@ -17,7 +17,7 @@ create table assessment.accommodations (
 comment on table assessment.accommodations is
   'CF24: read only by the Examination Officer, the panels and, inside an open rights case, the DPO. Nothing here appears on a transcript.';
 
-create table assessment.sittings (
+create table if not exists assessment.sittings (
   id uuid primary key default gen_random_uuid(),
   assessment_id uuid not null references assessment.assessments(id) on delete cascade,
   type assessment.sitting_type not null default 'human_proctored',
@@ -31,14 +31,14 @@ create table assessment.sittings (
 comment on table assessment.sittings is
   'CF24: a human-proctored slot needs an Invigilator before it starts; rooms hold up to 8 students (data).';
 
-create table assessment.sitting_roster (
+create table if not exists assessment.sitting_roster (
   id uuid primary key default gen_random_uuid(),
   sitting_id uuid not null references assessment.sittings(id) on delete cascade,
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   unique (sitting_id, student_id)
 );
 
-create table assessment.sitting_events (
+create table if not exists assessment.sitting_events (
   id uuid primary key default gen_random_uuid(),
   sitting_id uuid not null references assessment.sittings(id) on delete cascade,
   student_id uuid references core.profiles(user_id) on delete set null,

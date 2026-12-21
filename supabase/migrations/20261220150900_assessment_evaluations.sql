@@ -1,6 +1,6 @@
 -- E9: the end-of-level evaluation, anonymous and aggregated (D55).
 
-create table assessment.evaluations (
+create table if not exists assessment.evaluations (
   id uuid primary key default gen_random_uuid(),
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   course_id uuid not null references catalogue.courses(id) on delete cascade,
@@ -16,7 +16,7 @@ create table assessment.evaluations (
 comment on table assessment.evaluations is
   'D55: anonymous. The student is kept only as a hash, so an instructor sees aggregated results and never a name.';
 
-create index evaluations_run_idx on assessment.evaluations (level_run_id, course_id);
+create index if not exists evaluations_run_idx on assessment.evaluations (level_run_id, course_id);
 
 create or replace function assessment.submit_evaluation(
   p_run uuid,

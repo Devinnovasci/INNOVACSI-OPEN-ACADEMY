@@ -1,6 +1,6 @@
 -- E3: the project submission standard, versions, the AI-use declaration and similarity (D102, CF5, D62).
 
-create table assessment.projects (
+create table if not exists assessment.projects (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
@@ -15,7 +15,7 @@ create table assessment.projects (
 comment on table assessment.projects is
   'One project per student per course per level run (D5, D102). The final bundle hash is shown on the student''s receipt.';
 
-create table assessment.project_versions (
+create table if not exists assessment.project_versions (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references assessment.projects(id) on delete cascade,
   stage assessment.project_stage not null,
@@ -32,9 +32,9 @@ create table assessment.project_versions (
 comment on table assessment.project_versions is
   'Every save of the proposal, the checkpoint and the final is a timestamped version, kept for the retention period (D102).';
 
-create index project_versions_project_idx on assessment.project_versions (project_id, saved_at desc);
+create index if not exists project_versions_project_idx on assessment.project_versions (project_id, saved_at desc);
 
-create table assessment.ai_declarations (
+create table if not exists assessment.ai_declarations (
   id uuid primary key default gen_random_uuid(),
   project_version_id uuid not null references assessment.project_versions(id) on delete cascade,
   tool text not null,
@@ -46,7 +46,7 @@ create table assessment.ai_declarations (
 comment on table assessment.ai_declarations is
   'CF5: AI tools are allowed for project drafting when declared; use without a declaration is an integrity breach.';
 
-create table assessment.similarity_reports (
+create table if not exists assessment.similarity_reports (
   id uuid primary key default gen_random_uuid(),
   project_version_id uuid not null references assessment.project_versions(id) on delete cascade,
   provider text not null,

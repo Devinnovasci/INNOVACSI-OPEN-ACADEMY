@@ -1,7 +1,7 @@
 -- H3/H5: the alumni view, the directory, mentorship, chapters, events and giving
 -- (D51, D32, CF18). A graduate becomes an alumnus when the certificate is issued.
 
-create table engage.alumni (
+create table if not exists engage.alumni (
   student uuid primary key references core.profiles(user_id) on delete cascade,
   certificate_id uuid references credentials.documents(id) on delete set null,
   programme_id uuid references catalogue.programmes(id) on delete set null,
@@ -12,7 +12,7 @@ create table engage.alumni (
   updated_at timestamptz not null default now()
 );
 
-create table engage.consents (
+create table if not exists engage.consents (
   id uuid primary key default gen_random_uuid(),
   seq bigint generated always as identity,
   person uuid not null references core.profiles(user_id) on delete cascade,
@@ -22,9 +22,9 @@ create table engage.consents (
   withdrawn_at timestamptz,
   note text
 );
-create index consents_person_idx on engage.consents (person, purpose, granted_at desc);
+create index if not exists consents_person_idx on engage.consents (person, purpose, granted_at desc);
 
-create table engage.chapters (
+create table if not exists engage.chapters (
   id uuid primary key default gen_random_uuid(),
   kind engage.chapter_kind not null,
   name text not null,
@@ -37,7 +37,7 @@ create table engage.chapters (
   created_at timestamptz not null default now()
 );
 
-create table engage.chapter_members (
+create table if not exists engage.chapter_members (
   id uuid primary key default gen_random_uuid(),
   chapter uuid not null references engage.chapters(id) on delete cascade,
   alumnus uuid not null references core.profiles(user_id) on delete cascade,
@@ -45,7 +45,7 @@ create table engage.chapter_members (
   unique (chapter, alumnus)
 );
 
-create table engage.mentor_offers (
+create table if not exists engage.mentor_offers (
   alumnus uuid primary key references core.profiles(user_id) on delete cascade,
   domain_id uuid references core.org_units(id) on delete set null,
   capacity integer not null default 3,
@@ -53,7 +53,7 @@ create table engage.mentor_offers (
   conduct_accepted_at timestamptz not null default now()
 );
 
-create table engage.mentorships (
+create table if not exists engage.mentorships (
   id uuid primary key default gen_random_uuid(),
   mentor uuid not null references core.profiles(user_id) on delete cascade,
   student uuid not null references core.profiles(user_id) on delete cascade,
@@ -67,7 +67,7 @@ create table engage.mentorships (
   unique (mentor, student)
 );
 
-create table engage.alumni_events (
+create table if not exists engage.alumni_events (
   id uuid primary key default gen_random_uuid(),
   kind engage.event_kind not null,
   title text not null,
@@ -81,7 +81,7 @@ create table engage.alumni_events (
   created_at timestamptz not null default now()
 );
 
-create table engage.event_rsvps (
+create table if not exists engage.event_rsvps (
   id uuid primary key default gen_random_uuid(),
   event uuid not null references engage.alumni_events(id) on delete cascade,
   person uuid not null references core.profiles(user_id) on delete cascade,
@@ -91,7 +91,7 @@ create table engage.event_rsvps (
 );
 
 -- Gifts are separate from fees and enter F's sponsor_funds (CF18).
-create table engage.gifts (
+create table if not exists engage.gifts (
   id uuid primary key default gen_random_uuid(),
   fund_id uuid references finance.sponsor_funds(id) on delete set null,
   donor uuid references core.profiles(user_id) on delete set null,
@@ -602,6 +602,8 @@ begin
 end;
 $$;
 
-alter table engage.alumni
-  add constraint alumni_chapter_fkey foreign key (chapter_id)
-  references engage.chapters(id) on delete set null;
+do $idem$ begin
+  alter table engage.alumni
+    add constraint alumni_chapter_fkey foreign key (chapter_id)
+    references engage.chapters(id) on delete set null;
+exception when duplicate_object then null; end $idem$;

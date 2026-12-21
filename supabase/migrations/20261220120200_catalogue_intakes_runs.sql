@@ -1,7 +1,7 @@
 -- B2: intakes, cohorts, level runs, sections and student progress (§4, §6).
 -- Dates are data (D21): every other date is derived from an intake's start Monday.
 
-create table catalogue.intakes (
+create table if not exists catalogue.intakes (
   id uuid primary key default gen_random_uuid(),
   year integer not null check (year between 2026 and 2100),
   kind catalogue.intake_kind not null default 'regular',
@@ -20,7 +20,7 @@ create table catalogue.intakes (
 comment on table catalogue.intakes is
   'Two regular intakes a year, six months apart, plus the April direct-entry intake (D10, D21). The start Monday is the only date anyone sets.';
 
-create table catalogue.calendar_breaks (
+create table if not exists catalogue.calendar_breaks (
   id uuid primary key default gen_random_uuid(),
   scope catalogue.break_scope not null default 'academy',
   domain_id uuid references catalogue.domains(id) on delete cascade,
@@ -40,7 +40,7 @@ create table catalogue.calendar_breaks (
 comment on table catalogue.calendar_breaks is
   'Public holidays and scheduled breaks as data; the 13-week template shifts around them (D64).';
 
-create table catalogue.cohorts (
+create table if not exists catalogue.cohorts (
   id uuid primary key default gen_random_uuid(),
   programme_id uuid not null references catalogue.programmes(id) on delete restrict,
   intake_id uuid not null references catalogue.intakes(id) on delete restrict,
@@ -55,13 +55,13 @@ create table catalogue.cohorts (
 comment on table catalogue.cohorts is
   'A draft cohort is invisible to every portal (D19). One cohort per programme per intake.';
 
-create unique index cohorts_one_active_per_intake
+create unique index if not exists cohorts_one_active_per_intake
   on catalogue.cohorts (programme_id, intake_id)
   where status = 'active';
 
-create index cohorts_intake_idx on catalogue.cohorts (intake_id);
+create index if not exists cohorts_intake_idx on catalogue.cohorts (intake_id);
 
-create table catalogue.level_runs (
+create table if not exists catalogue.level_runs (
   id uuid primary key default gen_random_uuid(),
   cohort_id uuid not null references catalogue.cohorts(id) on delete cascade,
   level catalogue.level_code not null,
@@ -90,10 +90,10 @@ create table catalogue.level_runs (
 comment on table catalogue.level_runs is
   'A level run: 13 weeks, Monday to Sunday, results on the Friday of week 13 (§5). Carries the run-list workflow state of §9.';
 
-create index level_runs_cohort_idx on catalogue.level_runs (cohort_id);
-create index level_runs_start_idx on catalogue.level_runs (starts_on);
+create index if not exists level_runs_cohort_idx on catalogue.level_runs (cohort_id);
+create index if not exists level_runs_start_idx on catalogue.level_runs (starts_on);
 
-create table catalogue.sections (
+create table if not exists catalogue.sections (
   id uuid primary key default gen_random_uuid(),
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   label text not null,
@@ -109,7 +109,7 @@ create table catalogue.sections (
 comment on table catalogue.sections is
   'One section per run at launch; a second section needs the Programme Lead and the Finance Officer (D74).';
 
-create table catalogue.student_level_progress (
+create table if not exists catalogue.student_level_progress (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   programme_id uuid not null references catalogue.programmes(id) on delete restrict,
@@ -140,8 +140,8 @@ create table catalogue.student_level_progress (
 comment on table catalogue.student_level_progress is
   'One row per student, programme, level and attempt. B owns progress and access states; F sets fee_cleared and D reports orientation (ownership table).';
 
-create index progress_student_idx on catalogue.student_level_progress (student_id);
-create index progress_run_idx on catalogue.student_level_progress (level_run_id);
+create index if not exists progress_student_idx on catalogue.student_level_progress (student_id);
+create index if not exists progress_run_idx on catalogue.student_level_progress (level_run_id);
 
 -- Derived dates (§5): every published date comes from the start Monday.
 create or replace function catalogue.intake_derived_dates(p_intake uuid)

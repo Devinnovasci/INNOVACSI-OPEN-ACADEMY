@@ -1,7 +1,7 @@
 -- B5: the run approval list and low-enrolment consolidation (§9, D94, D95; Annex A).
 -- Students are never moved silently: every move is an offer with three answers and a deadline.
 
-create table catalogue.nearest_family_map (
+create table if not exists catalogue.nearest_family_map (
   id uuid primary key default gen_random_uuid(),
   source_family_id uuid not null references catalogue.programme_families(id) on delete cascade,
   rank smallint not null check (rank between 1 and 3),
@@ -20,9 +20,9 @@ create table catalogue.nearest_family_map (
 comment on table catalogue.nearest_family_map is
   'Annex A as versioned data: up to three ranked receiving families per family, with a relationship note (D94).';
 
-create index map_source_idx on catalogue.nearest_family_map (source_family_id, version);
+create index if not exists map_source_idx on catalogue.nearest_family_map (source_family_id, version);
 
-create table catalogue.run_lists (
+create table if not exists catalogue.run_lists (
   id uuid primary key default gen_random_uuid(),
   intake_id uuid not null unique references catalogue.intakes(id) on delete cascade,
   status catalogue.run_list_status not null default 'draft',
@@ -36,7 +36,7 @@ create table catalogue.run_lists (
 comment on table catalogue.run_lists is
   'The Academic Director approves one list per intake; no run is activated without it (D95).';
 
-create table catalogue.run_list_items (
+create table if not exists catalogue.run_list_items (
   id uuid primary key default gen_random_uuid(),
   run_list_id uuid not null references catalogue.run_lists(id) on delete cascade,
   level_run_id uuid not null unique references catalogue.level_runs(id) on delete cascade,
@@ -50,7 +50,7 @@ create table catalogue.run_list_items (
   updated_at timestamptz not null default now()
 );
 
-create table catalogue.consolidation_rounds (
+create table if not exists catalogue.consolidation_rounds (
   id uuid primary key default gen_random_uuid(),
   intake_id uuid not null references catalogue.intakes(id) on delete cascade,
   decided_on date not null,
@@ -63,7 +63,7 @@ create table catalogue.consolidation_rounds (
 comment on table catalogue.consolidation_rounds is
   'Every consolidation round is logged with counts, the map version, the offers sent and each answer (D94).';
 
-create table catalogue.move_offers (
+create table if not exists catalogue.move_offers (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   source_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
@@ -81,7 +81,7 @@ create table catalogue.move_offers (
 comment on table catalogue.move_offers is
   'The three choices of D94: accept the move, defer with the fee held, or take a full refund. Silence means deferral, never a move.';
 
-create index move_offers_source_idx on catalogue.move_offers (source_run_id, answer);
+create index if not exists move_offers_source_idx on catalogue.move_offers (source_run_id, answer);
 
 create or replace function catalogue.map_version()
 returns integer

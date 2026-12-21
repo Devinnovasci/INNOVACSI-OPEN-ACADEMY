@@ -1,6 +1,6 @@
 -- E1: the question bank, the blueprint and bank health (D56, D105).
 
-create table assessment.question_items (
+create table if not exists assessment.question_items (
   id uuid primary key default gen_random_uuid(),
   course_id uuid not null references catalogue.courses(id) on delete cascade,
   author uuid not null references core.profiles(user_id),
@@ -23,9 +23,9 @@ create table assessment.question_items (
 comment on table assessment.question_items is
   'One question. A paper is never assembled in advance: the engine draws from this bank at exam start (D72).';
 
-create index question_items_course_idx on assessment.question_items (course_id, status, topic);
+create index if not exists question_items_course_idx on assessment.question_items (course_id, status, topic);
 
-create table assessment.blueprints (
+create table if not exists assessment.blueprints (
   id uuid primary key default gen_random_uuid(),
   assessment_kind assessment.assessment_kind not null,
   course_id uuid not null references catalogue.courses(id) on delete cascade,
@@ -40,7 +40,7 @@ create table assessment.blueprints (
 comment on table assessment.blueprints is
   'Counts per topic and difficulty for one assessment kind on one course (D56). The engine draws against it.';
 
-create table assessment.item_analysis (
+create table if not exists assessment.item_analysis (
   id uuid primary key default gen_random_uuid(),
   item_id uuid not null references assessment.question_items(id) on delete cascade,
   assessment_id uuid not null,

@@ -1,11 +1,13 @@
 -- Group K, part 1: launch gates, versioned legal pages with an acceptance log, and the consent
 -- service (K §6, §12; Master §19, §22, D71). Everything here is data with an owner and a date.
-create type ops.consent_purpose as enum (
-  'marketing', 'alumni_directory', 'voice_or_video', 'face_check', 'portfolio_sharing',
-  'grade_display', 'sponsor_result_sharing', 'at_risk_analytics', 'employer_contact', 'outcomes_report');
+do $idem$ begin
+  create type ops.consent_purpose as enum (
+    'marketing', 'alumni_directory', 'voice_or_video', 'face_check', 'portfolio_sharing',
+    'grade_display', 'sponsor_result_sharing', 'at_risk_analytics', 'employer_contact', 'outcomes_report');
+exception when duplicate_object then null; end $idem$;
 
 -- ---------------------------------------------------------------- launch gates (K §6, §22)
-create table ops.gates (
+create table if not exists ops.gates (
   code text primary key,
   name text not null,
   step text not null,
@@ -25,6 +27,7 @@ comment on table ops.gates is
   'L1, L3-L9 and W1-W2 as data. A gate passes only when one of the Academic Director or the Founder asks and the other confirms (K §6).';
 
 alter table ops.gates enable row level security;
+drop policy if exists gates_read on ops.gates;
 create policy gates_read on ops.gates for select to authenticated using (true);
 
 create or replace function ops.gate_passed(p_code text)
@@ -174,7 +177,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------- legal pages (K §12)
-create table ops.legal_documents (
+create table if not exists ops.legal_documents (
   code text primary key,
   title text not null,
   owner_role core.role_type not null,
@@ -182,7 +185,7 @@ create table ops.legal_documents (
   sort_order integer not null default 100
 );
 
-create table ops.legal_versions (
+create table if not exists ops.legal_versions (
   id uuid primary key default gen_random_uuid(),
   document_code text not null references ops.legal_documents (code) on delete cascade,
   version integer not null,
@@ -193,7 +196,7 @@ create table ops.legal_versions (
   unique (document_code, version)
 );
 
-create table ops.legal_acceptances (
+create table if not exists ops.legal_acceptances (
   id uuid primary key default gen_random_uuid(),
   person uuid not null,
   document_code text not null references ops.legal_documents (code) on delete cascade,
@@ -207,8 +210,11 @@ alter table ops.legal_documents enable row level security;
 alter table ops.legal_versions enable row level security;
 alter table ops.legal_acceptances enable row level security;
 
+drop policy if exists legal_documents_read on ops.legal_documents;
 create policy legal_documents_read on ops.legal_documents for select to anon, authenticated using (true);
+drop policy if exists legal_versions_read on ops.legal_versions;
 create policy legal_versions_read on ops.legal_versions for select to anon, authenticated using (true);
+drop policy if exists legal_acceptances_read on ops.legal_acceptances;
 create policy legal_acceptances_read on ops.legal_acceptances for select to authenticated
   using (person = core.current_actor()
          or core.has_any_role(array['DataProtectionOfficer', 'SuperAdmin']::core.role_type[]));
@@ -318,7 +324,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------- consent service (K §12, D71)
-create table ops.consent_wording (
+create table if not exists ops.consent_wording (
   purpose ops.consent_purpose not null,
   version integer not null,
   text text not null,
@@ -327,7 +333,7 @@ create table ops.consent_wording (
   primary key (purpose, version)
 );
 
-create table ops.consent_events (
+create table if not exists ops.consent_events (
   id bigserial primary key,
   person uuid not null,
   purpose ops.consent_purpose not null,
@@ -341,7 +347,9 @@ create table ops.consent_events (
 alter table ops.consent_wording enable row level security;
 alter table ops.consent_events enable row level security;
 
+drop policy if exists consent_wording_read on ops.consent_wording;
 create policy consent_wording_read on ops.consent_wording for select to anon, authenticated using (true);
+drop policy if exists consent_events_read on ops.consent_events;
 create policy consent_events_read on ops.consent_events for select to authenticated
   using (person = core.current_actor()
          or core.has_any_role(array['DataProtectionOfficer', 'SuperAdmin']::core.role_type[]));

@@ -1,7 +1,7 @@
 -- F4: refunds, deferment, the repeat fee, the credit ledger and the leave/consolidation hooks
 -- (D53, D81, D94, D37).
 
-create table finance.refunds (
+create table if not exists finance.refunds (
   id uuid primary key default gen_random_uuid(),
   payment_id uuid not null references finance.payments(id) on delete restrict,
   band finance.refund_band not null,
@@ -18,7 +18,7 @@ create table finance.refunds (
 comment on table finance.refunds is
   'D53: refunds return to the original payment method at the stored exchange rate, with a refund receipt.';
 
-create table finance.credits (
+create table if not exists finance.credits (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   source finance.credit_source not null,
@@ -34,9 +34,9 @@ create table finance.credits (
 comment on table finance.credits is
   'D37, D81, D94: a credit is not cash, is non-transferable and expires.';
 
-create index credits_student_idx on finance.credits (student_id, status);
+create index if not exists credits_student_idx on finance.credits (student_id, status);
 
-create table finance.deferments (
+create table if not exists finance.deferments (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   programme_id uuid not null references catalogue.programmes(id) on delete cascade,
@@ -49,7 +49,7 @@ create table finance.deferments (
 comment on table finance.deferments is
   'D53: one deferment per programme, between levels only; the paid fee is held.';
 
-create table finance.repeat_fees (
+create table if not exists finance.repeat_fees (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,

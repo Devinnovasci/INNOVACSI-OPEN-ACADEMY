@@ -1,7 +1,7 @@
 -- D1: course records, versions, modules, lessons, guides and licences (§3 data model, §9).
 -- A course is one row in B's catalogue (D80); its content lives here, in versions.
 
-create table learning.course_versions (
+create table if not exists learning.course_versions (
   id uuid primary key default gen_random_uuid(),
   course_id uuid not null references catalogue.courses(id) on delete cascade,
   version_no integer not null check (version_no >= 1),
@@ -20,13 +20,13 @@ create table learning.course_versions (
 comment on table learning.course_versions is
   'Draft, submitted, in review, approved, published, retired (§9, CF13). A published version is archived when a later one is published, never deleted.';
 
-create index course_versions_course_idx on learning.course_versions (course_id);
+create index if not exists course_versions_course_idx on learning.course_versions (course_id);
 
 -- Only one version of a course is published at a time.
-create unique index course_versions_one_published
+create unique index if not exists course_versions_one_published
   on learning.course_versions (course_id) where state = 'published';
 
-create table learning.modules (
+create table if not exists learning.modules (
   id uuid primary key default gen_random_uuid(),
   course_version_id uuid not null references learning.course_versions(id) on delete cascade,
   ordinal integer not null check (ordinal >= 1),
@@ -35,7 +35,7 @@ create table learning.modules (
   unique (course_version_id, ordinal)
 );
 
-create table learning.lessons (
+create table if not exists learning.lessons (
   id uuid primary key default gen_random_uuid(),
   module_id uuid not null references learning.modules(id) on delete cascade,
   ordinal integer not null check (ordinal >= 1),
@@ -51,7 +51,7 @@ comment on table learning.lessons is
   'A lesson is a video, a reading, guided practice, a demonstration, a live slot or a project brief. There is no quiz kind (§9).';
 
 -- A recorded lesson carries captions and a transcript reviewed by its instructor (CF13).
-create table learning.lesson_media (
+create table if not exists learning.lesson_media (
   lesson_id uuid primary key references learning.lessons(id) on delete cascade,
   stream_id text,
   captions_ref text,
@@ -61,7 +61,7 @@ create table learning.lesson_media (
   created_at timestamptz not null default now()
 );
 
-create table learning.course_guides (
+create table if not exists learning.course_guides (
   version_id uuid primary key references learning.course_versions(id) on delete cascade,
   software_env text not null,
   hosted_alternative text not null,
@@ -76,7 +76,7 @@ create table learning.course_guides (
 comment on table learning.course_guides is
   'D14, D107: the software environment, the free hosted alternative and the compute-and-data pack. A cross-listed guide may not depend on one family.';
 
-create table learning.licences (
+create table if not exists learning.licences (
   id uuid primary key default gen_random_uuid(),
   version_id uuid not null references learning.course_versions(id) on delete cascade,
   item_type learning.licence_item not null,
@@ -89,7 +89,7 @@ create table learning.licences (
 comment on table learning.licences is
   'CF13, D107: the licence of every dataset, image, video and reading. A required reading is open access; paywalled material is never required.';
 
-create table learning.quality_reviews (
+create table if not exists learning.quality_reviews (
   id uuid primary key default gen_random_uuid(),
   version_id uuid not null references learning.course_versions(id) on delete cascade,
   checklist jsonb not null default '{}'::jsonb,
@@ -100,7 +100,7 @@ create table learning.quality_reviews (
   at timestamptz not null default now()
 );
 
-create table learning.approvals (
+create table if not exists learning.approvals (
   version_id uuid primary key references learning.course_versions(id) on delete cascade,
   programme_lead_at timestamptz,
   programme_lead_by uuid references core.profiles(user_id),
@@ -114,7 +114,7 @@ create table learning.approvals (
 comment on table learning.approvals is
   'D88: the Programme Lead, the Curriculum and Quality Lead and the Academic Director each approve before a course is published. No one approves alone.';
 
-create table learning.errata (
+create table if not exists learning.errata (
   id uuid primary key default gen_random_uuid(),
   version_id uuid not null references learning.course_versions(id) on delete cascade,
   description text not null,
@@ -127,7 +127,7 @@ create table learning.errata (
 comment on table learning.errata is
   'CF13: during a run only an erratum that does not alter assessed content is allowed, approved by the Curriculum and Quality Lead and announced to the class.';
 
-create table learning.link_checks (
+create table if not exists learning.link_checks (
   id uuid primary key default gen_random_uuid(),
   version_id uuid not null references learning.course_versions(id) on delete cascade,
   url text not null,
@@ -137,7 +137,7 @@ create table learning.link_checks (
   unique (version_id, url)
 );
 
-create table learning.takedowns (
+create table if not exists learning.takedowns (
   id uuid primary key default gen_random_uuid(),
   complainant text not null,
   material_ref text not null,
@@ -152,7 +152,7 @@ create table learning.takedowns (
 comment on table learning.takedowns is
   'CF13: a rights-holder complaint is acknowledged within 2 working days and the material removed pending review, with the outcome logged.';
 
-create table learning.offline_packages (
+create table if not exists learning.offline_packages (
   id uuid primary key default gen_random_uuid(),
   version_id uuid not null references learning.course_versions(id) on delete cascade,
   ref text not null,
@@ -164,7 +164,7 @@ create table learning.offline_packages (
 comment on table learning.offline_packages is
   'CF9: downloadable, versioned packages usable offline, so a weak connection never blocks study.';
 
-create table learning.viewer_preferences (
+create table if not exists learning.viewer_preferences (
   student_id uuid primary key references core.profiles(user_id) on delete cascade,
   data_saver boolean not null default false,
   audio_only boolean not null default false,
@@ -174,7 +174,7 @@ create table learning.viewer_preferences (
 comment on table learning.viewer_preferences is
   'CF9: the data-saver switch and the audio-only option. The player is J''s; the preference is D''s.';
 
-create table learning.watch_progress (
+create table if not exists learning.watch_progress (
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   lesson_id uuid not null references learning.lessons(id) on delete cascade,
   pct numeric(5, 2) not null default 0 check (pct between 0 and 100),
@@ -182,7 +182,7 @@ create table learning.watch_progress (
   primary key (student_id, lesson_id)
 );
 
-create table learning.orientation_completions (
+create table if not exists learning.orientation_completions (
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   completed_at timestamptz not null default now(),

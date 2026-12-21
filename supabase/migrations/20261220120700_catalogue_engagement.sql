@@ -1,7 +1,7 @@
 -- B7: engagement tracking and at-risk alerts (§8, CF3, D41).
 -- Attendance never changes a mark; a student who watches every recording is never flagged.
 
-create table catalogue.engagement_weeks (
+create table if not exists catalogue.engagement_weeks (
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   week_no smallint not null check (week_no between 1 and 13),
@@ -16,7 +16,7 @@ create table catalogue.engagement_weeks (
 comment on table catalogue.engagement_weeks is
   'Per student per week: live minutes, recording watched, milestone submitted. The student can see their own row (D41).';
 
-create table catalogue.at_risk_alerts (
+create table if not exists catalogue.at_risk_alerts (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
@@ -31,7 +31,7 @@ create table catalogue.at_risk_alerts (
 comment on table catalogue.at_risk_alerts is
   'Escalation of §8: one week not engaged shows behind; two consecutive weeks alert the mentor; four weeks in a level need a written recovery plan.';
 
-create unique index at_risk_alerts_open_once
+create unique index if not exists at_risk_alerts_open_once
   on catalogue.at_risk_alerts (student_id, level_run_id, reason)
   where resolved_at is null;
 

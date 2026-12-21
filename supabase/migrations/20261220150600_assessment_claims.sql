@@ -1,6 +1,6 @@
 -- E6: extenuating circumstances, make-ups and platform failure (CF1).
 
-create table assessment.extenuating_claims (
+create table if not exists assessment.extenuating_claims (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
@@ -19,7 +19,7 @@ create table assessment.extenuating_claims (
 comment on table assessment.extenuating_claims is
   'CF1: filed within 5 working days of the missed item with evidence; the Examination Officer decides within 3 working days.';
 
-create table assessment.incidents (
+create table if not exists assessment.incidents (
   id uuid primary key default gen_random_uuid(),
   kind assessment.incident_kind not null,
   started_at timestamptz not null,
@@ -34,7 +34,7 @@ create table assessment.incidents (
 comment on table assessment.incidents is
   'CF1: an outage of more than 15 minutes inside an exam window gives every affected student a re-sit or an equal extension.';
 
-create table assessment.incident_remedies (
+create table if not exists assessment.incident_remedies (
   id uuid primary key default gen_random_uuid(),
   incident_id uuid not null references assessment.incidents(id) on delete cascade,
   student_id uuid not null references core.profiles(user_id) on delete cascade,

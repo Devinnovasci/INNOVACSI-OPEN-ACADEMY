@@ -1,7 +1,7 @@
 -- A6: backup holders, acting assignments, the on-call rota and capacity triggers
 -- (D101, D108, CF23).
 
-create table core.role_backups (
+create table if not exists core.role_backups (
   id uuid primary key default gen_random_uuid(),
   role_type core.role_type not null references core.role_types(code),
   org_unit_type core.org_unit_type not null,
@@ -18,7 +18,7 @@ create table core.role_backups (
 comment on table core.role_backups is
   'Every staff role has a named backup holder, reviewed by the Academic Director at each intake (D101).';
 
-create table core.on_call_rota (
+create table if not exists core.on_call_rota (
   id uuid primary key default gen_random_uuid(),
   starts_at timestamptz not null,
   ends_at timestamptz not null,
@@ -33,7 +33,7 @@ create table core.on_call_rota (
 comment on table core.on_call_rota is
   'The on-call rota always names at least two people: the System Admin and a backup engineer (D101, Launch Gate L9).';
 
-create table core.capacity_triggers (
+create table if not exists core.capacity_triggers (
   role_type core.role_type not null references core.role_types(code),
   measure_key text not null,
   trigger_value numeric not null,
@@ -47,7 +47,7 @@ create table core.capacity_triggers (
 comment on table core.capacity_triggers is
   'Each role has a measure and a trigger, held as data and reviewed at each intake (D108).';
 
-create table core.capacity_snapshots (
+create table if not exists core.capacity_snapshots (
   id uuid primary key default gen_random_uuid(),
   taken_at timestamptz not null default now(),
   role_type core.role_type not null references core.role_types(code),
@@ -62,7 +62,7 @@ create table core.capacity_snapshots (
 comment on table core.capacity_snapshots is
   'A snapshot at each intake and monthly; a met trigger creates a task (D108).';
 
-create index capacity_snapshots_recent_idx on core.capacity_snapshots (taken_at desc, role_type);
+create index if not exists capacity_snapshots_recent_idx on core.capacity_snapshots (taken_at desc, role_type);
 
 -- Backups ------------------------------------------------------------------------
 
@@ -353,7 +353,7 @@ $$;
 comment on function core.evaluate_capacity(core.role_type, text, numeric, text, text) is
   'Records a snapshot and, when the trigger is met, raises the tasks for the Academic Director and the Finance Officer (D108).';
 
-create view core.v_capacity_status as
+create or replace view core.v_capacity_status as
 select t.role_type,
        t.measure_key,
        t.trigger_value,
@@ -373,7 +373,7 @@ left join lateral (
 
 comment on view core.v_capacity_status is 'Capacity triggers page (A7): each measure, its trigger and the latest snapshot.';
 
-create view core.v_on_call_status as
+create or replace view core.v_on_call_status as
 select r.id, r.starts_at, r.ends_at,
        p.display_name as primary_name, b.display_name as backup_name,
        core.on_call_alert() as alert
@@ -382,7 +382,7 @@ join core.profiles p on p.user_id = r.primary_user
 join core.profiles b on b.user_id = r.backup_user
 where now() between r.starts_at and r.ends_at;
 
-create view core.v_role_backups as
+create or replace view core.v_role_backups as
 select rb.id, rb.role_type, rt.label as role_label, rb.org_unit_type, rb.org_unit_id,
        ou.name as org_unit_name,
        pr.display_name as primary_name, bk.display_name as backup_name,

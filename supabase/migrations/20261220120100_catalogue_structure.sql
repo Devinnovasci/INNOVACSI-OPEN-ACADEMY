@@ -1,7 +1,7 @@
 -- B1: catalogue structure — Domains, programme families, programmes, levels, courses (§5, §5A).
 -- Nothing academic is hardcoded: the 33 families and 99 levels arrive through the seed.
 
-create table catalogue.domains (
+create table if not exists catalogue.domains (
   id uuid primary key default gen_random_uuid(),
   code text not null unique,
   name text not null,
@@ -15,7 +15,7 @@ create table catalogue.domains (
 comment on table catalogue.domains is
   'The three Domains of §5A. A Domain separates programmes and owns a catalogue page and Programme Lead assignment; it adds no academic rule (D68).';
 
-create table catalogue.programme_families (
+create table if not exists catalogue.programme_families (
   id uuid primary key default gen_random_uuid(),
   domain_id uuid not null references catalogue.domains(id) on delete restrict,
   code text not null unique,
@@ -31,10 +31,10 @@ create table catalogue.programme_families (
 comment on table catalogue.programme_families is
   'The 33 programme families of §5A. Never hard-deleted: active, phased_out, archived (D26, D76).';
 
-create index programme_families_domain_idx on catalogue.programme_families (domain_id);
+create index if not exists programme_families_domain_idx on catalogue.programme_families (domain_id);
 
 -- One programme per family: one admission, nine months (§5).
-create table catalogue.programmes (
+create table if not exists catalogue.programmes (
   id uuid primary key default gen_random_uuid(),
   family_id uuid not null unique references catalogue.programme_families(id) on delete restrict,
   name text not null,
@@ -49,7 +49,7 @@ create table catalogue.programmes (
 comment on table catalogue.programmes is
   'One programme per family, nine months, three levels (D20).';
 
-create table catalogue.levels (
+create table if not exists catalogue.levels (
   id uuid primary key default gen_random_uuid(),
   programme_id uuid not null references catalogue.programmes(id) on delete cascade,
   level catalogue.level_code not null,
@@ -69,7 +69,7 @@ create table catalogue.levels (
 comment on table catalogue.levels is
   'Beginner, Intermediate, Advanced inside one programme. The order is enforced (D20).';
 
-create table catalogue.courses (
+create table if not exists catalogue.courses (
   id uuid primary key default gen_random_uuid(),
   code text not null unique,
   title text not null,
@@ -85,9 +85,9 @@ create table catalogue.courses (
 comment on table catalogue.courses is
   'A course is its own record and may be cross-listed into several families (D80). Group D owns authoring; B stores hours and publication state (D75).';
 
-create index courses_status_idx on catalogue.courses (status);
+create index if not exists courses_status_idx on catalogue.courses (status);
 
-create table catalogue.course_levels (
+create table if not exists catalogue.course_levels (
   course_id uuid not null references catalogue.courses(id) on delete cascade,
   level_id uuid not null references catalogue.levels(id) on delete cascade,
   primary key (course_id, level_id)
@@ -96,7 +96,7 @@ create table catalogue.course_levels (
 comment on table catalogue.course_levels is
   'Cross-listing (D80). A course may sit at the same level in several families and in more than one Domain, and creates no academic rule linking them.';
 
-create index course_levels_level_idx on catalogue.course_levels (level_id);
+create index if not exists course_levels_level_idx on catalogue.course_levels (level_id);
 
 -- Every catalogue record is registered against its scope unit so A's in_scope() resolves it.
 create or replace function catalogue.register_scope(
@@ -373,6 +373,7 @@ begin
 end;
 $$;
 
+drop trigger if exists courses_enforce_hours on catalogue.courses;
 create trigger courses_enforce_hours
   before insert or update of course_hours on catalogue.courses
   for each row execute function catalogue.enforce_course_hours();

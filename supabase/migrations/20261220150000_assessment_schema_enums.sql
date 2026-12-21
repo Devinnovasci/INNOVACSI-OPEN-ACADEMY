@@ -6,54 +6,102 @@ create schema if not exists assessment;
 comment on schema assessment is
   'Group E: question bank, CBT engine and exam instances, projects, marking, rolling moderation, results, remarking, supplementary work, claims, accommodations, sittings, integrity cases and evaluations.';
 
-create type assessment.assessment_kind as enum ('monthly_test_1', 'monthly_test_2', 'final_exam');
+do $idem$ begin
+  create type assessment.assessment_kind as enum ('monthly_test_1', 'monthly_test_2', 'final_exam');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.component as enum ('monthly_test_1', 'monthly_test_2', 'project', 'final_exam');
+do $idem$ begin
+  create type assessment.component as enum ('monthly_test_1', 'monthly_test_2', 'project', 'final_exam');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.item_status as enum ('draft', 'reviewed', 'active', 'rested', 'retired');
+do $idem$ begin
+  create type assessment.item_status as enum ('draft', 'reviewed', 'active', 'rested', 'retired');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.item_difficulty as enum ('easy', 'medium', 'hard');
+do $idem$ begin
+  create type assessment.item_difficulty as enum ('easy', 'medium', 'hard');
+exception when duplicate_object then null; end $idem$;
 
 -- A monthly test runs a lighter proctoring profile than a final exam (D7).
-create type assessment.proctor_mode as enum ('automated_full', 'automated_light', 'human_only');
+do $idem$ begin
+  create type assessment.proctor_mode as enum ('automated_full', 'automated_light', 'human_only');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.assessment_status as enum ('scheduled', 'open', 'closed', 'voided');
+do $idem$ begin
+  create type assessment.assessment_status as enum ('scheduled', 'open', 'closed', 'voided');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.sitting_type as enum ('automated', 'human_proctored');
+do $idem$ begin
+  create type assessment.sitting_type as enum ('automated', 'human_proctored');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.instance_status as enum ('started', 'submitted', 'expired', 'voided');
+do $idem$ begin
+  create type assessment.instance_status as enum ('started', 'submitted', 'expired', 'voided');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.project_stage as enum ('proposal', 'checkpoint', 'final');
+do $idem$ begin
+  create type assessment.project_stage as enum ('proposal', 'checkpoint', 'final');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.project_status as enum ('open', 'submitted', 'marked', 'moderated', 'compiled', 'published');
+do $idem$ begin
+  create type assessment.project_status as enum ('open', 'submitted', 'marked', 'moderated', 'compiled', 'published');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.mark_status as enum ('draft', 'submitted', 'moderated', 'final');
+do $idem$ begin
+  create type assessment.mark_status as enum ('draft', 'submitted', 'moderated', 'final');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.moderation_reason as enum ('distinction', 'borderline', 'fail', 'random', 'tolerance');
+do $idem$ begin
+  create type assessment.moderation_reason as enum ('distinction', 'borderline', 'fail', 'random', 'tolerance');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.moderation_status as enum ('queued', 'assigned', 'remarked', 'agreed', 'escalated');
+do $idem$ begin
+  create type assessment.moderation_status as enum ('queued', 'assigned', 'remarked', 'agreed', 'escalated');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.result_status as enum ('draft', 'compiled', 'published', 'final');
+do $idem$ begin
+  create type assessment.result_status as enum ('draft', 'compiled', 'published', 'final');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.grade_band as enum ('distinction', 'merit', 'pass', 'fail');
+do $idem$ begin
+  create type assessment.grade_band as enum ('distinction', 'merit', 'pass', 'fail');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.remark_status as enum ('requested', 'assigned', 'completed', 'refused');
+do $idem$ begin
+  create type assessment.remark_status as enum ('requested', 'assigned', 'completed', 'refused');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.supplementary_status as enum ('requested', 'submitted', 'marked', 'closed');
+do $idem$ begin
+  create type assessment.supplementary_status as enum ('requested', 'submitted', 'marked', 'closed');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.claim_status as enum ('filed', 'accepted', 'refused', 'appealed');
+do $idem$ begin
+  create type assessment.claim_status as enum ('filed', 'accepted', 'refused', 'appealed');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.accommodation_kind as enum ('extra_time', 'assistive_tool', 'human_proctored', 'other');
+do $idem$ begin
+  create type assessment.accommodation_kind as enum ('extra_time', 'assistive_tool', 'human_proctored', 'other');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.accommodation_status as enum ('requested', 'granted', 'refused', 'expired');
+do $idem$ begin
+  create type assessment.accommodation_status as enum ('requested', 'granted', 'refused', 'expired');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.case_type as enum ('malpractice', 'plagiarism', 'collusion', 'ai_misuse', 'conduct');
+do $idem$ begin
+  create type assessment.case_type as enum ('malpractice', 'plagiarism', 'collusion', 'ai_misuse', 'conduct');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.case_status as enum ('open', 'evidence', 'opinion', 'decided', 'closed');
+do $idem$ begin
+  create type assessment.case_status as enum ('open', 'evidence', 'opinion', 'decided', 'closed');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.incident_kind as enum ('platform', 'conferencing', 'network');
+do $idem$ begin
+  create type assessment.incident_kind as enum ('platform', 'conferencing', 'network');
+exception when duplicate_object then null; end $idem$;
 
-create type assessment.evaluation_target as enum ('course', 'instructor');
+do $idem$ begin
+  create type assessment.evaluation_target as enum ('course', 'instructor');
+exception when duplicate_object then null; end $idem$;
 
 -- Who may see and do what. Every policy and guard calls these, never a role name in the browser (Pack S3).
 create or replace function assessment.is_exam_staff(p_user uuid default core.current_actor())

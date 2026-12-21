@@ -10,7 +10,7 @@ grant usage on schema platform to anon, authenticated, service_role;
 
 -- The five apps on their confirmed subdomains (J §3). A session on one is not a session on
 -- another, so each app carries its own cookie scope.
-create table platform.apps (
+create table if not exists platform.apps (
   code text primary key check (code in ('www', 'apply', 'learn', 'staff', 'verify')),
   label text not null,
   subdomain text not null unique,
@@ -24,11 +24,12 @@ insert into platform.apps (code, label, subdomain, description) values
   ('apply', 'Apply', 'apply', 'Account, readiness check, application, offer, payment and registration.'),
   ('learn', 'Student Portal', 'learn', 'Student Portal, alumni view, exam client, sponsor and employer views.'),
   ('staff', 'Staff Portal', 'staff', 'One platform, one dashboard per role, rendered from the role''s scope.'),
-  ('verify', 'Verify a Certificate', 'verify', 'Public verification of a certificate or statement.');
+  ('verify', 'Verify a Certificate', 'verify', 'Public verification of a certificate or statement.')
+on conflict do nothing;
 
 -- The InstitutionProfile is the single home of the name, the tagline and the domain (J §4).
 -- The tagline is read from here and is never shortened or typed into a page.
-create table platform.institution_profile (
+create table if not exists platform.institution_profile (
   id boolean primary key default true check (id),
   name text not null,
   legal_name text not null,
@@ -45,11 +46,12 @@ create table platform.institution_profile (
 insert into platform.institution_profile (name, legal_name, tagline, domain, powered_by)
 values ('InnovaSci Open Academy', 'InnovaSci Open Academy Ltd',
         'Learn without limits. Lead without fear.',
-        'innovasciopenacademy.com.ng', 'InnovaSci');
+        'innovasciopenacademy.com.ng', 'InnovaSci')
+on conflict do nothing;
 
 -- Navigation is data (J §8): a page is a row, never a role check in code. A route guard reads
 -- this table, so a new page is a seed row, not a deployment.
-create table platform.nav_items (
+create table if not exists platform.nav_items (
   id uuid primary key default gen_random_uuid(),
   app text not null references platform.apps (code) on delete cascade,
   parent_id uuid references platform.nav_items (id) on delete cascade,
@@ -68,8 +70,8 @@ create table platform.nav_items (
   unique (app, route, label)
 );
 
-create index nav_items_app_idx on platform.nav_items (app, sort_order);
-create index nav_items_parent_idx on platform.nav_items (parent_id);
+create index if not exists nav_items_app_idx on platform.nav_items (app, sort_order);
+create index if not exists nav_items_parent_idx on platform.nav_items (parent_id);
 
 comment on column platform.nav_items.roles is
   'Roles that may see the page. Empty with is_public means everyone, signed in or not.';
@@ -81,10 +83,14 @@ alter table platform.apps enable row level security;
 alter table platform.institution_profile enable row level security;
 alter table platform.nav_items enable row level security;
 
+drop policy if exists apps_read on platform.apps;
 create policy apps_read on platform.apps for select to anon, authenticated using (true);
+drop policy if exists profile_read on platform.institution_profile;
 create policy profile_read on platform.institution_profile for select to anon, authenticated using (true);
+drop policy if exists nav_read_public on platform.nav_items;
 create policy nav_read_public on platform.nav_items
   for select to anon using (is_public and visible);
+drop policy if exists nav_read_signed_in on platform.nav_items;
 create policy nav_read_signed_in on platform.nav_items
   for select to authenticated using (visible);
 

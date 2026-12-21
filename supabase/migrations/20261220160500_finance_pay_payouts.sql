@@ -1,7 +1,7 @@
 -- F7: the rate card, contracts, payables and payout batches under the two-person rule
 -- (D13, D87, D88, CF7).
 
-create table finance.rate_cards (
+create table if not exists finance.rate_cards (
   id uuid primary key default gen_random_uuid(),
   item text not null,
   base numeric(12, 2) not null default 0 check (base >= 0),
@@ -15,7 +15,7 @@ create table finance.rate_cards (
 comment on table finance.rate_cards is
   'D13: the teaching rate card, owned by the Finance Officer and stored as data.';
 
-create table finance.retainers (
+create table if not exists finance.retainers (
   id uuid primary key default gen_random_uuid(),
   role_type core.role_type not null,
   amount numeric(12, 2) not null check (amount >= 0),
@@ -27,7 +27,7 @@ create table finance.retainers (
 comment on table finance.retainers is
   'D87: monthly retainers by role, anchored to Nigerian salary data and reviewed each intake.';
 
-create table finance.contracts (
+create table if not exists finance.contracts (
   id uuid primary key default gen_random_uuid(),
   person_id uuid not null references core.profiles(user_id) on delete cascade,
   role_type core.role_type not null,
@@ -43,7 +43,7 @@ create table finance.contracts (
 comment on table finance.contracts is
   'D13, §19A: the Finance Officer records each contract; legal text comes from group K.';
 
-create table finance.payout_batches (
+create table if not exists finance.payout_batches (
   id uuid primary key default gen_random_uuid(),
   prepared_by uuid not null references core.profiles(user_id),
   approved_by uuid references core.profiles(user_id),
@@ -58,7 +58,7 @@ create table finance.payout_batches (
 comment on table finance.payout_batches is
   'CF7: the Finance Officer prepares and the Academic Director approves; nobody does both.';
 
-create table finance.payables (
+create table if not exists finance.payables (
   id uuid primary key default gen_random_uuid(),
   person_id uuid not null references core.profiles(user_id) on delete cascade,
   kind finance.payable_kind not null,
@@ -75,10 +75,10 @@ create table finance.payables (
 comment on table finance.payables is
   'D13, D88: teaching pay follows the rate card and is due after the final result date.';
 
-create unique index payables_build_fee_once_idx on finance.payables (person_id, course_id)
+create unique index if not exists payables_build_fee_once_idx on finance.payables (person_id, course_id)
   where kind = 'build_fee';
 
-create index payables_due_idx on finance.payables (status, due_after);
+create index if not exists payables_due_idx on finance.payables (status, due_after);
 
 create or replace function finance.rate_value(p_item text, p_on date default current_date)
 returns finance.rate_cards

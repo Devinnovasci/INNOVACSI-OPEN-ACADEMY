@@ -1,7 +1,7 @@
 -- A3/A4: staff and student second factors, sessions, trusted devices, factor resets
 -- (D18, D103, CF4, Pack S4).
 
-create table core.student_security (
+create table if not exists core.student_security (
   user_id uuid primary key references core.profiles(user_id) on delete cascade,
   second_factor_enrolled_at timestamptz,
   factor_type core.factor_type,
@@ -13,11 +13,12 @@ create table core.student_security (
 comment on table core.student_security is
   'Student factor state (D103, CF4). Reduced assurance marks the audited email-code fallback and is reviewed by Support each intake.';
 
+drop trigger if exists student_security_set_updated_at on core.student_security;
 create trigger student_security_set_updated_at
   before update on core.student_security
   for each row execute function core.set_updated_at();
 
-create table core.trusted_devices (
+create table if not exists core.trusted_devices (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references core.profiles(user_id) on delete cascade,
   device_hash text not null,
@@ -30,7 +31,7 @@ create table core.trusted_devices (
 comment on table core.trusted_devices is
   'A private device may be trusted for up to 30 days (data). Never trusted for proctored assessments, contact or payment changes, or certificate download (CF4).';
 
-create table core.active_sessions (
+create table if not exists core.active_sessions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references core.profiles(user_id) on delete cascade,
   session_ref text not null,
@@ -43,11 +44,11 @@ create table core.active_sessions (
 comment on table core.active_sessions is
   'Sessions the student can see and end (CF4). During an exam only one active session is allowed.';
 
-create unique index active_sessions_one_exam_session
+create unique index if not exists active_sessions_one_exam_session
   on core.active_sessions (user_id)
   where context = 'exam' and ended_at is null;
 
-create table core.factor_resets (
+create table if not exists core.factor_resets (
   id uuid primary key default gen_random_uuid(),
   subject_user uuid not null references core.profiles(user_id) on delete cascade,
   subject_kind core.account_kind not null check (subject_kind in ('staff', 'student')),
@@ -67,8 +68,8 @@ create table core.factor_resets (
 comment on table core.factor_resets is
   'A lost factor needs an identity check and a second approver (D103, 5.3). Every reset is audit-logged and counted.';
 
-create index factor_resets_subject_idx on core.factor_resets (subject_user, created_at desc);
-create index factor_resets_status_idx on core.factor_resets (status);
+create index if not exists factor_resets_subject_idx on core.factor_resets (subject_user, created_at desc);
+create index if not exists factor_resets_status_idx on core.factor_resets (status);
 
 -- GoTrue owns auth.mfa_factors and auth.sessions. They exist on a hosted project but not in
 -- the bare Postgres image, so every reference is guarded and the triggers are installed
@@ -163,6 +164,7 @@ begin
 end;
 $$;
 
+drop trigger if exists profiles_require_factor on core.profiles;
 create trigger profiles_require_factor
   before insert or update of status, account_kind on core.profiles
   for each row execute function core.enforce_profile_factor();
@@ -568,7 +570,7 @@ begin
 end;
 $$;
 
-create view core.v_student_security as
+create or replace view core.v_student_security as
 select p.user_id,
        p.display_name,
        p.email,

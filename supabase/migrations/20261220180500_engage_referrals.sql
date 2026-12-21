@@ -1,14 +1,14 @@
 -- H4: referral tracking and abuse review (D37, D77). H tracks the events and verifies
 -- them; F owns the credit ledger and issues the credit.
 
-create table engage.referral_codes (
+create table if not exists engage.referral_codes (
   code text primary key,
   owner uuid not null unique references core.profiles(user_id) on delete cascade,
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
 
-create table engage.referral_events (
+create table if not exists engage.referral_events (
   id uuid primary key default gen_random_uuid(),
   code text not null references engage.referral_codes(code) on delete cascade,
   event engage.referral_event not null,
@@ -17,9 +17,9 @@ create table engage.referral_events (
   at timestamptz not null default now(),
   meta jsonb not null default '{}'::jsonb
 );
-create index referral_events_code_idx on engage.referral_events (code, at);
+create index if not exists referral_events_code_idx on engage.referral_events (code, at);
 
-create table engage.referral_attributions (
+create table if not exists engage.referral_attributions (
   id uuid primary key default gen_random_uuid(),
   code text not null references engage.referral_codes(code) on delete cascade,
   referrer uuid not null references core.profiles(user_id) on delete cascade,
@@ -42,7 +42,7 @@ create table engage.referral_attributions (
   unique (code, referred_email)
 );
 
-create table engage.referral_reviews (
+create table if not exists engage.referral_reviews (
   id uuid primary key default gen_random_uuid(),
   attribution uuid not null references engage.referral_attributions(id) on delete cascade,
   reason text not null,
