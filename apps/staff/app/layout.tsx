@@ -15,6 +15,7 @@ const NAV = [
   { href: '/governance', label: 'Governance' },
   { href: '/backups', label: 'Backups and cover' },
   { href: '/programmes', label: 'Programmes' },
+  { href: '/admissions', label: 'Admissions' },
   { href: '/intakes', label: 'Intakes and runs' },
   { href: '/run-list', label: 'Run list' },
   { href: '/capacity', label: 'Capacity' },
