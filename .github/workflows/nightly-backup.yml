@@ -10,43 +10,47 @@ on:
 jobs:
   dump-and-sync:
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Check the point-in-time recovery window
-        if: ${{ secrets.SUPABASE_DB_URL != '' }}
-        run: psql "${{ secrets.SUPABASE_DB_URL }}" -Atc "select 1" > /dev/null && echo "database reachable"
+        if: env.SUPABASE_DB_URL != ''
+        run: psql "$SUPABASE_DB_URL" -Atc "select 1" > /dev/null && echo "database reachable"
 
       - name: Logical dump
-        if: ${{ secrets.SUPABASE_DB_URL != '' }}
+        if: env.SUPABASE_DB_URL != ''
         run: |
           mkdir -p backup
-          pg_dump --no-owner --no-privileges "${{ secrets.SUPABASE_DB_URL }}" \
+          pg_dump --no-owner --no-privileges "$SUPABASE_DB_URL" \
             | gpg --batch --yes --symmetric --cipher-algo AES256 \
-                --passphrase "${{ secrets.BACKUP_PASSPHRASE }}" \
+                --passphrase "$BACKUP_PASSPHRASE" \
             > "backup/innovasci-$(date -u +%Y%m%dT%H%M%SZ).sql.gpg"
           ls -l backup
 
       - name: Copy to the second provider
-        if: ${{ secrets.R2_ACCOUNT_ID != '' }}
+        if: env.R2_ACCOUNT_ID != ''
         env:
           RCLONE_CONFIG_R2_TYPE: s3
           RCLONE_CONFIG_R2_PROVIDER: Cloudflare
           RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          RCLONE_CONFIG_R2_ENDPOINT: https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com
         run: |
           rclone copy backup r2:innovasci-backups/database --include "*.gpg"
           echo "Database dump copied."
 
       - name: Copy the critical buckets
-        if: ${{ secrets.R2_ACCOUNT_ID != '' }}
+        if: env.R2_ACCOUNT_ID != ''
         env:
           RCLONE_CONFIG_R2_TYPE: s3
           RCLONE_CONFIG_R2_PROVIDER: Cloudflare
           RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          RCLONE_CONFIG_R2_ENDPOINT: https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com
         run: |
           for bucket in documents application-docs asset-vault exam-evidence certificates; do
             rclone copy "r2:supabase-${bucket}" "r2:innovasci-backups/buckets/${bucket}" --s3-no-check-bucket || true
