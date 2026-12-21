@@ -17,7 +17,7 @@ enabled = false
 
 [db.seed]
 enabled = true
-sql_paths = ["./seed/010_settings.sql", "./seed/020_capacity_triggers.sql", "./seed/030_jobs.sql", "./seed/040_catalogue.sql", "./seed/050_catalogue_settings.sql", "./seed/060_admissions_settings.sql", "./seed/070_learning_settings.sql", "./seed/071_learning_jobs.sql", "./seed/080_assessment_settings.sql", "./seed/081_assessment_jobs.sql"]
+sql_paths = ["./seed/010_settings.sql", "./seed/020_capacity_triggers.sql", "./seed/030_jobs.sql", "./seed/040_catalogue.sql", "./seed/050_catalogue_settings.sql", "./seed/060_admissions_settings.sql", "./seed/070_learning_settings.sql", "./seed/071_learning_jobs.sql", "./seed/080_assessment_settings.sql", "./seed/081_assessment_jobs.sql", "./seed/090_finance_settings.sql", "./seed/091_finance_fee_schedule.sql", "./seed/092_finance_jobs.sql"]
 
 [db.migrations]
 enabled = true
