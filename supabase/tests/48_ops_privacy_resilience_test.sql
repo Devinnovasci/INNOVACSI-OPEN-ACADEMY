@@ -2,7 +2,7 @@
 -- hold and logs counts only, and the breach and incident logs carry their deadlines (K §7, §8, §12).
 begin;
 
-select plan(30);
+select plan(32);
 
 select tests.mk_staff('k-ad2@example.com', 'AcademicDirector') as ad,
        tests.mk_staff('k-reg2@example.com', 'Registrar') as reg,
@@ -14,6 +14,7 @@ select p.id as programme from catalogue.programmes p
   join catalogue.programme_families f on f.id = p.family_id where f.code = 'CLS-03' \gset
 select tests.mk_run(:'ad', :'reg', :'programme', tests.monday_after(90)) as run \gset
 select tests.mk_student('k-s2@example.com', :'run') as s2 \gset
+select tests.mk_student('k-s3@example.com', :'run') as other \gset
 
 -- ---------------------------------------------------------------- rights cases (§12, D84)
 select tests.login(:'s2');
@@ -122,6 +123,13 @@ select ops.set_release_window(now() - interval '1 hour', now() + interval '1 hou
 select throws_ok($$ select ops.assert_release_allowed() $$,
   '42501', null, 'K-RELEASE: a release is refused inside an exam window');
 select is(ops.release_allowed(now() + interval '3 hours'), true, 'K-RELEASE: the freeze ends with the window');
+
+-- ---------------------------------------------------------------- export (K §10, D84)
+select tests.login(:'s2');
+select ok((select count(*) from jsonb_object_keys(api.export_person(:'s2') -> 'tables')) > 0,
+  'K-EXPORT: a person exports their own copy, table by table');
+select throws_ok(format('select api.export_person(%L)', :'other'),
+  '42501', null, 'K-EXPORT: a person cannot export someone else');
 
 select * from finish();
 rollback;

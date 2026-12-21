@@ -3,7 +3,7 @@
 -- point at real columns (K §4, §12, §15; S2, S3).
 begin;
 
-select plan(10);
+select plan(11);
 
 -- ---------------------------------------------------------------- RLS everywhere
 select is(
@@ -80,6 +80,17 @@ select is(
 select is(
   (select count(*)::int from ops.alert_rules where owner_role is null),
   0, 'K-INVARIANT: every alert has an owner role');
+
+select is(
+  (select count(*)
+     from ops.export_registry r
+    where not exists (
+      select 1 from information_schema.columns c
+       where c.table_schema = r.schema_name
+         and c.table_name = r.table_name
+         and c.column_name = r.person_column)),
+  0::bigint,
+  'K-INVARIANT: every export row names a real person column');
 
 select * from finish();
 rollback;
