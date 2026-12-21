@@ -76,12 +76,12 @@ export default async function Recovery({ searchParams }: { searchParams: { ok?: 
                     <div className="inline">
                       <form action={approveFactorReset} className="inline">
                         <input type="hidden" name="resetId" value={row.id as string} />
-                        <input name="note" placeholder="Note" />
+                        <input name="note" aria-label="Identity check note" placeholder="Note" />
                         <SubmitButton quiet>Approve</SubmitButton>
                       </form>
                       <form action={refuseFactorReset} className="inline">
                         <input type="hidden" name="resetId" value={row.id as string} />
-                        <input name="note" placeholder="Reason" required />
+                        <input name="note" aria-label="Reason for the reset" placeholder="Reason" required />
                         <SubmitButton quiet>Refuse</SubmitButton>
                       </form>
                     </div>

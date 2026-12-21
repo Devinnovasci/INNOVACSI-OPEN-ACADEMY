@@ -134,7 +134,7 @@ export default async function Backups({ searchParams }: { searchParams: { ok?: s
                 <td>
                   <form action={endActing} className="inline">
                     <input type="hidden" name="assignmentId" value={row.id as string} />
-                    <input name="reason" placeholder="Reason" required />
+                    <input name="reason" aria-label="Reason for the acting assignment" placeholder="Reason" required />
                     <SubmitButton quiet>End</SubmitButton>
                   </form>
                 </td>

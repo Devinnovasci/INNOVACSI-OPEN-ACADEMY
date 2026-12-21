@@ -44,9 +44,31 @@ jobs:
       - run: pnpm --filter @innovasci/schema-types typecheck
       - run: pnpm --filter @innovasci/config typecheck
       - run: pnpm --filter @innovasci/auth typecheck
+      - run: pnpm --filter @innovasci/ui typecheck
+      - run: pnpm --filter @innovasci/ui lint
       - run: pnpm --filter @innovasci/staff typecheck
       - run: pnpm --filter @innovasci/staff lint
-      - run: pnpm --filter @innovasci/staff build
+      - run: pnpm --filter @innovasci/www typecheck
+      - run: pnpm --filter @innovasci/www lint
+      - run: pnpm --filter @innovasci/apply typecheck
+      - run: pnpm --filter @innovasci/apply lint
+      - run: pnpm --filter @innovasci/learn typecheck
+      - run: pnpm --filter @innovasci/learn lint
+      - run: pnpm --filter @innovasci/verify typecheck
+      - run: pnpm --filter @innovasci/verify lint
+      - name: Build every portal
+        run: |
+          pnpm --filter @innovasci/staff build
+          pnpm --filter @innovasci/www build
+          pnpm --filter @innovasci/apply build
+          pnpm --filter @innovasci/learn build
+          pnpm --filter @innovasci/verify build
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+      - name: Design system and accessibility gates
+        run: |
+          node scripts/check-tokens.mjs
+          node scripts/check-contrast.mjs
+          node scripts/check-a11y.mjs
+          node scripts/check-budgets.mjs

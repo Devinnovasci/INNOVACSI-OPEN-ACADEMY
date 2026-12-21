@@ -150,7 +150,7 @@ export default async function Delivery({
                     <form action={scheduleSessionReplacement} className="row">
                       <input type="hidden" name="sessionId" value={row.id} />
                       <input type="hidden" name="minutes" value={90} />
-                      <input type="datetime-local" name="startsAt" required />
+                      <input type="datetime-local" name="startsAt" aria-label="New start time" required />
                       <SubmitButton quiet>Schedule replacement</SubmitButton>
                     </form>
                   ) : row.status === "scheduled" && canRepair ? (

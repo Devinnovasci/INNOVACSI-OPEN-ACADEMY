@@ -1,4 +1,4 @@
-import "./globals.css";
+import "@innovasci/ui/styles.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -13,26 +13,6 @@ export const metadata: Metadata = {
   description: "InnovaSci Open Academy staff panel",
 };
 
-const NAV = [
-  { href: "/", label: "Overview" },
-  { href: "/accounts", label: "Accounts" },
-  { href: "/governance", label: "Governance" },
-  { href: "/backups", label: "Backups and cover" },
-  { href: "/programmes", label: "Programmes" },
-  { href: "/admissions", label: "Admissions" },
-  { href: "/intakes", label: "Intakes and runs" },
-  { href: "/run-list", label: "Run list" },
-  { href: "/courses", label: "Courses" },
-  { href: "/commissions", label: "Build commissions" },
-  { href: "/pool", label: "The pool" },
-  { href: "/staffing", label: "Staffing" },
-  { href: "/delivery", label: "Live delivery" },
-  { href: "/community", label: "Community" },
-  { href: "/capacity", label: "Capacity" },
-  { href: "/recovery", label: "Student recovery" },
-  { href: "/settings", label: "Settings" },
-  { href: "/audit", label: "Audit" },
-];
 
 export default async function RootLayout({
   children,
@@ -44,6 +24,15 @@ export default async function RootLayout({
   const roles = user ? await getRolesInForce(client) : [];
   const primary = roles[0];
 
+  // Navigation is data (J §8): the pages come from platform.nav_items, filtered by the roles in
+  // force, so a new page is a seed change and never a role check in this file.
+  const { data: navItems } = user
+    ? await client.schema('platform').rpc('nav_for', { p_app: 'staff' })
+    : { data: [] };
+  const nav = ((navItems ?? []) as { label: string; route: string }[]).filter((item) =>
+    item.route.startsWith('/'),
+  );
+
   return (
     <html lang="en-GB">
       <body>
@@ -51,8 +40,8 @@ export default async function RootLayout({
           <span className="brand">InnovaSci Open Academy · Staff</span>
           {user && (
             <nav>
-              {NAV.map((item) => (
-                <Link key={item.href} href={item.href}>
+              {nav.map((item) => (
+                <Link key={item.route} href={item.route}>
                   {item.label}
                 </Link>
               ))}
@@ -61,7 +50,9 @@ export default async function RootLayout({
           {user ? (
             <form action={signOut} className="who">
               {primary ? (
-                <span className="mono">{primary.role_type}</span>
+                <span className="mono" title="Acting role">
+                  Acting as {primary.role_type}
+                </span>
               ) : null}{" "}
               <span>{user.email}</span>{" "}
               <button type="submit" className="quiet">

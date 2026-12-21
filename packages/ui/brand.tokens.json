@@ -1,0 +1,40 @@
+{
+  "colour": {
+    "purple": "#780AFA",
+    "blue": "#067FF2",
+    "deepBlue": "#035DF7",
+    "cyan": "#03C9CA",
+    "electricBlue": "#3A31F8",
+    "white": "#FFFFFF",
+    "darkNavy": "#102A72"
+  },
+  "tint": {
+    "purple": { "panel": "#F2E7FF", "rule": "#E0CCFF" },
+    "blue": { "panel": "#E7F3FF", "rule": "#CCE6FF" },
+    "deepBlue": { "panel": "#E7EEFF", "rule": "#CCDEFF" },
+    "cyan": { "panel": "#E6FAFA", "rule": "#CCF5F5" },
+    "electricBlue": { "panel": "#ECEBFF", "rule": "#D8D6FF" },
+    "darkNavy": { "panel": "#E7EAF2", "rule": "#CFD5E6" }
+  },
+  "semantic": {
+    "text": "#102A72",
+    "textMuted": "#102A72",
+    "link": "#035DF7",
+    "focus": "#3A31F8",
+    "surface": "#FFFFFF",
+    "panel": "#E7F3FF",
+    "rule": "#CCE6FF",
+    "onDark": "#FFFFFF"
+  },
+  "type": {
+    "interface": "Inter, system-ui, sans-serif",
+    "display": "Inter Display, Inter, system-ui, sans-serif",
+    "certificate": "Lora, Georgia, serif",
+    "scale": { "step0": "0.875rem", "step1": "1rem", "step2": "1.25rem", "step3": "1.563rem", "step4": "1.953rem", "step5": "2.441rem" },
+    "lineHeight": { "body": "1.6", "heading": "1.2" }
+  },
+  "radius": { "small": "12px", "medium": "20px", "large": "28px" },
+  "motion": { "fast": "150ms", "slow": "250ms", "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+  "space": { "1": "4px", "2": "8px", "3": "12px", "4": "16px", "5": "24px", "6": "32px", "7": "48px", "8": "64px" },
+  "contrast": { "body": 4.5, "large": 3, "component": 3 }
+}

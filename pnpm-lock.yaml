@@ -42,6 +42,92 @@ importers:
         specifier: ^8.0.0
         version: 8.74.0(eslint@9.39.5(jiti@1.21.7))(typescript@5.9.3)
 
+  apps/apply:
+    dependencies:
+      '@innovasci/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@innovasci/schema-types':
+        specifier: workspace:*
+        version: link:../../packages/schema-types
+      '@innovasci/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@supabase/supabase-js':
+        specifier: ^2.39.0
+        version: 2.120.0
+      next:
+        specifier: ^14.2.0
+        version: 14.2.35(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react:
+        specifier: ^18.3.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.0
+        version: 18.3.1(react@18.3.1)
+    devDependencies:
+      '@types/node':
+        specifier: ^20.10.0
+        version: 20.19.43
+      '@types/react':
+        specifier: ^18.3.0
+        version: 18.3.32
+      '@types/react-dom':
+        specifier: ^18.3.0
+        version: 18.3.7(@types/react@18.3.32)
+      eslint-config-next:
+        specifier: ^14.2.0
+        version: 14.2.35(eslint@9.39.5(jiti@1.21.7))(typescript@5.9.3)
+      typescript:
+        specifier: ^5.3.0
+        version: 5.9.3
+
+  apps/learn:
+    dependencies:
+      '@innovasci/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
+      '@innovasci/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@innovasci/schema-types':
+        specifier: workspace:*
+        version: link:../../packages/schema-types
+      '@innovasci/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@supabase/ssr':
+        specifier: ^0.5.2
+        version: 0.5.2(@supabase/supabase-js@2.120.0)
+      '@supabase/supabase-js':
+        specifier: ^2.39.0
+        version: 2.120.0
+      next:
+        specifier: ^14.2.0
+        version: 14.2.35(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react:
+        specifier: ^18.3.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.0
+        version: 18.3.1(react@18.3.1)
+    devDependencies:
+      '@types/node':
+        specifier: ^20.10.0
+        version: 20.19.43
+      '@types/react':
+        specifier: ^18.3.0
+        version: 18.3.32
+      '@types/react-dom':
+        specifier: ^18.3.0
+        version: 18.3.7(@types/react@18.3.32)
+      eslint-config-next:
+        specifier: ^14.2.0
+        version: 14.2.35(eslint@9.39.5(jiti@1.21.7))(typescript@5.9.3)
+      typescript:
+        specifier: ^5.3.0
+        version: 5.9.3
+
   apps/staff:
     dependencies:
       '@innovasci/auth':
@@ -53,6 +139,9 @@ importers:
       '@innovasci/schema-types':
         specifier: workspace:*
         version: link:../../packages/schema-types
+      '@innovasci/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@supabase/ssr':
         specifier: ^0.5.2
         version: 0.5.2(@supabase/supabase-js@2.120.0)
@@ -71,6 +160,86 @@ importers:
       zod:
         specifier: ^3.22.4
         version: 3.25.76
+    devDependencies:
+      '@types/node':
+        specifier: ^20.10.0
+        version: 20.19.43
+      '@types/react':
+        specifier: ^18.3.0
+        version: 18.3.32
+      '@types/react-dom':
+        specifier: ^18.3.0
+        version: 18.3.7(@types/react@18.3.32)
+      eslint-config-next:
+        specifier: ^14.2.0
+        version: 14.2.35(eslint@9.39.5(jiti@1.21.7))(typescript@5.9.3)
+      typescript:
+        specifier: ^5.3.0
+        version: 5.9.3
+
+  apps/verify:
+    dependencies:
+      '@innovasci/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@innovasci/schema-types':
+        specifier: workspace:*
+        version: link:../../packages/schema-types
+      '@innovasci/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@supabase/supabase-js':
+        specifier: ^2.39.0
+        version: 2.120.0
+      next:
+        specifier: ^14.2.0
+        version: 14.2.35(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react:
+        specifier: ^18.3.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.0
+        version: 18.3.1(react@18.3.1)
+    devDependencies:
+      '@types/node':
+        specifier: ^20.10.0
+        version: 20.19.43
+      '@types/react':
+        specifier: ^18.3.0
+        version: 18.3.32
+      '@types/react-dom':
+        specifier: ^18.3.0
+        version: 18.3.7(@types/react@18.3.32)
+      eslint-config-next:
+        specifier: ^14.2.0
+        version: 14.2.35(eslint@9.39.5(jiti@1.21.7))(typescript@5.9.3)
+      typescript:
+        specifier: ^5.3.0
+        version: 5.9.3
+
+  apps/www:
+    dependencies:
+      '@innovasci/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@innovasci/schema-types':
+        specifier: workspace:*
+        version: link:../../packages/schema-types
+      '@innovasci/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@supabase/supabase-js':
+        specifier: ^2.39.0
+        version: 2.120.0
+      next:
+        specifier: ^14.2.0
+        version: 14.2.35(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react:
+        specifier: ^18.3.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.0
+        version: 18.3.1(react@18.3.1)
     devDependencies:
       '@types/node':
         specifier: ^20.10.0
@@ -142,6 +311,19 @@ importers:
         version: 5.9.3
 
   packages/scripts-bootstrap-first-admin: {}
+
+  packages/ui:
+    dependencies:
+      react:
+        specifier: ^18.3.0
+        version: 18.3.1
+    devDependencies:
+      '@types/react':
+        specifier: ^18.3.0
+        version: 18.3.32
+      typescript:
+        specifier: ^5.3.0
+        version: 5.9.3
 
 packages:
 

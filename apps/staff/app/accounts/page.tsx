@@ -118,7 +118,7 @@ export default async function Accounts({
                   <td>
                     <form action={revokeRole} className="inline">
                       <input type="hidden" name="assignmentId" value={assignment.id as string} />
-                      <input name="reason" placeholder="Reason" required />
+                      <input name="reason" aria-label="Reason for the role change" placeholder="Reason" required />
                       <SubmitButton quiet>Revoke</SubmitButton>
                     </form>
                   </td>
