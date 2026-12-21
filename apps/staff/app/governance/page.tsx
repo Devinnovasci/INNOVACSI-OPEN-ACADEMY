@@ -72,8 +72,8 @@ export default async function Governance({ searchParams }: { searchParams: { ok?
                   {panel.status === 'open' ? (
                     <form action={decidePanel} className="inline">
                       <input type="hidden" name="panelId" value={panel.id as string} />
-                      <input name="outcome" placeholder="Outcome" required />
-                      <input name="notes" placeholder="Notes" />
+                      <input name="outcome" aria-label="Panel outcome" placeholder="Outcome" required />
+                      <input name="notes" aria-label="Panel notes" placeholder="Notes" />
                       <SubmitButton quiet>Record</SubmitButton>
                     </form>
                   ) : (
@@ -157,7 +157,7 @@ export default async function Governance({ searchParams }: { searchParams: { ok?
                   {row.status === 'active' ? (
                     <form action={endDelegation} className="inline">
                       <input type="hidden" name="delegationId" value={row.id as string} />
-                      <input name="reason" placeholder="Reason" required />
+                      <input name="reason" aria-label="Reason for the delegation" placeholder="Reason" required />
                       <SubmitButton quiet>End</SubmitButton>
                     </form>
                   ) : null}

@@ -163,7 +163,7 @@ export default async function Community({
                     {row.support_ack_at && !row.investigator && isLead ? (
                       <form action={assignInvestigator} className="row">
                         <input type="hidden" name="reportId" value={row.id} />
-                        <select name="investigatorId" required>
+                        <select name="investigatorId" aria-label="Investigator" required>
                           {(leads.data ?? []).map((lead) => (
                             <option
                               key={lead.user_id as string}

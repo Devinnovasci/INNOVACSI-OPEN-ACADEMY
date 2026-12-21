@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@innovasci/auth', '@innovasci/config', '@innovasci/schema-types'],
+  transpilePackages: ['@innovasci/auth', '@innovasci/config', '@innovasci/schema-types', '@innovasci/ui'],
   poweredByHeader: false,
   async headers() {
     return [

@@ -62,8 +62,8 @@ export default async function Settings({ searchParams }: { searchParams: { ok?: 
                       {mayEdit ? (
                         <form action={updateSetting} className="inline">
                           <input type="hidden" name="key" value={row.key as string} />
-                          <input name="value" defaultValue={settingValue(row.value)} required />
-                          <input name="reason" placeholder="Reason" />
+                          <input name="value" aria-label={`New value for ${row.key}`} defaultValue={settingValue(row.value)} required />
+                          <input name="reason" aria-label="Reason for the change" placeholder="Reason" />
                           <SubmitButton quiet>Save</SubmitButton>
                         </form>
                       ) : (

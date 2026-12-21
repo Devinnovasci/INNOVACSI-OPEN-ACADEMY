@@ -1,0 +1,30 @@
+{
+  "name": "@innovasci/learn",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3003",
+    "build": "next build",
+    "start": "next start -p 3003",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@innovasci/auth": "workspace:*",
+    "@innovasci/config": "workspace:*",
+    "@innovasci/schema-types": "workspace:*",
+    "@innovasci/ui": "workspace:*",
+    "@supabase/ssr": "^0.5.2",
+    "@supabase/supabase-js": "^2.39.0",
+    "next": "^14.2.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "eslint-config-next": "^14.2.0",
+    "typescript": "^5.3.0"
+  }
+}
