@@ -344,3 +344,80 @@ export async function refuseFactorReset(formData: FormData) {
   revalidatePath('/recovery');
   back('/recovery', 'Reset refused and logged.');
 }
+
+// Programmes, intakes and level runs (Sub-Master B) ---------------------------------
+
+function optional(formData: FormData, key: string): string | null {
+  const value = String(formData.get(key) ?? '').trim();
+  return value === '' ? null : value;
+}
+
+export async function setFamilyStatus(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('catalogue').rpc('set_family_status', {
+    p_family: String(formData.get('familyId')),
+    p_status: String(formData.get('status')),
+    p_reason: optional(formData, 'reason'),
+  });
+  if (error) back('/programmes', errorMessage(error), 'error');
+  revalidatePath('/programmes');
+  back('/programmes', 'Family status recorded.');
+}
+
+export async function createIntake(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('catalogue').rpc('create_intake', {
+    p_year: Number(formData.get('year')),
+    p_kind: String(formData.get('kind')),
+    p_start_monday: String(formData.get('startMonday')),
+  });
+  if (error) back('/intakes', errorMessage(error), 'error');
+  revalidatePath('/intakes');
+  back('/intakes', 'Intake planned with its derived dates.');
+}
+
+export async function recordRunCheck(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('catalogue').rpc('record_run_check', {
+    p_run: String(formData.get('runId')),
+    p_content_ok: formData.get('contentOk') === 'on',
+    p_staff_ok: formData.get('staffOk') === 'on',
+    p_margin_ok: formData.get('marginOk') === 'on',
+  });
+  if (error) back('/run-list', errorMessage(error), 'error');
+  revalidatePath('/run-list');
+  back('/run-list', 'Run check recorded.');
+}
+
+export async function approveRunList(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('catalogue').rpc('approve_run_list', {
+    p_list: String(formData.get('listId')),
+    p_notes: optional(formData, 'notes'),
+  });
+  if (error) back('/run-list', errorMessage(error), 'error');
+  revalidatePath('/run-list');
+  back('/run-list', 'Run list approved.');
+}
+
+export async function startConsolidation(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('catalogue').rpc('start_consolidation_round', {
+    p_intake: String(formData.get('intakeId')),
+  });
+  if (error) back('/run-list', errorMessage(error), 'error');
+  revalidatePath('/run-list');
+  back('/run-list', 'Consolidation round decided.');
+}
+
+export async function answerMoveOffer(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('catalogue').rpc('answer_move_offer', {
+    p_offer: String(formData.get('offerId')),
+    p_answer: String(formData.get('answer')),
+    p_note: optional(formData, 'note'),
+  });
+  if (error) back('/run-list', errorMessage(error), 'error');
+  revalidatePath('/run-list');
+  back('/run-list', "The student's answer is recorded.");
+}

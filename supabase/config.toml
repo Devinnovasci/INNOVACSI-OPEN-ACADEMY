@@ -17,7 +17,7 @@ enabled = false
 
 [db.seed]
 enabled = true
-sql_paths = ["./seed/010_settings.sql", "./seed/020_capacity_triggers.sql", "./seed/030_jobs.sql"]
+sql_paths = ["./seed/010_settings.sql", "./seed/020_capacity_triggers.sql", "./seed/030_jobs.sql", "./seed/040_catalogue.sql", "./seed/050_catalogue_settings.sql"]
 
 [db.migrations]
 enabled = true
