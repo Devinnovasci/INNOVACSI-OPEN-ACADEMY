@@ -63,5 +63,9 @@ values
   ('staff', 'Backups and cover', '/backups', array['SuperAdmin', 'SystemAdmin', 'AcademicDirector']::core.role_type[], false, 260, null),
   ('staff', 'Settings', '/settings', array['SuperAdmin', 'SystemAdmin']::core.role_type[], false, 270, null),
   ('staff', 'Audit log', '/audit', array['SuperAdmin', 'SystemAdmin', 'DataProtectionOfficer', 'AcademicDirector']::core.role_type[], false, 280, null),
-  ('staff', 'Student recovery', '/recovery', array['Support', 'SuperAdmin']::core.role_type[], false, 290, null)
+  ('staff', 'Student recovery', '/recovery', array['Support', 'SuperAdmin']::core.role_type[], false, 290, null),
+  ('staff', 'Operations and gates', '/ops', array['SystemAdmin', 'SuperAdmin', 'AcademicDirector']::core.role_type[], false, 215, null),
+  ('staff', 'Privacy and registers', '/privacy', array['DataProtectionOfficer', 'SuperAdmin', 'SystemAdmin']::core.role_type[], false, 225, null),
+  ('learn', 'Privacy and your data', '/privacy', array[]::core.role_type[], false, 215, null),
+  ('www', 'Legal pages', '/legal', array[]::core.role_type[], true, 150, null)
 on conflict (app, route, label) do nothing;

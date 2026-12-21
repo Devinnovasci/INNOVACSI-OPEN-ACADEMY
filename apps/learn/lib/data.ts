@@ -90,16 +90,6 @@ export async function getDocuments(client: SupabaseClient, personId: string) {
   return data ?? [];
 }
 
-export async function getConsents(client: SupabaseClient, personId: string) {
-  const { data } = await client
-    .schema('engage')
-    .from('consents')
-    .select('id, purpose, granted, granted_at, withdrawn_at')
-    .eq('person', personId)
-    .order('purpose');
-  return data ?? [];
-}
-
 export async function getInbox(client: SupabaseClient) {
   const { data } = await client
     .schema('engage')

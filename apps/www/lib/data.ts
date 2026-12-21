@@ -132,3 +132,48 @@ export function formatDate(value: string | null, timeZone: string): string {
   if (!value) return '—';
   return `${new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone }).format(new Date(value))} (${timeZone})`;
 }
+
+export interface LegalDocument {
+  code: string;
+  title: string;
+  version: number | null;
+  published_on: string | null;
+  body: string[];
+}
+
+/** Legal pages are versioned in ops.legal_versions, so a change is a new version, never an edit. */
+export async function getLegalDocuments(client: SupabaseClient): Promise<LegalDocument[]> {
+  const { data } = await client
+    .schema('ops')
+    .from('legal_documents')
+    .select('code, title, sort_order')
+    .order('sort_order');
+
+  const documents = (data ?? []) as { code: string; title: string }[];
+  const { data: versions } = await client
+    .schema('ops')
+    .from('legal_versions')
+    .select('document_code, version, body_md, published_at');
+
+  const latest = new Map<string, { version: number; body_md: string; published_at: string }>();
+  for (const row of (versions ?? []) as { document_code: string; version: number; body_md: string; published_at: string }[]) {
+    const current = latest.get(row.document_code);
+    if (!current || row.version > current.version) latest.set(row.document_code, row);
+  }
+
+  return documents.map((document) => {
+    const version = latest.get(document.code);
+    return {
+      code: document.code,
+      title: document.title,
+      version: version?.version ?? null,
+      published_on: version?.published_at ? version.published_at.slice(0, 10) : null,
+      body: version?.body_md.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean) ?? [],
+    };
+  });
+}
+
+export async function getLegalDocument(client: SupabaseClient, code: string): Promise<LegalDocument | null> {
+  const documents = await getLegalDocuments(client);
+  return documents.find((document) => document.code === code) ?? null;
+}
