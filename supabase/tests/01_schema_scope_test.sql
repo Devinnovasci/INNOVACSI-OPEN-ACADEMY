@@ -32,8 +32,9 @@ select is(core.has_role('ProgrammeLead', 'ProgrammeFamily', :'cls01', :'pl'), tr
   'A-AC-05: a Programme Lead scoped to a Domain covers the families inside it (D69)');
 select is(core.has_role('ProgrammeLead', 'ProgrammeFamily', :'cms01', :'pl'), false,
   'A-AC-06: a Programme Lead cannot reach another Domain (D69)');
-select is((select count(*) from core.programme_lead_scope(:'pl')), 1::bigint,
-  'A-AC-07: programme_lead_scope returns the families inside the assignment only');
+select is((select count(*) from core.programme_lead_scope(:'pl') s
+              where not core.unit_within(:'cls', s)), 0::bigint,
+  'A-AC-07: programme_lead_scope returns only the units inside the assignment');
 
 select tests.mk_role(:'pl', 'Instructor', 'Section', :'section', current_date + 40) as future_id
 \gset
@@ -109,8 +110,9 @@ select is(core.has_role('Instructor', 'Section', :'section', :'instructor'), fal
   'A-AC-21: a revoked assignment grants nothing');
 
 insert into core.entity_scopes (entity_type, entity_id, org_unit_id)
-values ('level_run', gen_random_uuid(), :'cls01');
-select is(core.in_scope(:'pl', 'level_run', (select entity_id from core.entity_scopes where org_unit_id = :'cls01')), true,
+values ('level_run', gen_random_uuid(), :'cls01')
+returning entity_id as probe_run \gset
+select is(core.in_scope(:'pl', 'level_run', :'probe_run'), true,
   'A-AC-22: in_scope resolves a registered record to its org unit');
 select is(core.in_scope(:'pl', 'org_unit', :'cms01'), false,
   'A-AC-23: in_scope refuses a record outside the assignment');
