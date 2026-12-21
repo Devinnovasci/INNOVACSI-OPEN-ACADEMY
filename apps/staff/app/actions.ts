@@ -421,3 +421,105 @@ export async function answerMoveOffer(formData: FormData) {
   revalidatePath('/run-list');
   back('/run-list', "The student's answer is recorded.");
 }
+
+// Admissions ------------------------------------------------------------------------
+
+function admissionPath(formData: FormData): string {
+  const id = String(formData.get('applicationId') ?? '');
+  return id ? `/admissions/${id}` : '/admissions';
+}
+
+export async function verifyDocument(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('admissions').rpc('record_verification', {
+    p_document: String(formData.get('documentId')),
+    p_status: String(formData.get('outcome')),
+    p_notes: optional(formData, 'notes'),
+  });
+  const path = admissionPath(formData);
+  if (error) back(path, errorMessage(error), 'error');
+  revalidatePath(path);
+  back(path, 'The document is verified.');
+}
+
+export async function decideApplication(formData: FormData) {
+  const { client } = await context();
+  const { data, error } = await client.schema('admissions').rpc('decide_application', {
+    p_application: String(formData.get('applicationId')),
+    p_decision: String(formData.get('decision')),
+    p_notes: optional(formData, 'notes'),
+  });
+  const path = admissionPath(formData);
+  if (error) back(path, errorMessage(error), 'error');
+  revalidatePath(path);
+  back(
+    path,
+    data === 'waitlisted'
+      ? 'The run is full, so the applicant is on the waitlist in the order decided.'
+      : `The application is ${String(data).replaceAll('_', ' ')}.`,
+  );
+}
+
+export async function signOffDirectEntry(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('admissions').rpc('sign_off_direct_entry', {
+    p_application: String(formData.get('applicationId')),
+    p_decision: String(formData.get('decision')),
+    p_notes: optional(formData, 'notes'),
+  });
+  const path = admissionPath(formData);
+  if (error) back(path, errorMessage(error), 'error');
+  revalidatePath(path);
+  back(path, 'The sign-off is recorded against the applicant.');
+}
+
+export async function sendOffer(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('admissions').rpc('send_offer', {
+    p_application: String(formData.get('applicationId')),
+  });
+  const path = admissionPath(formData);
+  if (error) back(path, errorMessage(error), 'error');
+  revalidatePath(path);
+  back(path, 'The offer is sent.');
+}
+
+export async function recordPayment(formData: FormData) {
+  const { client } = await context();
+  const amount = String(formData.get('amount') ?? '').trim();
+  const { error } = await client.schema('admissions').rpc('record_installment_paid', {
+    p_application: String(formData.get('applicationId')),
+    p_level: String(formData.get('level')),
+    p_reference: String(formData.get('reference')),
+    p_amount: amount === '' ? null : Number(amount),
+  });
+  const path = admissionPath(formData);
+  if (error) back(path, errorMessage(error), 'error');
+  revalidatePath(path);
+  back(path, 'The payment is recorded.');
+}
+
+export async function finaliseAdmission(formData: FormData) {
+  const { client } = await context();
+  const { error } = await client.schema('admissions').rpc('finalise_admission', {
+    p_application: String(formData.get('applicationId')),
+  });
+  const path = admissionPath(formData);
+  if (error) back(path, errorMessage(error), 'error');
+  revalidatePath(path);
+  revalidatePath('/admissions');
+  back(path, 'The admission number is issued and the seat is held.');
+}
+
+export async function promoteWaitlist(formData: FormData) {
+  const { client } = await context();
+  const { data, error } = await client.schema('admissions').rpc('promote_waitlist', {
+    p_run: String(formData.get('runId')),
+  });
+  if (error) back('/admissions', errorMessage(error), 'error');
+  revalidatePath('/admissions');
+  back(
+    '/admissions',
+    data ? 'The first applicant on the waitlist is admitted and can be offered a place.' : 'Nobody is waiting for that run.',
+  );
+}
