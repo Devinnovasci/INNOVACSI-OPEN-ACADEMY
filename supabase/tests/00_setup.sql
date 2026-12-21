@@ -152,11 +152,13 @@ on conflict (unit_type, code) do nothing;
 
 
 -- C: a staff account with a verified factor and a role in one call (D18).
+drop function if exists tests.mk_staff(text, core.role_type, core.org_unit_type, uuid);
 create or replace function tests.mk_staff(
   p_email text,
   p_role core.role_type,
   p_unit_type core.org_unit_type default 'Academy',
-  p_unit_id uuid default null
+  p_unit_id uuid default null,
+  p_end date default null
 )
 returns uuid
 language plpgsql
@@ -169,8 +171,8 @@ begin
   values (gen_random_uuid(), uid, 'totp', 'verified', now(), now());
 
   insert into core.role_assignments
-    (user_id, role_type, org_unit_type, org_unit_id, scope_start_date, status)
-  values (uid, p_role, p_unit_type, unit, current_date - 1, 'active');
+    (user_id, role_type, org_unit_type, org_unit_id, scope_start_date, scope_end_date, status)
+  values (uid, p_role, p_unit_type, unit, current_date - 1, p_end, 'active');
 
   return uid;
 end;
@@ -246,6 +248,96 @@ begin
   perform catalogue.attach_course((select id from catalogue.courses where code = p_prefix || '-B'), v_level);
 
   perform set_config('request.jwt.claims', coalesce(v_claims, ''), true);
+end;
+$$;
+
+-- E: a course record for the assessment tests.
+drop function if exists tests.mk_student(text, uuid);
+create or replace function tests.mk_course(p_code text)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  insert into catalogue.courses (code, title, course_hours, status)
+  values (p_code, p_code || ' Course', 20, 'published')
+  on conflict (code) do update set title = excluded.title
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+-- E: a student on a run, with a verified second factor and full access.
+create or replace function tests.mk_student(p_email text, p_run uuid, p_factor boolean default true)
+returns uuid
+language plpgsql
+as $$
+declare
+  uid uuid := tests.mk_profile(p_email, 'student', 'active');
+  v_run catalogue.level_runs;
+  v_programme uuid;
+  v_section uuid;
+begin
+  select * into v_run from catalogue.level_runs where id = p_run;
+  select programme_id into v_programme from catalogue.cohorts where id = v_run.cohort_id;
+
+  select id into v_section from catalogue.sections where level_run_id = p_run order by label limit 1;
+  if v_section is null then
+    insert into catalogue.sections (level_run_id, label, cap, status)
+    values (p_run, 'A', 30, 'open')
+    returning id into v_section;
+  end if;
+
+  if p_factor then
+    insert into core.student_security (user_id, second_factor_enrolled_at)
+    values (uid, now())
+    on conflict (user_id) do update set second_factor_enrolled_at = now();
+  end if;
+
+  insert into catalogue.student_level_progress
+    (student_id, programme_id, level, level_run_id, section_id, result, status, access, orientation_completed_at)
+  values (uid, v_programme, v_run.level, p_run, v_section, 'in_progress', 'active', 'full', now());
+
+  return uid;
+end;
+$$;
+
+-- E: an active item in a course bank, inserted directly so a test can size the bank.
+create or replace function tests.mk_item(p_course uuid, p_topic text, p_n integer, p_author uuid)
+returns void
+language plpgsql
+as $$
+begin
+  for i in 1..p_n loop
+    insert into assessment.question_items
+      (course_id, author, status, stem, options, item_key, difficulty, topic)
+    values (p_course, p_author, 'active',
+            p_topic || ' question ' || i,
+            jsonb_build_array(jsonb_build_object('key', 'A', 'text', 'Yes'),
+                              jsonb_build_object('key', 'B', 'text', 'No'),
+                              jsonb_build_object('key', 'C', 'text', 'Maybe')),
+            'A', 'medium', p_topic);
+  end loop;
+end;
+$$;
+
+-- E: a delivery record, so an instructor may mark the course on that run.
+create or replace function tests.mk_delivery(
+  p_run uuid,
+  p_course uuid,
+  p_instructor uuid,
+  p_backup uuid,
+  p_section uuid default null
+)
+returns void
+language plpgsql
+as $$
+begin
+  insert into learning.deliveries
+    (level_run_id, course_id, section_id, instructor_id, backup_instructor_id, status)
+  values (p_run, p_course, p_section, p_instructor, p_backup, 'confirmed')
+  on conflict do nothing;
 end;
 $$;
 
