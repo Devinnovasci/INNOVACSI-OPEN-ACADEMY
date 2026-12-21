@@ -257,3 +257,193 @@ grant execute on all functions in schema tests to authenticated, anon;
 select plan(1);
 select pass('Foundation test helpers installed');
 select * from finish();
+
+-- D: the full authoring pass, so a published course exists with a passing weak-computer test.
+create or replace function tests.mk_published_course(
+  p_instructor uuid,
+  p_cql uuid,
+  p_pl uuid,
+  p_ad uuid,
+  p_course uuid,
+  p_hours numeric default 20
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_claims text := current_setting('request.jwt.claims', true);
+  v_version uuid;
+  v_module uuid;
+  v_video uuid;
+  v_reading uuid;
+  v_code text;
+  v_title text;
+begin
+  select code, title into v_code, v_title from catalogue.courses where id = p_course;
+
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_instructor, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  v_version := learning.create_version(p_course, p_hours);
+  perform learning.set_guide(v_version, 'RDKit 2024.03', 'Google Colab free tier',
+                             '{"cores": 4, "memory_gb": 8, "disk_gb": 30}'::jsonb, 'pack-1', false);
+  v_module := learning.add_module(v_version, 1, 'Foundations');
+  v_video := learning.add_lesson(v_module, 1, 'Welcome', 'video', p_hours / 2, 'stream-1');
+  v_reading := learning.add_lesson(v_module, 2, 'Open paper', 'reading', p_hours / 2);
+  perform learning.add_lesson_media(v_video, 'stream-1', 'captions-1', 'transcript-1');
+  perform learning.add_licence(v_version, 'reading', 'https://example.org/open-paper', 'CC-BY-4.0', true);
+  perform learning.add_licence(v_version, 'dataset', 'pack-1', 'CC0-1.0', true);
+
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_cql, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform learning.record_weak_computer_test(v_version, 'pass', 'Runs in 4 cores and 8 GB on the reduced pack');
+
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_instructor, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform learning.submit_version(v_version);
+
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_cql, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform learning.record_quality_review(v_version, '{"structure": true}'::jsonb, 'passed');
+
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_pl, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform learning.approve_version(v_version);
+
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_ad, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform learning.approve_as_director(v_version);
+
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_cql, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform learning.publish_version(v_version);
+
+  perform set_config('request.jwt.claims', coalesce(v_claims, ''), true);
+  return v_version;
+end;
+$$;
+
+-- D: an instructor who has applied, been vetted, onboarded and qualified for one course.
+drop function if exists tests.mk_onboarded_instructor(text, uuid, uuid, uuid, uuid, uuid);
+create or replace function tests.mk_onboarded_instructor(
+  p_user uuid,
+  p_domain uuid,
+  p_course uuid,
+  p_ao uuid,
+  p_pl uuid,
+  p_cql uuid
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_claims text := current_setting('request.jwt.claims', true);
+  v_user uuid := p_user;
+  v_application uuid;
+  v_member uuid;
+begin
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', v_user, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  v_application := learning.apply_to_pool(p_domain, 'instructor', 'cv-1', 'certs-1', 'refs-1',
+                                          'sample-1', true, 'MSc', 6, true);
+
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_ao, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform learning.check_pool_identity(v_application);
+
+  select id into v_member from learning.pool_applications where id = v_application;
+
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_pl, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform learning.decide_pool_application(v_application, 'approved', array[p_course]);
+
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_cql, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform learning.approve_qualification(v_user, p_course);
+
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_pl, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform learning.onboard_pool_member(
+    (select pool_member_id from learning.pool_applications where id = v_application),
+    'contract-1', 4);
+
+  perform set_config('request.jwt.claims', coalesce(v_claims, ''), true);
+  return v_user;
+end;
+$$;
+
+-- D: an instructor account, time-boxed to a cohort (D25), with a verified factor.
+create or replace function tests.mk_instructor(p_email text)
+returns uuid
+language plpgsql
+as $$
+declare
+  uid uuid := tests.mk_profile(p_email, 'staff', 'invited');
+begin
+  insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at)
+  values (gen_random_uuid(), uid, 'totp', 'verified', now(), now());
+  update core.profiles set status = 'active' where user_id = uid;
+
+  insert into core.role_assignments
+    (user_id, role_type, org_unit_type, org_unit_id, scope_start_date, scope_end_date, status)
+  values (uid, 'Instructor', 'Cohort',
+          (select id from core.org_units where unit_type = 'Cohort' and code = 'CLS-01-2027-01'),
+          current_date - 1, current_date + 120, 'active');
+  return uid;
+end;
+$$;
+
+-- D: a mentor account, time-boxed to a cohort (D25), with a verified factor.
+create or replace function tests.mk_mentor(p_email text)
+returns uuid
+language plpgsql
+as $$
+declare
+  uid uuid := tests.mk_profile(p_email, 'staff', 'invited');
+begin
+  insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at)
+  values (gen_random_uuid(), uid, 'totp', 'verified', now(), now());
+  update core.profiles set status = 'active' where user_id = uid;
+
+  insert into core.role_assignments
+    (user_id, role_type, org_unit_type, org_unit_id, scope_start_date, scope_end_date, status)
+  values (uid, 'MentorTA', 'Cohort',
+          (select id from core.org_units where unit_type = 'Cohort' and code = 'CLS-01-2027-01'),
+          current_date - 1, current_date + 120, 'active');
+  return uid;
+end;
+$$;
+
+-- D: a mentor who has applied, been vetted and onboarded (CF8).
+create or replace function tests.mk_onboarded_mentor(
+  p_user uuid,
+  p_domain uuid,
+  p_ao uuid,
+  p_pl uuid
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_claims text := current_setting('request.jwt.claims', true);
+  v_application uuid;
+begin
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_user, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  v_application := learning.apply_to_pool(p_domain, 'mentor', 'cv-m', 'certs-m', 'refs-m',
+                                          'sample-m', true, 'BSc', 3, true);
+
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_ao, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform learning.check_pool_identity(v_application);
+
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_pl, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform learning.decide_pool_application(v_application, 'approved', array[]::uuid[]);
+  perform learning.onboard_pool_member(
+    (select pool_member_id from learning.pool_applications where id = v_application),
+    'contract-m', 4);
+
+  perform set_config('request.jwt.claims', coalesce(v_claims, ''), true);
+  return p_user;
+end;
+$$;
