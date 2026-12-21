@@ -2,7 +2,7 @@
 -- KPIs are data; the risk register is reviewed each quarter; the Programme Lead writes
 -- the annual review and the Academic Director signs it.
 
-create table engage.outcomes_surveys (
+create table if not exists engage.outcomes_surveys (
   id uuid primary key default gen_random_uuid(),
   graduate uuid not null references core.profiles(user_id) on delete cascade,
   certificate_id uuid references credentials.documents(id) on delete set null,
@@ -15,7 +15,7 @@ create table engage.outcomes_surveys (
   unique (graduate, certificate_id, survey_window)
 );
 
-create table engage.outcome_responses (
+create table if not exists engage.outcome_responses (
   survey uuid primary key references engage.outcomes_surveys(id) on delete cascade,
   work engage.outcome_work not null,
   relevance integer not null check (relevance between 1 and 5),
@@ -25,7 +25,7 @@ create table engage.outcome_responses (
   submitted_at timestamptz not null default now()
 );
 
-create table engage.programme_reviews (
+create table if not exists engage.programme_reviews (
   id uuid primary key default gen_random_uuid(),
   family_id uuid not null references catalogue.programme_families(id) on delete cascade,
   year integer not null,
@@ -38,7 +38,7 @@ create table engage.programme_reviews (
   unique (family_id, year)
 );
 
-create table engage.review_actions (
+create table if not exists engage.review_actions (
   id uuid primary key default gen_random_uuid(),
   review uuid not null references engage.programme_reviews(id) on delete cascade,
   action text not null,
@@ -49,7 +49,7 @@ create table engage.review_actions (
   created_at timestamptz not null default now()
 );
 
-create table engage.risks (
+create table if not exists engage.risks (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   category text not null,
@@ -62,7 +62,7 @@ create table engage.risks (
   created_at timestamptz not null default now()
 );
 
-create table engage.management_reviews (
+create table if not exists engage.management_reviews (
   id uuid primary key default gen_random_uuid(),
   quarter text not null unique,
   held_on date not null,

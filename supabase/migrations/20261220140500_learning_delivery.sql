@@ -1,7 +1,7 @@
 -- D6: live sessions through the conferencing adapter, the recording pipeline, watch progress,
 -- orientation and the low-bandwidth preferences (§9, D60, D71, CF9, CF13).
 
-create table learning.live_sessions (
+create table if not exists learning.live_sessions (
   id uuid primary key default gen_random_uuid(),
   delivery_id uuid references learning.deliveries(id) on delete set null,
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
@@ -24,10 +24,10 @@ create table learning.live_sessions (
 comment on table learning.live_sessions is
   'D9: at least one live session a week, one every second week in light mode. The adapter is pluggable (Zoom, Meet, Teams, Jitsi).';
 
-create index live_sessions_run_idx on learning.live_sessions (level_run_id, starts_at);
-create index live_sessions_delivery_idx on learning.live_sessions (delivery_id, starts_at);
+create index if not exists live_sessions_run_idx on learning.live_sessions (level_run_id, starts_at);
+create index if not exists live_sessions_delivery_idx on learning.live_sessions (delivery_id, starts_at);
 
-create table learning.session_consents (
+create table if not exists learning.session_consents (
   session_id uuid not null references learning.live_sessions(id) on delete cascade,
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   voice_video boolean not null default false,
@@ -39,7 +39,7 @@ create table learning.session_consents (
 comment on table learning.session_consents is
   'D71: student voice and video are captured only with an explicit opt-in, recorded against the notice version shown.';
 
-create table learning.session_attendance (
+create table if not exists learning.session_attendance (
   session_id uuid not null references learning.live_sessions(id) on delete cascade,
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   mode text not null default 'live' check (mode in ('live', 'chat', 'replay')),

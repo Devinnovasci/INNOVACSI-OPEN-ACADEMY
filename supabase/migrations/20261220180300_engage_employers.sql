@@ -1,7 +1,7 @@
 -- H2: employers, the directory, opportunities and the portfolios a student chose to
 -- share, item by item (CF11, §17). Every employer view is logged and visible to the student.
 
-create table engage.employers (
+create table if not exists engage.employers (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   type engage.employer_type not null,
@@ -17,9 +17,9 @@ create table engage.employers (
   notes text,
   created_at timestamptz not null default now()
 );
-create unique index employers_contact_key on engage.employers (lower(contact_email));
+create unique index if not exists employers_contact_key on engage.employers (lower(contact_email));
 
-create table engage.opportunities (
+create table if not exists engage.opportunities (
   id uuid primary key default gen_random_uuid(),
   employer uuid not null references engage.employers(id) on delete cascade,
   kind engage.opportunity_kind not null,
@@ -37,7 +37,7 @@ create table engage.opportunities (
   created_at timestamptz not null default now()
 );
 
-create table engage.opportunity_applications (
+create table if not exists engage.opportunity_applications (
   id uuid primary key default gen_random_uuid(),
   opportunity uuid not null references engage.opportunities(id) on delete cascade,
   student uuid not null references core.profiles(user_id) on delete cascade,
@@ -49,7 +49,7 @@ create table engage.opportunity_applications (
 
 -- The employer-level grant; the items themselves come from the student's own
 -- per-item consent in G (CF6).
-create table engage.portfolio_shares (
+create table if not exists engage.portfolio_shares (
   id uuid primary key default gen_random_uuid(),
   student uuid not null references core.profiles(user_id) on delete cascade,
   employer uuid not null references engage.employers(id) on delete cascade,
@@ -60,7 +60,7 @@ create table engage.portfolio_shares (
   unique (student, employer)
 );
 
-create table engage.portfolio_views (
+create table if not exists engage.portfolio_views (
   id uuid primary key default gen_random_uuid(),
   employer uuid not null references engage.employers(id) on delete cascade,
   student uuid not null references core.profiles(user_id) on delete cascade,
@@ -68,7 +68,7 @@ create table engage.portfolio_views (
   viewed_at timestamptz not null default now()
 );
 
-create table engage.portfolio_reviews (
+create table if not exists engage.portfolio_reviews (
   id uuid primary key default gen_random_uuid(),
   project uuid not null references assessment.projects(id) on delete cascade,
   student uuid not null references core.profiles(user_id) on delete cascade,
@@ -80,7 +80,7 @@ create table engage.portfolio_reviews (
   unique (project)
 );
 
-create table engage.guest_sessions (
+create table if not exists engage.guest_sessions (
   id uuid primary key default gen_random_uuid(),
   employer uuid references engage.employers(id) on delete set null,
   alumnus uuid references core.profiles(user_id) on delete set null,
@@ -96,7 +96,7 @@ create table engage.guest_sessions (
   created_at timestamptz not null default now()
 );
 
-create table engage.reference_requests (
+create table if not exists engage.reference_requests (
   id uuid primary key default gen_random_uuid(),
   student uuid not null references core.profiles(user_id) on delete cascade,
   purpose text not null,

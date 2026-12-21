@@ -1,7 +1,7 @@
 -- G3: PKI certificates, the signing path and revocation (D99, CF22, Gate L8c).
 -- The key never enters the database: only the certificate metadata and the signature record do.
 
-create table credentials.signing_certificates (
+create table if not exists credentials.signing_certificates (
   id uuid primary key default gen_random_uuid(),
   holder uuid not null references core.profiles (user_id),
   role core.role_type not null,
@@ -19,12 +19,12 @@ create table credentials.signing_certificates (
   check (valid_to > valid_from)
 );
 
-create index signing_certificates_holder_idx on credentials.signing_certificates (holder, status);
+create index if not exists signing_certificates_holder_idx on credentials.signing_certificates (holder, status);
 
 comment on table credentials.signing_certificates is
   'X.509 certificate metadata per signatory. There is no key column: the private key never leaves the key service (D99, K).';
 
-create table credentials.signatures (
+create table if not exists credentials.signatures (
   id uuid primary key default gen_random_uuid(),
   document_id uuid not null references credentials.documents (id) on delete cascade,
   certificate_id uuid not null references credentials.signing_certificates (id),

@@ -3,7 +3,7 @@
 
 create sequence if not exists finance.scholarship_seq;
 
-create table finance.scholarships (
+create table if not exists finance.scholarships (
   id uuid primary key default gen_random_uuid(),
   application_id uuid references admissions.applications(id) on delete set null,
   student_id uuid not null references core.profiles(user_id) on delete cascade,
@@ -26,7 +26,7 @@ create table finance.scholarships (
 comment on table finance.scholarships is
   'D36: need, merit and sponsor-funded awards; a public catalogue lists the open ones.';
 
-create table finance.scholarship_reviews (
+create table if not exists finance.scholarship_reviews (
   id uuid primary key default gen_random_uuid(),
   scholarship_id uuid not null references finance.scholarships(id) on delete cascade,
   step finance.review_step not null,
@@ -40,7 +40,7 @@ create table finance.scholarship_reviews (
 comment on table finance.scholarship_reviews is
   'D36: Admission Officer receives, Finance Officer reviews, the Scholarship Committee decides, the Academic Director ratifies.';
 
-create table finance.promotions (
+create table if not exists finance.promotions (
   id uuid primary key default gen_random_uuid(),
   code text not null unique,
   kind finance.promotion_kind not null,
@@ -56,7 +56,7 @@ create table finance.promotions (
   constraint promotions_percent_range check (kind <> 'percent' or value <= 100)
 );
 
-create table finance.promotion_uses (
+create table if not exists finance.promotion_uses (
   id uuid primary key default gen_random_uuid(),
   promotion_id uuid not null references finance.promotions(id) on delete cascade,
   invoice_id uuid not null references finance.invoices(id) on delete cascade,
@@ -64,7 +64,7 @@ create table finance.promotion_uses (
   unique (promotion_id, invoice_id)
 );
 
-create table finance.sponsor_funds (
+create table if not exists finance.sponsor_funds (
   id uuid primary key default gen_random_uuid(),
   source finance.funding_source not null,
   name text not null,
@@ -75,7 +75,7 @@ create table finance.sponsor_funds (
 comment on table finance.sponsor_funds is
   'CF18: gifts are receipted separately from fees and enter here as a funding source.';
 
-create table finance.referrals (
+create table if not exists finance.referrals (
   id uuid primary key default gen_random_uuid(),
   referrer uuid not null references core.profiles(user_id) on delete cascade,
   referred uuid references core.profiles(user_id) on delete set null,

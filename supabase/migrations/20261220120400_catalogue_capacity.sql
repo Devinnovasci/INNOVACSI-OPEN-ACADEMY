@@ -1,7 +1,7 @@
 -- B4: capacity, seat order, waitlist, repeater projection and delivery modes (§6.5, D8, D47, D74, D81).
 -- B owns the seat rule; C, D and F feed counts through one function.
 
-create table catalogue.run_signals (
+create table if not exists catalogue.run_signals (
   level_run_id uuid primary key references catalogue.level_runs(id) on delete cascade,
   committed_count integer not null default 0 check (committed_count >= 0),
   paid_count integer not null default 0 check (paid_count >= 0),
@@ -14,7 +14,7 @@ create table catalogue.run_signals (
 comment on table catalogue.run_signals is
   'Counts and checks B reads: committed students from C, paid installments from F, content and staffing from D. Written only through set_run_signals().';
 
-create table catalogue.seats (
+create table if not exists catalogue.seats (
   id uuid primary key default gen_random_uuid(),
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   student_id uuid not null references core.profiles(user_id) on delete cascade,
@@ -29,7 +29,7 @@ create table catalogue.seats (
 comment on table catalogue.seats is
   'Seat order of §6.5: progressors, repeaters, direct entrants, new applicants, consolidated students, then the waitlist.';
 
-create index seats_run_idx on catalogue.seats (level_run_id, status);
+create index if not exists seats_run_idx on catalogue.seats (level_run_id, status);
 
 create or replace function catalogue.seat_rank(p_class catalogue.seat_class)
 returns integer

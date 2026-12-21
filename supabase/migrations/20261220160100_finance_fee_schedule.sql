@@ -1,7 +1,7 @@
 -- F1: the fee schedule with versions, scope precedence, the price lock, exchange rates and country rules
 -- (D12, D82, D91, D78).
 
-create table finance.exchange_rates (
+create table if not exists finance.exchange_rates (
   id uuid primary key default gen_random_uuid(),
   currency char(3) not null,
   rate numeric(14, 4) not null check (rate > 0),
@@ -14,7 +14,7 @@ create table finance.exchange_rates (
 comment on table finance.exchange_rates is
   'The naira value of one unit of a currency, set by the Finance Officer and stored on every payment (D82).';
 
-create table finance.country_rules (
+create table if not exists finance.country_rules (
   country char(2) primary key,
   paid_enrolment_allowed boolean not null default true,
   consumer_min_refund_days integer not null default 0 check (consumer_min_refund_days >= 0),
@@ -27,7 +27,7 @@ create table finance.country_rules (
 comment on table finance.country_rules is
   'D78: paid enrolment is open everywhere except a country the gateway or the law blocks. Empty means allowed.';
 
-create table finance.fee_lines (
+create table if not exists finance.fee_lines (
   id uuid primary key default gen_random_uuid(),
   scope_type finance.fee_scope not null,
   scope_id uuid,
@@ -57,14 +57,14 @@ create table finance.fee_lines (
 comment on table finance.fee_lines is
   'One row per fee version. Old versions are kept and the most specific rule wins (D82). The seeded launch schedule has no author.';
 
-create unique index fee_lines_key_version_idx
+create unique index if not exists fee_lines_key_version_idx
   on finance.fee_lines (scope_type, coalesce(scope_id, '00000000-0000-0000-0000-000000000000'::uuid),
                         coalesce(level, 'beginner'), coalesce(intake_id, '00000000-0000-0000-0000-000000000000'::uuid),
                         currency, version_no);
 
-create index fee_lines_lookup_idx on finance.fee_lines (currency, effective_from desc);
+create index if not exists fee_lines_lookup_idx on finance.fee_lines (currency, effective_from desc);
 
-create table finance.price_locks (
+create table if not exists finance.price_locks (
   id uuid primary key default gen_random_uuid(),
   enrolment_id uuid not null references admissions.enrolments(id) on delete cascade,
   level catalogue.level_code not null,
@@ -78,7 +78,7 @@ create table finance.price_locks (
 comment on table finance.price_locks is
   'D82: an admitted student keeps the level fees in force when admission was finalised.';
 
-create table finance.terms_acceptances (
+create table if not exists finance.terms_acceptances (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references core.profiles(user_id) on delete cascade,
   kind finance.terms_kind not null,

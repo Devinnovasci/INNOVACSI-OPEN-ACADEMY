@@ -2,7 +2,7 @@
 
 create sequence if not exists assessment.case_seq;
 
-create table assessment.cases (
+create table if not exists assessment.cases (
   id uuid primary key default gen_random_uuid(),
   case_ref text not null unique,
   type assessment.case_type not null,
@@ -23,7 +23,7 @@ create table assessment.cases (
 comment on table assessment.cases is
   'CF5, D79: a flagged violation only opens a case. The Examination Officer compiles the evidence, a Programme Lead gives an academic opinion, the panel decides, the Academic Director alone expels.';
 
-create table assessment.evidence_files (
+create table if not exists assessment.evidence_files (
   id uuid primary key default gen_random_uuid(),
   case_id uuid not null references assessment.cases(id) on delete cascade,
   kind text not null,
@@ -33,7 +33,7 @@ create table assessment.evidence_files (
   added_at timestamptz not null default now()
 );
 
-create table assessment.oral_checks (
+create table if not exists assessment.oral_checks (
   id uuid primary key default gen_random_uuid(),
   case_id uuid not null references assessment.cases(id) on delete cascade,
   held_at timestamptz not null default now(),

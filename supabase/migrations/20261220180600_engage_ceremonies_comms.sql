@@ -1,7 +1,7 @@
 -- H6: ceremonies, circulars, announcements, news, public pages and the Media and
 -- Brand Kit (CF19, CF20). Neither ceremony is a condition of a certificate.
 
-create table engage.ceremonies (
+create table if not exists engage.ceremonies (
   id uuid primary key default gen_random_uuid(),
   kind engage.ceremony_kind not null,
   intake_id uuid references catalogue.intakes(id) on delete set null,
@@ -16,7 +16,7 @@ create table engage.ceremonies (
 );
 
 -- The welcome ceremony records the Community Code and integrity acknowledgement (CF19).
-create table engage.ceremony_attendance (
+create table if not exists engage.ceremony_attendance (
   id uuid primary key default gen_random_uuid(),
   ceremony uuid not null references engage.ceremonies(id) on delete cascade,
   person uuid not null references core.profiles(user_id) on delete cascade,
@@ -28,7 +28,7 @@ create table engage.ceremony_attendance (
   unique (ceremony, person)
 );
 
-create table engage.circulars (
+create table if not exists engage.circulars (
   id uuid primary key default gen_random_uuid(),
   number text not null unique,
   title text not null,
@@ -43,7 +43,7 @@ create table engage.circulars (
   created_at timestamptz not null default now()
 );
 
-create table engage.circular_acknowledgements (
+create table if not exists engage.circular_acknowledgements (
   id uuid primary key default gen_random_uuid(),
   circular uuid not null references engage.circulars(id) on delete cascade,
   person uuid not null references core.profiles(user_id) on delete cascade,
@@ -51,7 +51,7 @@ create table engage.circular_acknowledgements (
   unique (circular, person)
 );
 
-create table engage.banners (
+create table if not exists engage.banners (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   body text not null,
@@ -64,7 +64,7 @@ create table engage.banners (
   created_at timestamptz not null default now()
 );
 
-create table engage.news (
+create table if not exists engage.news (
   id uuid primary key default gen_random_uuid(),
   kind engage.news_kind not null default 'news',
   title text not null,
@@ -79,7 +79,7 @@ create table engage.news (
   created_at timestamptz not null default now()
 );
 
-create table engage.public_pages (
+create table if not exists engage.public_pages (
   slug text primary key,
   title text not null,
   body text not null,
@@ -90,7 +90,7 @@ create table engage.public_pages (
   reviewed_at timestamptz
 );
 
-create table engage.public_people (
+create table if not exists engage.public_people (
   id uuid primary key default gen_random_uuid(),
   person uuid references core.profiles(user_id) on delete set null,
   name text not null,
@@ -101,7 +101,7 @@ create table engage.public_people (
   created_at timestamptz not null default now()
 );
 
-create table engage.testimonials (
+create table if not exists engage.testimonials (
   id uuid primary key default gen_random_uuid(),
   person uuid references core.profiles(user_id) on delete set null,
   name text,
@@ -113,7 +113,7 @@ create table engage.testimonials (
 );
 
 -- Support keeps the signposting page; the Academy offers no counselling (CF12).
-create table engage.signposting (
+create table if not exists engage.signposting (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   kind engage.signpost_kind not null default 'support',

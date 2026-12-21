@@ -1,6 +1,6 @@
 -- G8: digital badges, student work, portfolio and consent (CF11, CF6, D71).
 
-create table credentials.badges (
+create table if not exists credentials.badges (
   id uuid primary key default gen_random_uuid(),
   document_id uuid not null unique references credentials.documents (id) on delete cascade,
   student uuid not null references core.profiles (user_id) on delete cascade,
@@ -16,7 +16,7 @@ create table credentials.badges (
 comment on table credentials.badges is
   'CF11: each certificate carries an Open Badges-compatible credential and an Add to LinkedIn link; a level statement carries a level badge.';
 
-create table credentials.portfolio_items (
+create table if not exists credentials.portfolio_items (
   id uuid primary key default gen_random_uuid(),
   student uuid not null references core.profiles (user_id) on delete cascade,
   project_id uuid references assessment.projects (id) on delete set null,
@@ -28,12 +28,12 @@ create table credentials.portfolio_items (
   created_at timestamptz not null default now()
 );
 
-create index portfolio_items_student_idx on credentials.portfolio_items (student);
+create index if not exists portfolio_items_student_idx on credentials.portfolio_items (student);
 
 comment on table credentials.portfolio_items is
   'CF6: a student owns the item and grants the Academy a limited licence; the dataset licences stay on the record.';
 
-create table credentials.work_consents (
+create table if not exists credentials.work_consents (
   id uuid primary key default gen_random_uuid(),
   item_id uuid not null references credentials.portfolio_items (id) on delete cascade,
   student uuid not null references core.profiles (user_id) on delete cascade,
@@ -45,7 +45,7 @@ create table credentials.work_consents (
   note text
 );
 
-create index work_consents_item_idx on credentials.work_consents (item_id, purpose);
+create index if not exists work_consents_item_idx on credentials.work_consents (item_id, purpose);
 
 comment on table credentials.work_consents is
   'CF6: consent is recorded per item and per purpose, and can be withdrawn for future use.';

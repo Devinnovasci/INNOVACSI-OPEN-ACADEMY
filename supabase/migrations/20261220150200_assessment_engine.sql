@@ -1,6 +1,6 @@
 -- E2: the CBT engine. No paper exists before the start; each student gets an instance (D7, D72).
 
-create table assessment.assessments (
+create table if not exists assessment.assessments (
   id uuid primary key default gen_random_uuid(),
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   course_id uuid not null references catalogue.courses(id) on delete cascade,
@@ -20,10 +20,10 @@ create table assessment.assessments (
 comment on table assessment.assessments is
   'One assessment on one run and course. It holds no questions: the engine draws them at each start (D72).';
 
-create index assessments_run_idx on assessment.assessments (level_run_id, kind);
+create index if not exists assessments_run_idx on assessment.assessments (level_run_id, kind);
 
 -- The envelope key for one assessment. A data key per assessment, wrapped by the platform key service (S11).
-create table assessment.instance_keys (
+create table if not exists assessment.instance_keys (
   assessment_id uuid primary key references assessment.assessments(id) on delete cascade,
   key_material text not null,
   created_at timestamptz not null default now(),
@@ -33,7 +33,7 @@ create table assessment.instance_keys (
 comment on table assessment.instance_keys is
   'Per-assessment data key. Decryption happens only inside assessment.read_instance(), which checks scope and logs (S11).';
 
-create table assessment.exam_instances (
+create table if not exists assessment.exam_instances (
   id uuid primary key default gen_random_uuid(),
   assessment_id uuid not null references assessment.assessments(id) on delete cascade,
   student_id uuid not null references core.profiles(user_id) on delete cascade,
@@ -55,9 +55,9 @@ create table assessment.exam_instances (
 comment on table assessment.exam_instances is
   'D72: the evidence. Question ids, order, option order, seed, answers, timestamps and proctoring events, encrypted and access-logged.';
 
-create index exam_instances_student_idx on assessment.exam_instances (student_id, assessment_id);
+create index if not exists exam_instances_student_idx on assessment.exam_instances (student_id, assessment_id);
 
-create table assessment.instance_access_log (
+create table if not exists assessment.instance_access_log (
   id bigserial primary key,
   instance_id uuid not null references assessment.exam_instances(id) on delete cascade,
   reader uuid references core.profiles(user_id),
@@ -68,7 +68,7 @@ create table assessment.instance_access_log (
 comment on table assessment.instance_access_log is
   'Every decryption of an exam instance is recorded (D72, S11).';
 
-create table assessment.proctoring_events (
+create table if not exists assessment.proctoring_events (
   id uuid primary key default gen_random_uuid(),
   instance_id uuid not null references assessment.exam_instances(id) on delete cascade,
   at timestamptz not null default now(),
@@ -77,7 +77,7 @@ create table assessment.proctoring_events (
   flagged boolean not null default false
 );
 
-create table assessment.capture_consents (
+create table if not exists assessment.capture_consents (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   assessment_id uuid not null references assessment.assessments(id) on delete cascade,
@@ -90,7 +90,7 @@ create table assessment.capture_consents (
 comment on table assessment.capture_consents is
   'D71: no face check, screen recording or capture starts before consent. Declining carries no penalty and offers the human-proctored sitting.';
 
-create table assessment.system_checks (
+create table if not exists assessment.system_checks (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   assessment_id uuid not null references assessment.assessments(id) on delete cascade,

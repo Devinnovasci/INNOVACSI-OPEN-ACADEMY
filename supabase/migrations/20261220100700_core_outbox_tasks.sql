@@ -1,7 +1,7 @@
 -- A1: the transactional outbox (Pack S6) and the task queue used by capacity triggers,
 -- repeated factor resets and the intake role review (D90 control 6, D108).
 
-create table core.outbox (
+create table if not exists core.outbox (
   id uuid primary key default gen_random_uuid(),
   event_name text not null,
   version integer not null default 1,
@@ -17,10 +17,10 @@ create table core.outbox (
 comment on table core.outbox is
   'Events written in the same transaction as the change that caused them (Pack S6). The event id is the idempotency key for consumers.';
 
-create index outbox_unpublished_idx on core.outbox (created_at) where published_at is null;
-create index outbox_name_idx on core.outbox (event_name, created_at desc);
+create index if not exists outbox_unpublished_idx on core.outbox (created_at) where published_at is null;
+create index if not exists outbox_name_idx on core.outbox (event_name, created_at desc);
 
-create table core.dead_letters (
+create table if not exists core.dead_letters (
   id uuid primary key default gen_random_uuid(),
   outbox_id uuid,
   event_name text not null,
@@ -57,7 +57,7 @@ $$;
 comment on function core.emit_event(text, integer, text, uuid, jsonb) is
   'Writes one event to the outbox. Producers ship a stub emitter first (Pack section 5).';
 
-create table ops.tasks (
+create table if not exists ops.tasks (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   owner_role core.role_type not null references core.role_types(code),
@@ -72,7 +72,7 @@ create table ops.tasks (
 comment on table ops.tasks is
   'Tasks raised for a role: capacity triggers, repeated factor resets, the intake role review (D90, D108, CF4).';
 
-create index tasks_owner_idx on ops.tasks (owner_role, status, due_at);
+create index if not exists tasks_owner_idx on ops.tasks (owner_role, status, due_at);
 
 create or replace function core.create_task(
   p_title text,

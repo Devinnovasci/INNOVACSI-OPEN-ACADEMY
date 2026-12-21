@@ -1,7 +1,7 @@
 -- F8: the cost register, run costs, the viability dashboard and the accounting export
 -- (D74, CF22).
 
-create table finance.cost_register (
+create table if not exists finance.cost_register (
   id uuid primary key default gen_random_uuid(),
   item text not null,
   amount numeric(14, 2) not null check (amount >= 0),
@@ -14,7 +14,7 @@ create table finance.cost_register (
 comment on table finance.cost_register is
   'D74: the Finance Officer records the rate card, the retainers and each run''s costs; they never block a run.';
 
-create table finance.run_costs (
+create table if not exists finance.run_costs (
   level_run_id uuid primary key references catalogue.level_runs(id) on delete cascade,
   direct_cost numeric(14, 2) not null default 0,
   revenue numeric(14, 2) not null default 0,
@@ -27,7 +27,7 @@ create table finance.run_costs (
 comment on table finance.run_costs is
   'D74: the margin dashboard is information; the run decision stays with group B.';
 
-create table finance.accounting_exports (
+create table if not exists finance.accounting_exports (
   id uuid primary key default gen_random_uuid(),
   month date not null,
   format text not null default 'csv',

@@ -1,7 +1,7 @@
 -- H3: newsletters and campaigns (D42). Segments are data, every message carries an
 -- unsubscribe link, and the subscriber list holds people with no account.
 
-create table engage.campaigns (
+create table if not exists engage.campaigns (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   segment text not null,
@@ -17,7 +17,7 @@ create table engage.campaigns (
   created_at timestamptz not null default now()
 );
 
-create table engage.campaign_recipients (
+create table if not exists engage.campaign_recipients (
   id uuid primary key default gen_random_uuid(),
   campaign uuid not null references engage.campaigns(id) on delete cascade,
   email text not null,

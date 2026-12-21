@@ -1,6 +1,6 @@
 -- G7: certificate clearance, the five checks and the batch release (CF17).
 
-create table credentials.clearances (
+create table if not exists credentials.clearances (
   id uuid primary key default gen_random_uuid(),
   student uuid not null references core.profiles (user_id) on delete cascade,
   programme_id uuid not null references catalogue.programmes (id) on delete cascade,
@@ -18,7 +18,7 @@ create table credentials.clearances (
 comment on table credentials.clearances is
   'CF17: one clearance record per student and programme, listing each check, its result, who cleared it and when.';
 
-create table credentials.release_batches (
+create table if not exists credentials.release_batches (
   id uuid primary key default gen_random_uuid(),
   released_by uuid not null references core.profiles (user_id),
   released_at timestamptz not null default now(),

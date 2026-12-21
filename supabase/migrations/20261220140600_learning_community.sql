@@ -1,7 +1,7 @@
 -- D7: the forum, announcements, reports and moderation tools (CF12, §7).
 -- Every run has a forum moderated by its mentor; a report is acknowledged within 2 working days.
 
-create table learning.forum_threads (
+create table if not exists learning.forum_threads (
   id uuid primary key default gen_random_uuid(),
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   course_id uuid references catalogue.courses(id) on delete set null,
@@ -11,7 +11,7 @@ create table learning.forum_threads (
   created_at timestamptz not null default now()
 );
 
-create table learning.forum_posts (
+create table if not exists learning.forum_posts (
   id uuid primary key default gen_random_uuid(),
   thread_id uuid not null references learning.forum_threads(id) on delete cascade,
   author uuid not null references core.profiles(user_id),
@@ -23,7 +23,7 @@ create table learning.forum_posts (
 comment on table learning.forum_posts is
   'A hidden post is kept for the record and shown to no student; a report never deletes evidence.';
 
-create table learning.announcements (
+create table if not exists learning.announcements (
   id uuid primary key default gen_random_uuid(),
   scope learning.announcement_scope not null,
   org_unit_id uuid references core.org_units(id),
@@ -36,7 +36,7 @@ create table learning.announcements (
   created_at timestamptz not null default now()
 );
 
-create table learning.abuse_reports (
+create table if not exists learning.abuse_reports (
   id uuid primary key default gen_random_uuid(),
   post_id uuid references learning.forum_posts(id) on delete set null,
   reporter uuid references core.profiles(user_id),
@@ -58,7 +58,7 @@ create table learning.abuse_reports (
 comment on table learning.abuse_reports is
   'CF12: a serious report goes to the Malpractice and Conduct Panel with recusal; an accused staff member has no access to the file.';
 
-create table learning.class_representatives (
+create table if not exists learning.class_representatives (
   level_run_id uuid primary key references catalogue.level_runs(id) on delete cascade,
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   chosen_at timestamptz not null default now(),

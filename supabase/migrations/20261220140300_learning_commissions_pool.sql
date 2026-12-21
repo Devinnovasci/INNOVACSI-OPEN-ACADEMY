@@ -1,6 +1,6 @@
 -- D3: build commissioning (D104), qualifications and the instructor and mentor pool (CF8, D89).
 
-create table learning.qualifications (
+create table if not exists learning.qualifications (
   id uuid primary key default gen_random_uuid(),
   instructor_id uuid not null references core.profiles(user_id) on delete cascade,
   course_id uuid not null references catalogue.courses(id) on delete cascade,
@@ -13,7 +13,7 @@ create table learning.qualifications (
 comment on table learning.qualifications is
   'D89: the courses a person may teach, approved by the Programme Lead and the Curriculum and Quality Lead. An assignment off this list is refused.';
 
-create table learning.commissions (
+create table if not exists learning.commissions (
   id uuid primary key default gen_random_uuid(),
   course_id uuid not null unique references catalogue.courses(id) on delete cascade,
   instructor_id uuid not null references core.profiles(user_id),
@@ -32,7 +32,7 @@ create table learning.commissions (
 comment on table learning.commissions is
   'D104: a build is commissioned from the pool, needs the Finance Officer''s budget and a signed contract, and needs no run approval. The fee stands if the first run is postponed.';
 
-create table learning.pool_members (
+create table if not exists learning.pool_members (
   id uuid primary key default gen_random_uuid(),
   person_id uuid not null references core.profiles(user_id) on delete cascade,
   domain_id uuid not null references core.org_units(id),
@@ -53,7 +53,7 @@ create table learning.pool_members (
 comment on table learning.pool_members is
   'CF8: applied, vetted, onboarded, listed, probation, left. A member is unpaid until assigned (D96).';
 
-create table learning.pool_applications (
+create table if not exists learning.pool_applications (
   id uuid primary key default gen_random_uuid(),
   pool_member_id uuid not null references learning.pool_members(id) on delete cascade,
   cv_ref text not null,
@@ -73,7 +73,7 @@ create table learning.pool_applications (
   created_at timestamptz not null default now()
 );
 
-create table learning.demand_sheets (
+create table if not exists learning.demand_sheets (
   id uuid primary key default gen_random_uuid(),
   intake_id uuid not null unique references catalogue.intakes(id) on delete cascade,
   rows jsonb not null default '[]'::jsonb,

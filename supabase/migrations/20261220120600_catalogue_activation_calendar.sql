@@ -1,6 +1,6 @@
 -- B6: activation, continuity, the April direct-entry run, and the academic calendar feed (§5, §6.2, §6.4, §6.6, CF21).
 
-create table catalogue.calendar_publications (
+create table if not exists catalogue.calendar_publications (
   id uuid primary key default gen_random_uuid(),
   intake_id uuid not null references catalogue.intakes(id) on delete cascade,
   version integer not null,

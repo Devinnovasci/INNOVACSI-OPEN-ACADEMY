@@ -1,6 +1,6 @@
 -- A2: accounts, profiles and RoleAssignment, with the D90/D101 separation rules.
 
-create table core.profiles (
+create table if not exists core.profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   account_kind core.account_kind not null,
   student_id text unique,
@@ -19,14 +19,15 @@ create table core.profiles (
 comment on table core.profiles is
   'One row per auth user (Master Prompt §4). Staff accounts are created only by the Super Admin; a student has one lifetime Student ID (D50, D51).';
 
-create unique index profiles_email_key on core.profiles (lower(email));
-create index profiles_account_kind_idx on core.profiles (account_kind);
+create unique index if not exists profiles_email_key on core.profiles (lower(email));
+create index if not exists profiles_account_kind_idx on core.profiles (account_kind);
 
+drop trigger if exists profiles_set_updated_at on core.profiles;
 create trigger profiles_set_updated_at
   before update on core.profiles
   for each row execute function core.set_updated_at();
 
-create table core.role_assignments (
+create table if not exists core.role_assignments (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references core.profiles(user_id) on delete cascade,
   role_type core.role_type not null references core.role_types(code),
@@ -55,16 +56,17 @@ create table core.role_assignments (
 comment on table core.role_assignments is
   'A role means nothing without a scope bound to a record (Master Prompt §4). One person may hold several roles (D90); acting rows carry acting_for (D101).';
 
-create index role_assignments_user_idx on core.role_assignments (user_id);
-create index role_assignments_unit_idx on core.role_assignments (org_unit_type, org_unit_id);
-create index role_assignments_role_idx on core.role_assignments (role_type);
+create index if not exists role_assignments_user_idx on core.role_assignments (user_id);
+create index if not exists role_assignments_unit_idx on core.role_assignments (org_unit_type, org_unit_id);
+create index if not exists role_assignments_role_idx on core.role_assignments (role_type);
 
 -- One active assignment per person, role and scope. An acting row may sit beside the
 -- holder's own active row: the backup acts for someone else in the same scope (D101).
-create unique index role_assignments_one_active_per_scope
+create unique index if not exists role_assignments_one_active_per_scope
   on core.role_assignments (user_id, role_type, org_unit_id)
   where status = 'active';
 
+drop trigger if exists role_assignments_set_updated_at on core.role_assignments;
 create trigger role_assignments_set_updated_at
   before update on core.role_assignments
   for each row execute function core.set_updated_at();
@@ -118,6 +120,7 @@ begin
 end;
 $$;
 
+drop trigger if exists role_assignments_separation on core.role_assignments;
 create trigger role_assignments_separation
   before insert or update of role_type, status, user_id on core.role_assignments
   for each row execute function core.separation_rule();
@@ -167,6 +170,7 @@ begin
 end;
 $$;
 
+drop trigger if exists role_assignments_scope on core.role_assignments;
 create trigger role_assignments_scope
   before insert or update of role_type, org_unit_type, org_unit_id, scope_end_date, status
   on core.role_assignments
@@ -302,7 +306,7 @@ begin
 end;
 $$;
 
-create view core.v_active_assignments as
+create or replace view core.v_active_assignments as
 select ra.id,
        ra.user_id,
        p.display_name,

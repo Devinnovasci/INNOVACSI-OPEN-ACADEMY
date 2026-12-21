@@ -1,6 +1,6 @@
 -- A1/A2: role type registry (data) and the scope tree every RoleAssignment binds to.
 
-create table core.role_types (
+create table if not exists core.role_types (
   code core.role_type primary key,
   label text not null,
   pay_tier text not null check (pay_tier in ('A', 'B', 'C', 'D', 'E')),
@@ -50,9 +50,10 @@ values
   ('SystemAdmin', 'System Admin', 'A', '{Academy}', false, true,
    'Deployments, backups, secrets, integrations, job monitor, on-call rota.'),
   ('DataProtectionOfficer', 'Data Protection Officer', 'E', '{Academy}', false, false,
-   'Read-only privacy role (D83): registers, rights and breach cases; cannot hold any other role.');
+   'Read-only privacy role (D83): registers, rights and breach cases; cannot hold any other role.')
+on conflict do nothing;
 
-create table core.org_units (
+create table if not exists core.org_units (
   id uuid primary key default gen_random_uuid(),
   unit_type core.org_unit_type not null,
   parent_id uuid references core.org_units(id) on delete restrict,
@@ -67,15 +68,17 @@ create table core.org_units (
 comment on table core.org_units is
   'The scope tree a RoleAssignment binds to (Academy > Domain > ProgrammeFamily > Programme > Cohort > Section, with Course cross-listed). Owned by A; groups B to H attach their records through core.entity_scopes.';
 
-create index org_units_parent_idx on core.org_units (parent_id);
+create index if not exists org_units_parent_idx on core.org_units (parent_id);
 
+drop trigger if exists org_units_set_updated_at on core.org_units;
 create trigger org_units_set_updated_at
   before update on core.org_units
   for each row execute function core.set_updated_at();
 
 -- The single Academy root. Everything else hangs beneath it.
 insert into core.org_units (unit_type, parent_id, code, name)
-values ('Academy', null, 'ISOA', 'InnovaSci Open Academy');
+values ('Academy', null, 'ISOA', 'InnovaSci Open Academy')
+on conflict do nothing;
 
 create or replace function core.enforce_org_unit_hierarchy()
 returns trigger
@@ -113,12 +116,13 @@ begin
 end;
 $$;
 
+drop trigger if exists org_units_hierarchy on core.org_units;
 create trigger org_units_hierarchy
   before insert or update of unit_type, parent_id on core.org_units
   for each row execute function core.enforce_org_unit_hierarchy();
 
 -- Registers any group's record against an org unit so in_scope() can resolve it.
-create table core.entity_scopes (
+create table if not exists core.entity_scopes (
   entity_type text not null,
   entity_id uuid not null,
   org_unit_id uuid not null references core.org_units(id) on delete cascade,
@@ -130,4 +134,4 @@ create table core.entity_scopes (
 comment on table core.entity_scopes is
   'Entity to scope mapping for in_scope(). Groups B to H register their records here (Architecture Pack S3).';
 
-create index entity_scopes_org_unit_idx on core.entity_scopes (org_unit_id);
+create index if not exists entity_scopes_org_unit_idx on core.entity_scopes (org_unit_id);

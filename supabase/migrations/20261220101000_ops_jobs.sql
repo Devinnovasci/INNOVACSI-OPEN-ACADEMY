@@ -1,6 +1,6 @@
 -- A1/A6: the job registry and runner (Pack S7). Every job is idempotent and logs its run.
 
-create table ops.jobs (
+create table if not exists ops.jobs (
   name text primary key,
   owner_group text not null,
   schedule text not null,
@@ -11,7 +11,7 @@ create table ops.jobs (
 comment on table ops.jobs is
   'Every scheduled job, its owner group and its schedule (Pack S7). Group K owns the runner; A registers the jobs it ships.';
 
-create table ops.job_runs (
+create table if not exists ops.job_runs (
   id uuid primary key default gen_random_uuid(),
   job_name text not null references ops.jobs(name),
   started_at timestamptz not null default now(),
@@ -22,7 +22,7 @@ create table ops.job_runs (
 
 comment on table ops.job_runs is 'One row per job run, so a missed or failed run is visible (Pack S7).';
 
-create index job_runs_recent_idx on ops.job_runs (job_name, started_at desc);
+create index if not exists job_runs_recent_idx on ops.job_runs (job_name, started_at desc);
 
 -- Scope expiry: an assignment whose end date has passed becomes expired (Sub-Master A 5.2).
 create or replace function core.job_expire_role_scopes()

@@ -1,6 +1,6 @@
 -- Group J: the public pages that are prose rather than data (J §5, §14). Catalogue, dates and
 -- fees never live here: they render from their owning group's data.
-create table platform.public_pages (
+create table if not exists platform.public_pages (
   slug text primary key,
   app text not null default 'www' references platform.apps (code),
   title text not null,
@@ -17,6 +17,7 @@ comment on column platform.public_pages.body is
 
 alter table platform.public_pages enable row level security;
 
+drop policy if exists public_pages_read on platform.public_pages;
 create policy public_pages_read on platform.public_pages
   for select to anon, authenticated using (status = 'published');
 

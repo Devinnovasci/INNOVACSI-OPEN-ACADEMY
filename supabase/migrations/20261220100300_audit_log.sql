@@ -1,6 +1,6 @@
 -- A1/A9: the append-only audit log (Architecture Pack S9).
 
-create table audit.log_table (
+create table if not exists audit.log_table (
   id uuid not null default gen_random_uuid(),
   at timestamptz not null default now(),
   actor_user_id uuid,
@@ -19,12 +19,12 @@ create table audit.log_table (
 comment on table audit.log_table is
   'Append-only audit log (Master Prompt §4 5.9, Pack S9). No update or delete for any role, including the service role through application code. Partitioned by month.';
 
-create table audit.log_table_default partition of audit.log_table default;
+create table if not exists audit.log_table_default partition of audit.log_table default;
 
-create index audit_log_actor_idx on audit.log_table (actor_user_id, at desc);
-create index audit_log_action_idx on audit.log_table (action, at desc);
-create index audit_log_entity_idx on audit.log_table (entity_type, entity_id, at desc);
-create index audit_log_role_idx on audit.log_table (acting_role, at desc);
+create index if not exists audit_log_actor_idx on audit.log_table (actor_user_id, at desc);
+create index if not exists audit_log_action_idx on audit.log_table (action, at desc);
+create index if not exists audit_log_entity_idx on audit.log_table (entity_type, entity_id, at desc);
+create index if not exists audit_log_role_idx on audit.log_table (acting_role, at desc);
 
 -- Monthly partitions are created ahead of time; the default partition catches anything else.
 create or replace function audit.ensure_partition(p_month date)
@@ -63,10 +63,12 @@ begin
 end;
 $$;
 
+drop trigger if exists audit_log_no_update_delete on audit.log_table;
 create trigger audit_log_no_update_delete
   before update or delete on audit.log_table
   for each row execute function audit.block_mutation();
 
+drop trigger if exists audit_log_no_truncate on audit.log_table;
 create trigger audit_log_no_truncate
   before truncate on audit.log_table
   for each statement execute function audit.block_mutation();
@@ -169,7 +171,7 @@ comment on function audit.log(text, text, text, jsonb, jsonb, core.role_type, js
   'Appends one audit entry with the actor, the acting role and scope. Every consequential write calls this.';
 
 -- DPO and Finance Officer read view (5.9), plus a monthly extract for the Finance Officer.
-create view audit.v_recent as
+create or replace view audit.v_recent as
 select id, at, actor_user_id, acting_role, acting_scope, action, entity_type, entity_id,
        before, after, ip, request_id
 from audit.log_table

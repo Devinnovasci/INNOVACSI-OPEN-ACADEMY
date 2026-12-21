@@ -1,7 +1,7 @@
 -- B3: the 13-week level plan and the content-hours validator (§7, D38, D39, D40, D45).
 -- The template is data; the validator is the gate a level must pass before publication.
 
-create table catalogue.plan_templates (
+create table if not exists catalogue.plan_templates (
   id uuid primary key default gen_random_uuid(),
   version integer not null unique,
   active boolean not null default false,
@@ -17,9 +17,9 @@ create table catalogue.plan_templates (
 comment on table catalogue.plan_templates is
   'The 13-week plan of §7 as data: 66 course, 25 project, 21.5 assessment, 7 reserve, 0.5 unused, 120 cap.';
 
-create unique index plan_templates_one_active on catalogue.plan_templates (active) where active;
+create unique index if not exists plan_templates_one_active on catalogue.plan_templates (active) where active;
 
-create table catalogue.plan_template_weeks (
+create table if not exists catalogue.plan_template_weeks (
   template_id uuid not null references catalogue.plan_templates(id) on delete cascade,
   week_no smallint not null check (week_no between 1 and 13),
   course_hours numeric(4,1) not null,
@@ -29,7 +29,7 @@ create table catalogue.plan_template_weeks (
   primary key (template_id, week_no)
 );
 
-create table catalogue.level_plan_weeks (
+create table if not exists catalogue.level_plan_weeks (
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
   week_no smallint not null check (week_no between 1 and 13),
   week_start date not null,

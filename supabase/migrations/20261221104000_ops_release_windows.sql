@@ -1,6 +1,6 @@
 -- Group K: the release freeze (K §15). A release is refused inside an exam window or in the 24
 -- hours before a level run starts, and the windows themselves are data.
-create table ops.release_windows (
+create table if not exists ops.release_windows (
   id uuid primary key default gen_random_uuid(),
   starts_at timestamptz not null,
   ends_at timestamptz not null,
@@ -11,6 +11,7 @@ create table ops.release_windows (
 );
 
 alter table ops.release_windows enable row level security;
+drop policy if exists release_windows_read on ops.release_windows;
 create policy release_windows_read on ops.release_windows for select to authenticated
   using (core.has_any_role(array['SystemAdmin', 'SuperAdmin', 'ExaminationOfficer']::core.role_type[]));
 

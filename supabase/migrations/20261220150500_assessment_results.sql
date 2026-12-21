@@ -1,6 +1,6 @@
 -- E5: results, the result window, remarking, supplementary work and provisional progression (D43, D49, D54, D73).
 
-create table assessment.results (
+create table if not exists assessment.results (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references core.profiles(user_id) on delete cascade,
   level_run_id uuid not null references catalogue.level_runs(id) on delete cascade,
@@ -22,7 +22,7 @@ create table assessment.results (
 comment on table assessment.results is
   'One result per student per level run. Provisional until the result window closes (D73).';
 
-create table assessment.remarks (
+create table if not exists assessment.remarks (
   id uuid primary key default gen_random_uuid(),
   result_id uuid not null references assessment.results(id) on delete cascade,
   student_id uuid not null references core.profiles(user_id) on delete cascade,
@@ -40,7 +40,7 @@ create table assessment.remarks (
 comment on table assessment.remarks is
   'D49: a request within 5 working days of publication; the second marker marks blind and the agreement rule is data.';
 
-create table assessment.supplementary (
+create table if not exists assessment.supplementary (
   id uuid primary key default gen_random_uuid(),
   result_id uuid not null references assessment.results(id) on delete cascade,
   student_id uuid not null references core.profiles(user_id) on delete cascade,
