@@ -1,6 +1,7 @@
+import Link from 'next/link';
 import { Card, Notice, PageHeader, StatusChip } from '@innovasci/ui';
-import { formatDate, getConsents, requireStudent } from '@/lib/data';
-import { setConsent } from '../actions';
+import { formatDate, requireStudent } from '@/lib/data';
+import { setConsent } from '../privacy/actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,9 +15,10 @@ const PURPOSES = [
 ] as const;
 
 export default async function Settings({ searchParams }: { searchParams: { error?: string } }) {
-  const { client, profile } = await requireStudent();
-  const consents = await getConsents(client, profile.user_id);
-  const byPurpose = new Map(consents.map((row) => [row.purpose as string, row]));
+  const { client } = await requireStudent();
+  const { data } = await client.schema('ops').rpc('consent_state');
+  const consents = (data ?? []) as { purpose: string; granted: boolean; at: string | null }[];
+  const byPurpose = new Map(consents.map((row) => [row.purpose, row]));
 
   return (
     <>
@@ -35,7 +37,7 @@ export default async function Settings({ searchParams }: { searchParams: { error
               <li key={purpose} className="row">
                 <span>{label}</span>
                 <StatusChip status={granted ? 'Given' : 'Not given'} tone={granted ? 'ok' : 'info'} />
-                {row?.granted_at ? <span className="small">{formatDate(row.granted_at as string)}</span> : null}
+                {row?.at ? <span className="small">{formatDate(row.at)}</span> : null}
                 <form action={setConsent}>
                   <input type="hidden" name="purpose" value={purpose} />
                   <input type="hidden" name="granted" value={granted ? 'false' : 'true'} />
@@ -48,6 +50,11 @@ export default async function Settings({ searchParams }: { searchParams: { error
           })}
         </ul>
       </Card>
+
+      <p className="small">
+        <Link href="/privacy">Privacy and your data</Link> holds the legal pages you must accept and every request about
+        your records.
+      </p>
 
       <Card title="Security">
         <p>
