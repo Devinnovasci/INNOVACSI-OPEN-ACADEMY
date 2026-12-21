@@ -539,3 +539,54 @@ begin
   return p_user;
 end;
 $$;
+
+-- G: a student who finished the programme, with final results and a complete identity record.
+create or replace function tests.mk_graduate(
+  p_email text,
+  p_programme uuid,
+  p_runs uuid[],
+  p_direct boolean default false
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_levels catalogue.level_code[] := array['beginner', 'intermediate', 'advanced']::catalogue.level_code[];
+  uid uuid := tests.mk_student(p_email, p_runs[1]);
+  v_i integer;
+begin
+  for v_i in 1..3 loop
+    if v_i = 1 then
+      update catalogue.student_level_progress
+         set result = (case when p_direct then 'exempt' else 'passed' end)::catalogue.progress_result,
+             status = 'completed'::catalogue.progress_status
+       where student_id = uid and level_run_id = p_runs[1];
+    else
+      insert into catalogue.student_level_progress
+        (student_id, programme_id, level, level_run_id, result, status, access, orientation_completed_at)
+      values (uid, p_programme, v_levels[v_i], p_runs[v_i], 'passed', 'completed', 'full', now());
+    end if;
+  end loop;
+
+  for v_i in 1..3 loop
+    if not (p_direct and v_i = 1) then
+      insert into assessment.results
+        (student_id, level_run_id, programme_id, level, tests, project, exam, total, band,
+         status, provisional, published_at, final_on, finalised_at)
+      values (uid, p_runs[v_i], p_programme, v_levels[v_i], 70, 70, 70, 70, 'merit',
+              'final', false, now(), current_date, now())
+      on conflict (student_id, level_run_id) do nothing;
+    end if;
+  end loop;
+
+  insert into admissions.persons (student_id, user_id, full_name, date_of_birth, country_code)
+  values ('ISO-' || upper(substr(md5(p_email), 1, 8)), uid, 'Graduate ' || p_email,
+          '1995-01-01', 'NG')
+  on conflict (student_id) do nothing;
+
+  return uid;
+end;
+$$;
+
+comment on function tests.mk_graduate is
+  'G: three level results and a person record, so clearance and the certificate can be exercised.';
